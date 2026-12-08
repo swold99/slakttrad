@@ -33,7 +33,7 @@ window.SLAKT.people = [
   {"id":"n3","name":"Mamma","sex":"f","parents":["n6","n7"],"private":true},
   {"id":"s4","name":"Farfar","sex":"m","parents":["s8","s9"],"private":true},
   {"id":"s5","name":"Farmor","sex":"f","parents":["s10","s11"],"private":true,"note":"Föräldrarna finns ännu inte med i trädet."},
-  {"id":"n6","name":"Bjørn Wold","sex":"m","parents":["n14","n15"],"note":"Simons morfar. Hans föräldrar har ännu inte identifierats."},
+  {"id":"n6","name":"Bjørn Wold","sex":"m","parents":["n14","n15"],"note":"Simons morfar. Född den 8 juli 1949 och avliden den 21 juli 2005, 56 år gammal.","born":"1949","died":"2005","sources":[["Digitalarkivet: norska dödsregistret","https://www.digitalarkivet.no/view/387/pc00000003332208"]]},
   {"id":"coliver-sylthe","name":"Oliver Mathias Sylte","sex":"m","born":"1905","died":"1970","place":"Fræna och Molde","parents":["n52","n53"],"collateral":true,"note":"Marius yngre bror, känd som konstnären Oliver Sylthe. Efter 1945 blev färgträsnittet hans viktigaste uttryck. Biografin Oliver Sylthe: frem fra glemselen (2011) är skriven av Anders Dedekam jr.","sources":[["Dopet i Indre Fræna 1905","https://www.digitalarkivet.no/view/255/pd00000035072908"],["Folkräkningen 1910","https://www.digitalarkivet.no/census/person/pf01036782002128"],["Norsk kunstnerleksikon","https://nkl.snl.no/Oliver_Sylthe"],["Biografin hos Nasjonalbiblioteket","https://urn.nb.no/URN:NBN:no-nb_digibok_2015091148021"]]},
   {"id":"n7","name":"Mormor","sex":"f","parents":["n12","n13"],"private":true,"note":"Kopplingen till Gabriel Wøien är belagd i källorna. Att Mary Ynnej Sylte är hennes mor har mormor själv bekräftat (december 2026)."},
   {"id":"morbror","name":"Morbror","sex":"m","parents":["n6","n7"],"private":true},
