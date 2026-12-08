@@ -37,3 +37,15 @@ en privat utgåva med allt ifyllt:
    mejla eller AirDroppa. Den fungerar utan internet, förutom länkarna till arkiven.
 
 Bygg om efter varje ändring i `data.js` eller `privat/familj.js`.
+
+### Lösenordsskyddad version på nätet
+
+1. Skriv lösenordet i `privat/losenord.txt` (pushas aldrig). Stora/små bokstäver
+   och mellanslag/bindestreck räknas som samma sak, så `Hej Mormor` = `hej-mormor`.
+2. Kör `node bygg-privat.mjs`. Då skapas även `familj/index.html`, krypterad med
+   AES-256 (PBKDF2, 600 000 varv). Den filen är säker att pusha.
+3. Dela `https://swold99.github.io/slakttrad/familj/?jag=mormor` och lösenordet.
+
+`privat/salt.txt` skapas automatiskt. Låt den vara kvar så att "Kom ihåg mig"
+fortsätter fungera efter ombyggen. Byt lösenord genom att ändra filen och bygga om;
+tidigare versioner finns kvar i git-historiken med det gamla lösenordet.

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4eee2">
+<title>Simons släkt – familjens version</title>
+<style>
+  :root { --paper:#f4eee2; --card:#fffdf8; --ink:#2b241e; --muted:#6a6054; --line:#c4b79f; --s:#305e8a; --n:#a3402f; }
+  * { box-sizing: border-box; }
+  html { font-size: 112.5%; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.2rem;
+    background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: min(100%, 27rem); background: var(--card); border: 1px solid #ddd3c1; border-radius: 22px; padding: clamp(1.4rem, 5vw, 2.2rem);
+    box-shadow: 0 28px 60px -34px rgb(60 40 20 / .55); }
+  svg { width: 3.2rem; height: 3.2rem; display: block; margin-bottom: .8rem; }
+  h1 { margin: 0 0 .4rem; font: 600 2rem/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  p { margin: 0 0 1.2rem; color: #4a4138; }
+  label { display: block; font-weight: 650; margin-bottom: .35rem; }
+  .row { display: flex; gap: .5rem; }
+  input[type=password], input[type=text] { flex: 1; min-width: 0; min-height: 3.2rem; padding: .5rem .9rem; font: inherit; font-size: 1.1rem;
+    border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  input:focus { outline: 3px solid #e0a54a; outline-offset: 1px; border-color: var(--ink); }
+  .show { min-height: 3.2rem; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 12px; background: #fbf8f1; font: inherit; font-size: .9rem; cursor: pointer; }
+  .remember { display: flex; align-items: center; gap: .55rem; margin: 1rem 0 1.3rem; font-weight: 400; }
+  .remember input { width: 1.3rem; height: 1.3rem; accent-color: var(--ink); }
+  button[type=submit] { width: 100%; min-height: 3.4rem; border: 0; border-radius: 99px; background: var(--ink); color: var(--paper);
+    font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+  button[type=submit]:disabled { opacity: .6; cursor: progress; }
+  .msg { min-height: 1.5rem; margin: .9rem 0 0; font-size: .95rem; }
+  .msg.err { color: #9b2c1d; font-weight: 600; }
+  .foot { margin: 1.2rem 0 0; font-size: .85rem; color: var(--muted); }
+  .foot a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 28A14 14 0 0 1 30 28Z" fill="#ebe3d3"/><path d="M16 28 4.2 20.4A14 14 0 0 1 16 14Z" fill="#305e8a"/><path d="M16 28 27.8 20.4A14 14 0 0 0 16 14Z" fill="#a3402f"/><circle cx="16" cy="28" r="5" fill="#2b241e"/></svg>
+  <h1>Familjens version</h1>
+  <p>Här finns hela släktträdet, även de som lever i dag. Skriv lösenordet som du har fått av Simon.</p>
+  <form id="f" autocomplete="on">
+    <input type="text" name="username" value="familjen" autocomplete="username" hidden>
+    <label for="pw">Lösenord</label>
+    <div class="row">
+      <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <button type="button" class="show" id="show">Visa</button>
+    </div>
+    <label class="remember"><input type="checkbox" id="remember" checked> Kom ihåg mig på den här enheten</label>
+    <button type="submit" id="go">Öppna släktträdet</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="foot">Utan lösenord kan du se <a href="../">den publika versionen</a>, där nu levande personer visas utan namn.</p>
+</main>
+<script>
+'use strict';
+const PAYLOAD = /*PAYLOAD*/null;
+const KEY_STORE = 'slakt.familjnyckel';
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const unb64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+// samma normalisering som vid krypteringen: små bokstäver, bindestreck mellan orden
+const normalize = s => s.trim().toLowerCase().replace(/[\s_–—]+/g, '-').replace(/-+/g, '-');
+
+async function open(key) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(PAYLOAD.iv) }, key, b64(PAYLOAD.ct));
+  const html = new TextDecoder().decode(plain);
+  document.open(); document.write(html); document.close();
+}
+async function derive(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalize(pw)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(PAYLOAD.salt), iterations: PAYLOAD.iter },
+    base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+
+const msg = document.getElementById('msg'), go = document.getElementById('go'), pw = document.getElementById('pw');
+document.getElementById('show').addEventListener('click', e => {
+  const shown = pw.type === 'text'; pw.type = shown ? 'password' : 'text'; e.target.textContent = shown ? 'Visa' : 'Dölj'; pw.focus();
+});
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  go.disabled = true; msg.className = 'msg'; msg.textContent = 'Låser upp …';
+  try {
+    const key = await derive(pw.value);
+    if (document.getElementById('remember').checked) {
+      try { localStorage.setItem(KEY_STORE, JSON.stringify({ salt: PAYLOAD.salt, key: unb64(await crypto.subtle.exportKey('raw', key)) })); } catch {}
+    }
+    await open(key);
+  } catch {
+    go.disabled = false;
+    msg.className = 'msg err';
+    msg.textContent = 'Lösenordet stämmer inte. Kontrollera stavningen och försök igen. Stora och små bokstäver spelar ingen roll.';
+    pw.select();
+  }
+});
+
+// redan upplåst tidigare på den här enheten?
+(async () => {
+  if (!PAYLOAD) { msg.textContent = 'Det här är en mall. Sidan byggs med node bygg-privat.mjs.'; go.disabled = true; return; }
+  if (!window.crypto?.subtle) { msg.className = 'msg err'; msg.textContent = 'Den här webbläsaren är för gammal för att öppna sidan.'; go.disabled = true; return; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY_STORE) || 'null');
+    if (saved && saved.salt === PAYLOAD.salt) {
+      msg.textContent = 'Öppnar …';
+      const key = await crypto.subtle.importKey('raw', b64(saved.key), 'AES-GCM', false, ['decrypt']);
+      await open(key);
+      return;
+    }
+  } catch { try { localStorage.removeItem(KEY_STORE); } catch {} msg.textContent = ''; }
+  pw.focus();
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,10 @@
 // Bygger den privata familjeutgåvan: en fristående HTML-fil med namn på
 // nutida personer. Kör:  node bygg-privat.mjs
 // Läser privat/familj.js (pushas aldrig) och skriver privat/simons-slakt-privat.html.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// Finns privat/losenord.txt krypteras samma sida också till familj/index.html,
+// som kan pushas: den går bara att läsa med lösenordet.
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { webcrypto as crypto } from 'node:crypto';
 import vm from 'node:vm';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -40,3 +43,29 @@ let html = read('index.html')
 writeFileSync(new URL(OUT, import.meta.url), html);
 const named = Object.values(P.update || {}).filter(u => u.name).length + (P.add || []).length;
 console.log(`Klart: ${OUT} (${Math.round(html.length / 1024)} kB, ${named} namngivna nutida personer)`);
+
+// ------------------------------------------------------------ krypterad version
+const PW_FILE = 'privat/losenord.txt', SALT_FILE = 'privat/salt.txt';
+const url = f => new URL(f, import.meta.url);
+if (!existsSync(url(PW_FILE))) {
+  console.log(`(Ingen ${PW_FILE} – hoppar över den lösenordsskyddade sidan.)`);
+} else {
+  // samma normalisering som i familj-las.html: små bokstäver, bindestreck mellan orden
+  const normalize = s => s.trim().toLowerCase().replace(/[\s_–—]+/g, '-').replace(/-+/g, '-');
+  const pw = normalize(read(PW_FILE));
+  if (!pw) { console.error(`${PW_FILE} är tom.`); process.exit(1); }
+  if (pw.length < 16) console.warn(`Varning: lösenordet är bara ${pw.length} tecken. Längre är säkrare, t.ex. fyra–fem ord.`);
+  // saltet sparas så att "kom ihåg mig" fortsätter fungera efter ombyggen
+  if (!existsSync(url(SALT_FILE))) writeFileSync(url(SALT_FILE), Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64') + '\n');
+  const salt = Buffer.from(read(SALT_FILE).trim(), 'base64');
+  const iter = 600000;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(html));
+  const payload = { salt: salt.toString('base64'), iv: Buffer.from(iv).toString('base64'), iter, ct: Buffer.from(ct).toString('base64') };
+  const page = read('familj-las.html').replace('/*PAYLOAD*/null', () => JSON.stringify(payload));
+  mkdirSync(url('familj/'), { recursive: true });
+  writeFileSync(url('familj/index.html'), page);
+  console.log(`Klart: familj/index.html (krypterad, ${Math.round(page.length / 1024)} kB) – committa och pusha för att publicera.`);
+}
