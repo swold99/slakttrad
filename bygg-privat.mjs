@@ -30,8 +30,8 @@ if (problems.length) { console.error('Fel i ' + PRIV_FILE + ':\n  ' + problems.j
 
 const inline = s => s.replace(/<\/script/gi, '<\\/script');
 let html = read('index.html')
-  .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}\n</style>`)
-  .replace(/\s*<script src="(data|app)\.js" defer><\/script>/g, '')
+  .replace(/<link rel="stylesheet" href="style\.css(\?[^"]*)?">/, () => `<style>\n${css}\n</style>`)
+  .replace(/\s*<script src="(data|app)\.js(\?[^"]*)?" defer><\/script>/g, '')
   .replace(/<title>[^<]*<\/title>/, '<title>Simons släkt – privat familjeutgåva</title>\n<meta name="robots" content="noindex, nofollow">')
   .replace('<body>', '<body>\n<div class="priv-banner"><b>Privat familjeutgåva.</b> Innehåller namn på levande personer – dela bara inom familjen.</div>')
   .replace(/<p><b>Simons släkt\.<\/b>[^<]*<\/p>/, '<p><b>Simons släkt – privat familjeutgåva.</b> Innehåller namn och årtal för levande personer. Dela bara inom familjen.</p>')

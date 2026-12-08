@@ -524,7 +524,7 @@ function viewPerson(id) {
       ${children.length ? `<div class="tier-cards kids">${children.map(c => card(c, {
         cls: leadsTo(c) ? 'on-line' : '',
         flag: leadsTo(c) ? (viewer?.id ? (c === a ? 'Det är du' : 'Leder till dig') : (c === ROOT ? 'Simon' : 'Leder till Simon')) : (P[c].tentative?.includes(id) ? 'Sannolikt barn' : '')
-      })).join('')}</div>` : '<p class="tier-empty">Inga barn visas för den här personen i den publika utgåvan.</p>'}
+      })).join('')}</div>` : `<p class="tier-empty">${PRIV ? 'Inga barn finns med i trädet.' : 'Inga barn visas för den här personen i den publika utgåvan.'}</p>`}
     </section>`;
 
   return `
