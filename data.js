@@ -40,7 +40,7 @@ window.SLAKT.people = [
   {"id":"coliver-sylthe","name":"Oliver Mathias Sylte","sex":"m","born":"1905","died":"1970","place":"Fræna och Molde","parents":["n52","n53"],"collateral":true,"note":"Marius yngre bror, känd som konstnären Oliver Sylthe. Efter 1945 blev färgträsnittet hans viktigaste uttryck. Biografin Oliver Sylthe: frem fra glemselen (2011) är skriven av Anders Dedekam jr.","sources":[["Dopet i Indre Fræna 1905","https://www.digitalarkivet.no/view/255/pd00000035072908"],["Folkräkningen 1910","https://www.digitalarkivet.no/census/person/pf01036782002128"],["Norsk kunstnerleksikon","https://nkl.snl.no/Oliver_Sylthe"],["Biografin hos Nasjonalbiblioteket","https://urn.nb.no/URN:NBN:no-nb_digibok_2015091148021"]]},
   {"id":"n7","name":"Mormor","sex":"f","born":"1949","parents":["n12","n13"],"private":true,"note":"Kopplingen till Gabriel Wøien är belagd i källorna. Att Mary Ynnej Sylte är hennes mor har mormor själv bekräftat (december 2026)."},
   {"id":"faster","name":"Faster","sex":"f","born":"1974","parents":["s4","s5"],"private":true},
-  {"id":"morbror","name":"Morbror","sex":"m","parents":["n6","n7"],"private":true},
+  {"id":"morbror","name":"Morbror","sex":"m","born":"1969","parents":["n6","n7"],"private":true},
   {"id":"kusin1","name":"Kusin","sex":"f","born":"2005","parents":["morbror"],"private":true},
   {"id":"kusin2","name":"Kusin","sex":"m","born":"2016","parents":["morbror"],"private":true},
   {"id":"kusin3","name":"Kusin","sex":"f","born":"2018","parents":["morbror"],"private":true},
