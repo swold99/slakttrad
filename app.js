@@ -93,8 +93,20 @@ function lifeShort(p) {
   return p.living ? '' : 'Årtal saknas';
 }
 
+const MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+
 function ageText(p) {
-  if (!/^\d{4}$/.test(p.born || '') || !/^\d{4}$/.test(p.died || '') || p.caution) return '';
+  if (p.caution) return '';
+  if (p.bornDate && p.diedDate) {
+    const b = new Date(p.bornDate), d = new Date(p.diedDate);
+    let years = d.getFullYear() - b.getFullYear();
+    if (d.getMonth() < b.getMonth() || (d.getMonth() === b.getMonth() && d.getDate() < b.getDate())) years--;
+    if (years >= 1) return `blev ${years} år`;
+    const days = Math.round((d - b) / 864e5);
+    return days < 45 ? `levde ${days} ${days === 1 ? 'dag' : 'dagar'}` : `levde ${Math.round(days / 30.4)} månader`;
+  }
+  if (!/^\d{4}$/.test(p.born || '') || !/^\d{4}$/.test(p.died || '')) return '';
   const a = +p.died - +p.born;
   if (a <= 0) return 'dog före ett års ålder';
   return `blev ${a - 1}–${a} år`;
@@ -117,9 +129,7 @@ const VIEWERS = [
   { key: 'mamma', id: 'n3', label: 'Simons mamma', greet: 'Hej mamma!' },
   { key: 'pappa', id: 's2', label: 'Simons pappa', greet: 'Hej pappa!' },
   { key: 'mormor', id: 'n7', label: 'Simons mormor', greet: 'Hej mormor!' },
-  { key: 'morfar', id: 'n6', label: 'Simons morfar', greet: 'Hej morfar!' },
   { key: 'farmor', id: 's5', label: 'Simons farmor', greet: 'Hej farmor!' },
-  { key: 'farfar', id: 's4', label: 'Simons farfar', greet: 'Hej farfar!' },
   { key: 'annan', id: null, label: 'Någon annan', greet: 'Välkommen till släktträdet' }
 ];
 let viewer = null;
@@ -500,9 +510,12 @@ function viewPerson(id) {
   const facts = [];
   if (p.private && p.born) facts.push(['Född', esc(p.born)]);
   if (!p.private && !p.unknown) {
-    facts.push(['Född', p.born || 'Okänt år']);
-    if (p.died) facts.push(['Död', p.died + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
-    if (p.place) facts.push(['Orter', esc(p.place)]);
+    const when = (date, year, place) => esc(date ? fmtDate(date) : year) + (place ? ` <span class="muted">i ${esc(place)}</span>` : '');
+    facts.push(['Född', p.born || p.bornDate ? when(p.bornDate, p.born, p.bornPlace) : 'Okänt år']);
+    if (p.died || p.diedDate) facts.push(['Död', when(p.diedDate, p.died, p.diedPlace) + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
+    if (p.occupation) facts.push(['Yrke', esc(p.occupation)]);
+    if (p.cause) facts.push(['Dödsorsak', esc(p.cause)]);
+    if (p.place && !p.bornPlace && !p.diedPlace) facts.push(['Orter', esc(p.place)]);
     if (p.side) facts.push(['Släktgren', SIDE[p.side]]);
   }
 
@@ -890,8 +903,8 @@ function drawRegister() {
     const main = `<tr class="side-${p.side}">
       <td data-k="Anenr" class="num">${p.ahnen ? p.ahnen.join(', ') : '<span class="muted">–</span>'}</td>
       <td data-k="Namn" class="name"><a href="#/person/${p.id}">${esc(p.name)}</a></td>
-      <td data-k="Född" class="num">${esc(p.born || '')}</td>
-      <td data-k="Död" class="num">${esc(p.died || '')}</td>
+      <td data-k="Född" class="num">${esc(p.bornDate || p.born || '')}</td>
+      <td data-k="Död" class="num">${esc(p.diedDate || p.died || '')}</td>
       <td data-k="Orter">${esc(p.place || '')}</td>
       <td data-k="Släktskap" class="rel">${esc(relPhrase(p.id))}</td>
       <td data-k="Underlag">${statusChip(st)}${p.sources.length > 1 ? ` <span class="muted">${p.sources.length} källor</span>` : ''}</td>
@@ -929,7 +942,7 @@ function download(name, text, type) {
 function exportCsv() {
   const cols = ['id', 'anenummer', 'generation', 'namn', 'kön', 'född', 'död', 'orter', 'gren', 'underlag', 'far', 'mor', 'anteckning', 'källor'];
   const q = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
-  const rows = ALL.filter(historic).map(p => [p.id, (p.ahnen || []).join(' '), p.gen ?? '', p.name, p.sex, p.born, p.died, p.place, SIDE[p.side], STATUS[status(p)].label,
+  const rows = ALL.filter(historic).map(p => [p.id, (p.ahnen || []).join(' '), p.gen ?? '', p.name, p.sex, p.bornDate || p.born, p.diedDate || p.died, p.place, SIDE[p.side], STATUS[status(p)].label,
     P[p.parents[0]] && historic(P[p.parents[0]]) ? P[p.parents[0]].name : '', P[p.parents[1]] && historic(P[p.parents[1]]) ? P[p.parents[1]].name : '',
     p.note, p.sources.map(([t, u]) => `${t} <${u}>`).join(' | ')].map(q).join(','));
   download('simons-slakt.csv', '﻿' + cols.join(',') + '\n' + rows.join('\n'), 'text/csv;charset=utf-8');
@@ -953,7 +966,8 @@ function exportGedcom() {
     L.push(`${lvl} ${tag} ${parts[0]}`);
     for (const x of parts.slice(1)) L.push(`${lvl + 1} CONC ${x}`);
   };
-  const gDate = s => s ? s.replace(/^ca /, 'ABT ').replace(/^uppgivet /, '') : '';
+  const GM = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const gDate = (s, iso) => iso ? (([y, m, d]) => `${+d} ${GM[m - 1]} ${y}`)(iso.split('-')) : s ? s.replace(/^ca /, 'ABT ').replace(/^uppgivet /, '') : '';
   const fams = new Map();
   const fam = (f, m) => {
     const k = (f || '') + '|' + (m || '');
@@ -976,8 +990,9 @@ function exportGedcom() {
     const given = w.length > 1 ? w.slice(0, -1).join(' ') : w[0], sur = w.length > 1 ? w[w.length - 1] : '';
     L.push(`0 ${ref(p.id)} INDI`, `1 NAME ${given} /${sur}/`);
     if (p.sex) L.push(`1 SEX ${p.sex === 'f' ? 'F' : 'M'}`);
-    if (p.born) L.push('1 BIRT', `2 DATE ${gDate(p.born)}`);
-    if (p.died) L.push('1 DEAT', `2 DATE ${gDate(p.died)}`);
+    if (p.occupation) L.push(`1 OCCU ${p.occupation}`);
+    if (p.born || p.bornDate) { L.push('1 BIRT', `2 DATE ${gDate(p.born, p.bornDate)}`); if (p.bornPlace) L.push(`2 PLAC ${p.bornPlace}`); }
+    if (p.died || p.diedDate) { L.push('1 DEAT', `2 DATE ${gDate(p.died, p.diedDate)}`); if (p.diedPlace) L.push(`2 PLAC ${p.diedPlace}`); if (p.cause) L.push(`2 CAUS ${p.cause}`); }
     const notes = [p.place && `Orter: ${p.place}.`, p.note, p.caution && 'Osäker uppgift.', !p.sources.length && 'Källa: familjens sammanställning.'].filter(Boolean).join(' ');
     if (notes) long(1, 'NOTE', notes);
     for (const s of p.sources) L.push(`1 SOUR ${sref(s)}`, `2 PAGE ${s[0]}`);
@@ -1047,6 +1062,8 @@ function viewAbout() {
     <p>Vissa uppgifter om nyare generationer kommer från släkten själv, till exempel att Mary Ynnej Sylte är mormors mor. Det står i så fall på personkortet.</p>
     <h2>Samma person i två linjer</h2>
     <p>Systrarna Kristin och Maria Svensdotter är båda anor till Simon. Deras föräldrar, Sven Olofsson och Maria Andersdotter, finns därför i två linjer av släktträdet. Det är vanligt i gamla bondesläkter där familjerna bodde nära varandra.</p>
+    <h2>Släktens sammanställning</h2>
+    <p>Uppgifterna märkta <b>Släktens anteckningar</b> kommer till stor del från Britt-Marie Apel Lindblads släktsammanställning (MinSläkt, 2021). Där finns datum, gårdar och dödsorsaker för den svenska grenen.</p>
     <h2>Integritet</h2>
     ${PRIV
       ? '<p><b>Det här är den privata familjeutgåvan.</b> Den innehåller namn och årtal för levande personer, även barn. Dela den bara inom familjen. På den publika webbplatsen visas nyare generationer utan namn.</p>'
