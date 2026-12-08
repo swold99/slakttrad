@@ -24,3 +24,16 @@ Giltiga värden: `simon`, `mamma`, `pappa`, `mormor`, `morfar`, `farmor`, `farfa
     python3 -m http.server
 
 och öppna http://localhost:8000.
+
+## Privat familjeutgåva
+
+Den publika siten visar nutida personer utan namn och årtal. För familjen finns
+en privat utgåva med allt ifyllt:
+
+1. Namn och årtal ligger i `privat/familj.js`. Mappen `privat/` står i `.gitignore`
+   och pushas aldrig (repot är publikt, så GitHub Releases är inget alternativ).
+2. Bygg med `node bygg-privat.mjs`.
+3. Resultatet är en enda fil, `privat/simons-slakt-privat.html`, som går att
+   mejla eller AirDroppa. Den fungerar utan internet, förutom länkarna till arkiven.
+
+Bygg om efter varje ändring i `data.js` eller `privat/familj.js`.

@@ -59,6 +59,7 @@ svg { flex: none; }
 .st-caution { --x: var(--warn); --x-soft: var(--warn-soft); }
 .st-private { --x: #6c665d; --x-soft: #ece7de; }
 .st-unknown { --x: var(--unk); --x-soft: var(--unk-soft); }
+.st-living { --x: #45607e; --x-soft: #e4eaf2; }
 
 .chip {
   display: inline-flex; align-items: center; gap: .25rem;
@@ -453,3 +454,7 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
   .table-wrap { border: 0; }
   .reg th { position: static; }
 }
+
+/* ---------- privat familjeutgåva ---------- */
+.priv-banner { background: var(--ink); color: var(--paper); text-align: center; font-size: .88rem; padding: .5rem 1rem; }
+.priv-banner b { color: #f3c98b; }

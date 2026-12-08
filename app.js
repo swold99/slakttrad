@@ -6,6 +6,19 @@
 /* ------------------------------------------------------------------ data */
 
 const SRC = window.SLAKT;
+
+// Privat familjeutgåva: privat/familj.js (som aldrig pushas) fyller i namn och
+// årtal för nutida personer. Finns den inte, är allt som på den publika siten.
+const PRIV = window.SLAKT_PRIVATE || null;
+if (PRIV) {
+  for (const [id, u] of Object.entries(PRIV.update || {})) {
+    const r = SRC.people.find(p => p.id === id);
+    if (!r) continue;
+    Object.assign(r, u);
+    if (u.name) { delete r.private; r.living = true; }
+  }
+  for (const r of PRIV.add || []) SRC.people.push({ ...r, living: true });
+}
 const P = {};
 for (const r of SRC.people) P[r.id] = { ...r, parents: r.parents || [], sources: r.sources || [], children: [], partners: [] };
 const ALL = Object.values(P);
@@ -43,13 +56,14 @@ for (let changed = true; changed;) {
 }
 const SIDE = { s: 'Sverige', n: 'Norge' };
 
-const status = p => p.private ? 'private' : p.unknown ? 'unknown' : p.sources.length ? 'source' : p.caution ? 'caution' : 'family';
+const status = p => p.private ? 'private' : p.unknown ? 'unknown' : p.living ? 'living' : p.sources.length ? 'source' : p.caution ? 'caution' : 'family';
 const STATUS = {
   source: { label: 'Arkivkälla', text: 'Det finns en länk till en historisk källa, till exempel en kyrkbok eller en folkräkning. Källan kan styrka en del av uppgifterna, inte alltid alla.' },
   family: { label: 'Släktens anteckningar', text: 'Uppgifterna kommer från familjens egen sammanställning och är ännu inte kontrollerade mot kyrkböckerna.' },
   caution: { label: 'Osäker uppgift', text: 'Uppgifterna i sammanställningen går isär eller verkar orimliga. De behöver kontrolleras mot originalkällorna.' },
   private: { label: 'Nutida', text: 'Nyare generationer visas utan namn och årtal.' },
-  unknown: { label: 'Inte hittad', text: 'Den här personen har ännu inte hittats i källorna.' }
+  unknown: { label: 'Inte hittad', text: 'Den här personen har ännu inte hittats i källorna.' },
+  living: { label: 'Nutida', text: 'Uppgifterna kommer från familjen och visas bara i den privata familjeutgåvan.' }
 };
 const historic = p => !p.private && !p.unknown;
 
@@ -76,7 +90,7 @@ function lifeShort(p) {
   if (p.born && p.died) return p.born === p.died ? 'Född och död ' + p.born : p.born + '–' + p.died;
   if (p.born) return 'Född ' + p.born;
   if (p.died) return 'Död ' + p.died;
-  return 'Årtal saknas';
+  return p.living ? '' : 'Årtal saknas';
 }
 
 function ageText(p) {
@@ -192,10 +206,11 @@ function computeRel(id, a) {
     const info = ancInfo(sib);
     if (!info) continue;
     const { pre, st } = info, f = p.sex === 'f';
+    const half = !isFullSibling(id, sib) ? 'halv' : '';
     if (info.self) return { t: f ? 'svägerska' : 'svåger' };
-    if (!st.length) return { t: f ? 'syster' : 'bror' };
-    if (st.length === 1) return { t: pre + (st[0] === 'f' ? (f ? 'moster' : 'morbror') : (f ? 'faster' : 'farbror')) };
-    return { t: pre + upTerm(st) + 's ' + (f ? 'syster' : 'bror') };
+    if (!st.length) return { t: half + (f ? 'syster' : 'bror') };
+    if (st.length === 1) return { t: pre + half + (st[0] === 'f' ? (f ? 'moster' : 'morbror') : (f ? 'faster' : 'farbror')) };
+    return { t: pre + upTerm(st) + 's ' + half + (f ? 'syster' : 'bror') };
   }
   for (const par of p.parents) { const r = rel(par, a); if (r?.t) return { t: gen(r.t) + ' ' + (p.sex === 'f' ? 'dotter' : 'son') }; }
   for (const pa of p.partners) {
@@ -204,6 +219,11 @@ function computeRel(id, a) {
     if (r?.t) return { t: gen(r.t) + ' ' + (p.partnerWord || (p.sex === 'f' ? 'fru' : 'man')) };
   }
   return null;
+}
+
+function isFullSibling(a, b) {
+  const pa = P[a].parents, pb = P[b].parents;
+  return pa.length === 2 && pb.length === 2 && pa.every(x => pb.includes(x));
 }
 
 function relPhrase(id) {
@@ -280,6 +300,7 @@ const ICON = {
   ext: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5H5v10h10v-3M11 4h5v5M16 4l-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
+ICON.living = ICON.private;
 const statusChip = (st, withText = true) => `<span class="chip st-${st}">${ICON[st]}${withText ? `<span>${STATUS[st].label}</span>` : `<span class="sr-only">${STATUS[st].label}</span>`}</span>`;
 
 /* ----------------------------------------------------------------- cards */
@@ -414,7 +435,7 @@ function viewHome() {
   </section>
 
   <section class="facts-strip" aria-label="Släkten i siffror">
-    <div><b>${historicPeople.length}</b><span>historiska personer</span></div>
+    <div><b>${historicPeople.length}</b><span>${PRIV ? 'personer' : 'historiska personer'}</span></div>
     <div><b>${direct.length}</b><span>raka anor</span></div>
     <div><b>${historicPeople.filter(p => p.sources.length).length}</b><span>med arkivkälla</span></div>
     <div><b>${oldest}</b><span>äldsta födelseår</span></div>
@@ -541,13 +562,20 @@ function viewPerson(id) {
         ${siblings.length ? `
           <section class="tier tier-side" aria-labelledby="sb-h">
             <h2 class="tier-label" id="sb-h"><span>Syskon <span class="muted">(${siblings.length})</span></span></h2>
-            <ul class="sib-list">${siblings.map(s => `<li><a href="#/person/${s}" ${vt(s)}><span>${esc(displayName(P[s]))}</span><small>${esc(lifeShort(P[s]))}</small></a></li>`).join('')}</ul>
+            <ul class="sib-list">${siblings.map(s => `<li><a href="#/person/${s}" ${vt(s)}><span>${esc(displayName(P[s]))}</span><small>${esc(sibNote(p, P[s]))}</small></a></li>`).join('')}</ul>
           </section>` : ''}
       </aside>
     </div>
 
     ${childrenBlock}
   </div>`;
+}
+function sibNote(p, s) {
+  const life = lifeShort(s);
+  if (isFullSibling(p.id, s.id)) return life;
+  const shared = s.parents.find(x => p.parents.includes(x));
+  const half = shared && (p.parents.length === 2 || s.parents.length === 2) ? 'samma ' + (P[shared].sex === 'f' ? 'mamma' : 'pappa') : '';
+  return [life, half].filter(Boolean).join(' · ');
 }
 function trailName(pid) {
   const p = P[pid];
@@ -1019,7 +1047,9 @@ function viewAbout() {
     <h2>Samma person i två linjer</h2>
     <p>Systrarna Kristin och Maria Svensdotter är båda anor till Simon. Deras föräldrar, Sven Olofsson och Maria Andersdotter, finns därför i två linjer av släktträdet. Det är vanligt i gamla bondesläkter där familjerna bodde nära varandra.</p>
     <h2>Integritet</h2>
-    <p>Nyare generationer visas utan namn och årtal. Bara historiska personer är med, och källorna öppnas på arkivens egna webbplatser.</p>
+    ${PRIV
+      ? '<p><b>Det här är den privata familjeutgåvan.</b> Den innehåller namn och årtal för levande personer, även barn. Dela den bara inom familjen. På den publika webbplatsen visas nyare generationer utan namn och årtal.</p>'
+      : '<p>Nyare generationer visas utan namn och årtal. Bara historiska personer är med, och källorna öppnas på arkivens egna webbplatser.</p>'}
     <h2>Hittar du ett fel?</h2>
     <p>Säg till Simon. Allt som rättas eller kompletteras med en källa blir bättre för alla som tittar.</p>
   </section>`;
