@@ -51,7 +51,7 @@ window.SLAKT.people = [
   {"id":"halvbror5","name":"Halvbror","sex":"m","born":"2016","parents":["s2","oui"],"private":true},
   {"id":"yui","name":"Morbrors partner","sex":"f","born":"1976","partnerWord":"partner","private":true},
   {"id":"sarah","name":"Morbrors partner","sex":"f","born":"1994","partnerWord":"partner","private":true},
-  {"id":"christian","name":"Mammas partner","sex":"m","partnerWord":"partner","private":true},
+  {"id":"christian","name":"Mammas partner","sex":"m","born":"1970","partnerWord":"partner","private":true},
   {"id":"oui","name":"Pappas partner","sex":"f","born":"1973","partnerWord":"partner","private":true},
   {"id":"s10","name":"Tage Bertil Rygell","sex":"m","note":"Farmors far. Föräldralänken är belagd i ett kyrkoboksutdrag."},
   {"id":"s11","name":"Rut Alfhild Ingeborg Frödén","sex":"f","note":"Farmors mor. Föräldralänken är belagd i ett kyrkoboksutdrag."},
