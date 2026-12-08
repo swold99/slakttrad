@@ -61,7 +61,7 @@ const STATUS = {
   source: { label: 'Arkivkälla', text: 'Det finns en länk till en historisk källa, till exempel en kyrkbok eller en folkräkning. Källan kan styrka en del av uppgifterna, inte alltid alla.' },
   family: { label: 'Släktens anteckningar', text: 'Uppgifterna kommer från familjens egen sammanställning och är ännu inte kontrollerade mot kyrkböckerna.' },
   caution: { label: 'Osäker uppgift', text: 'Uppgifterna i sammanställningen går isär eller verkar orimliga. De behöver kontrolleras mot originalkällorna.' },
-  private: { label: 'Nutida', text: 'Nyare generationer visas utan namn och årtal.' },
+  private: { label: 'Nutida', text: 'Nyare generationer visas utan namn.' },
   unknown: { label: 'Inte hittad', text: 'Den här personen har ännu inte hittats i källorna.' },
   living: { label: 'Nutida', text: 'Uppgifterna kommer från familjen och visas bara i den privata familjeutgåvan.' }
 };
@@ -85,7 +85,7 @@ function shortName(p) {
 }
 
 function lifeShort(p) {
-  if (p.private) return '';
+  if (p.private) return p.born ? 'Född ' + p.born : '';
   if (p.unknown) return 'Inte hittad ännu';
   if (p.born && p.died) return p.born === p.died ? 'Född och död ' + p.born : p.born + '–' + p.died;
   if (p.born) return 'Född ' + p.born;
@@ -498,6 +498,7 @@ function viewPerson(id) {
   const children = p.children;
 
   const facts = [];
+  if (p.private && p.born) facts.push(['Född', esc(p.born)]);
   if (!p.private && !p.unknown) {
     facts.push(['Född', p.born || 'Okänt år']);
     if (p.died) facts.push(['Död', p.died + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
@@ -1048,8 +1049,8 @@ function viewAbout() {
     <p>Systrarna Kristin och Maria Svensdotter är båda anor till Simon. Deras föräldrar, Sven Olofsson och Maria Andersdotter, finns därför i två linjer av släktträdet. Det är vanligt i gamla bondesläkter där familjerna bodde nära varandra.</p>
     <h2>Integritet</h2>
     ${PRIV
-      ? '<p><b>Det här är den privata familjeutgåvan.</b> Den innehåller namn och årtal för levande personer, även barn. Dela den bara inom familjen. På den publika webbplatsen visas nyare generationer utan namn och årtal.</p>'
-      : '<p>Nyare generationer visas utan namn och årtal. Bara historiska personer är med, och källorna öppnas på arkivens egna webbplatser.</p>'}
+      ? '<p><b>Det här är den privata familjeutgåvan.</b> Den innehåller namn och årtal för levande personer, även barn. Dela den bara inom familjen. På den publika webbplatsen visas nyare generationer utan namn.</p>'
+      : '<p>Nyare generationer visas utan namn, ibland med födelseår. Källorna öppnas på arkivens egna webbplatser.</p>'}
     <h2>Hittar du ett fel?</h2>
     <p>Säg till Simon. Allt som rättas eller kompletteras med en källa blir bättre för alla som tittar.</p>
   </section>`;

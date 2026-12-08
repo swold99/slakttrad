@@ -27,7 +27,7 @@ och öppna http://localhost:8000.
 
 ## Privat familjeutgåva
 
-Den publika siten visar nutida personer utan namn och årtal. För familjen finns
+Den publika siten visar nutida personer utan namn (födelseår får finnas med). För familjen finns
 en privat utgåva med allt ifyllt:
 
 1. Namn och årtal ligger i `privat/familj.js`. Mappen `privat/` står i `.gitignore`

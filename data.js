@@ -10,7 +10,7 @@
     parents     [far, mor] som id. Ordningen spelar roll (far först).
     partner     id för en partner som inte framgår av gemensamma barn
     partnerWord hur partnern beskrivs ("hustru", "sambo")
-    private     nutida person: visas utan namn och uppgifter
+    private     nutida person: visas utan namn (födelseår får finnas med)
     unknown     platshållare för en förälder som inte är hittad
     collateral  syskon eller sidogren, inte en direkt ana
     caution     osäkra eller motstridiga uppgifter
@@ -28,7 +28,7 @@ window.SLAKT.people = [
   {"id":"n98","name":"Ole Eriksen","sex":"m","note":"Elens far. Stavas Ole Erichsen i hennes dopnotis.","sources":[["Elens dop i Røyken","https://www.digitalarkivet.no/view/255/pd00000013357200"],["Vigseln i Røyken 1860","https://www.digitalarkivet.no/view/327/pv00000011889084"]]},
   {"id":"n99","name":"Marthe Erlandsdatter","sex":"f","note":"Elens mor, namngiven i dotterns dopnotis på Fossum.","sources":[["Elens dop i Røyken","https://www.digitalarkivet.no/view/255/pd00000013357200"]]},
   {"id":"ckarsten-sylte","name":"Karsten Johannes Sylte","sex":"m","born":"1922","died":"1971","place":"Ålesund","parents":["n26","n27"],"tentative":["n26","n27"],"collateral":true,"caution":true,"note":"Marius sjömansakt nämner en son Karsten. En Karsten Johannes Sylte i Ålesund finns i dödsregistret. Flera uppgifter pekar på att det är samme Karsten Sylte vars tavla Utan tittel ingår i Voss kommuns konstsamling. Länken mellan källorna är ännu inte slutligt belagd.","sources":[["Marius sjömansakt och barn","https://krigsseilerregisteret.no/sjofolk/690569"],["Dödsregistret","https://www.digitalarkivet.no/view/387/pc00000002060313"],["Tavlan i Voss kommuns konstsamling","https://voss.kunstrom.no/object/100269/Utan_tittel"]]},
-  {"id":"root","name":"Simon","sex":"m","parents":["s2","n3"],"private":true,"note":"Trädets utgångspunkt. Nyare generationer visas utan namn och uppgifter."},
+  {"id":"root","name":"Simon","sex":"m","parents":["s2","n3"],"private":true,"note":"Trädets utgångspunkt. Nyare generationer visas utan namn."},
   {"id":"s2","name":"Pappa","sex":"m","parents":["s4","s5"],"private":true},
   {"id":"n3","name":"Mamma","sex":"f","parents":["n6","n7"],"private":true},
   {"id":"s4","name":"Farfar","sex":"m","parents":["s8","s9"],"private":true},
@@ -37,14 +37,14 @@ window.SLAKT.people = [
   {"id":"coliver-sylthe","name":"Oliver Mathias Sylte","sex":"m","born":"1905","died":"1970","place":"Fræna och Molde","parents":["n52","n53"],"collateral":true,"note":"Marius yngre bror, känd som konstnären Oliver Sylthe. Efter 1945 blev färgträsnittet hans viktigaste uttryck. Biografin Oliver Sylthe: frem fra glemselen (2011) är skriven av Anders Dedekam jr.","sources":[["Dopet i Indre Fræna 1905","https://www.digitalarkivet.no/view/255/pd00000035072908"],["Folkräkningen 1910","https://www.digitalarkivet.no/census/person/pf01036782002128"],["Norsk kunstnerleksikon","https://nkl.snl.no/Oliver_Sylthe"],["Biografin hos Nasjonalbiblioteket","https://urn.nb.no/URN:NBN:no-nb_digibok_2015091148021"]]},
   {"id":"n7","name":"Mormor","sex":"f","parents":["n12","n13"],"private":true,"note":"Kopplingen till Gabriel Wøien är belagd i källorna. Att Mary Ynnej Sylte är hennes mor har mormor själv bekräftat (december 2026)."},
   {"id":"morbror","name":"Morbror","sex":"m","parents":["n6","n7"],"private":true},
-  {"id":"kusin1","name":"Kusin","sex":"f","parents":["morbror"],"private":true},
-  {"id":"kusin2","name":"Kusin","sex":"m","parents":["morbror"],"private":true},
-  {"id":"kusin3","name":"Kusin","sex":"f","parents":["morbror"],"private":true},
-  {"id":"halvbror1","name":"Halvbror","sex":"m","parents":["n3"],"private":true},
-  {"id":"halvbror2","name":"Halvbror","sex":"m","parents":["s2"],"private":true},
-  {"id":"halvbror3","name":"Halvbror","sex":"m","parents":["s2"],"private":true},
-  {"id":"halvbror4","name":"Halvbror","sex":"m","parents":["s2"],"private":true},
-  {"id":"halvbror5","name":"Halvbror","sex":"m","parents":["s2"],"private":true},
+  {"id":"kusin1","name":"Kusin","sex":"f","born":"2005","parents":["morbror"],"private":true},
+  {"id":"kusin2","name":"Kusin","sex":"m","born":"2016","parents":["morbror"],"private":true},
+  {"id":"kusin3","name":"Kusin","sex":"f","born":"2018","parents":["morbror"],"private":true},
+  {"id":"halvbror1","name":"Halvbror","sex":"m","born":"2009","parents":["n3"],"private":true},
+  {"id":"halvbror2","name":"Halvbror","sex":"m","born":"2004","parents":["s2"],"private":true},
+  {"id":"halvbror3","name":"Halvbror","sex":"m","born":"2006","parents":["s2"],"private":true},
+  {"id":"halvbror4","name":"Halvbror","sex":"m","born":"2008","parents":["s2"],"private":true},
+  {"id":"halvbror5","name":"Halvbror","sex":"m","born":"2016","parents":["s2"],"private":true},
   {"id":"s10","name":"Okänd","sex":"m","unknown":true},
   {"id":"s11","name":"Okänd","sex":"f","unknown":true},
   {"id":"s72","name":"Okänd","sex":"m","unknown":true},
