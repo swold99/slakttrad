@@ -1,0 +1,1123 @@
+/* Simons släkt – app.js
+   Ingen byggprocess: data.js laddas först och lägger allt i window.SLAKT. */
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------ data */
+
+const SRC = window.SLAKT;
+const P = {};
+for (const r of SRC.people) P[r.id] = { ...r, parents: r.parents || [], sources: r.sources || [], children: [], partners: [] };
+const ALL = Object.values(P);
+const ROOT = 'root';
+
+const yearOf = p => { const m = /\d{4}/.exec(p.born || ''); return m ? +m[0] : null; };
+const diedYear = p => { const m = /\d{4}/.exec(p.died || ''); return m ? +m[0] : null; };
+
+for (const p of ALL) for (const id of p.parents) P[id].children.push(p.id);
+for (const p of ALL) p.children.sort((a, b) => (yearOf(P[a]) ?? 9999) - (yearOf(P[b]) ?? 9999));
+
+function addPartner(a, b) { if (a !== b && !P[a].partners.includes(b)) P[a].partners.push(b); }
+for (const p of ALL) {
+  const [f, m] = p.parents;
+  if (f && m) { addPartner(f, m); addPartner(m, f); }
+  if (p.partner) { addPartner(p.id, p.partner); addPartner(p.partner, p.id); }
+}
+
+// Anenummer (Ahnentafel): Simon 1, far 2, mor 3, farfar 4 ...
+P[ROOT].ahnen = [1];
+for (const q = [[ROOT, 1]]; q.length;) {
+  const [id, n] = q.shift();
+  P[id].parents.forEach((par, i) => { const k = 2 * n + i; (P[par].ahnen ||= []).push(k); q.push([par, k]); });
+}
+for (const p of ALL) if (p.ahnen) { p.ahnen.sort((a, b) => a - b); p.gen = Math.floor(Math.log2(p.ahnen[0])); }
+
+const sideOfNumber = n => { if (n < 2) return null; while (n > 3) n >>= 1; return n === 2 ? 's' : 'n'; };
+for (const p of ALL) if (p.ahnen) p.side = sideOfNumber(p.ahnen[0]);
+for (let changed = true; changed;) {
+  changed = false;
+  for (const p of ALL) if (p.side === undefined) {
+    const via = [...p.parents, ...p.partners].map(id => P[id].side).find(Boolean);
+    if (via) { p.side = via; changed = true; }
+  }
+}
+const SIDE = { s: 'Sverige', n: 'Norge' };
+
+const status = p => p.private ? 'private' : p.unknown ? 'unknown' : p.sources.length ? 'source' : p.caution ? 'caution' : 'family';
+const STATUS = {
+  source: { label: 'Arkivkälla', text: 'Det finns en länk till en historisk källa, till exempel en kyrkbok eller en folkräkning. Källan kan styrka en del av uppgifterna, inte alltid alla.' },
+  family: { label: 'Släktens anteckningar', text: 'Uppgifterna kommer från familjens egen sammanställning och är ännu inte kontrollerade mot kyrkböckerna.' },
+  caution: { label: 'Osäker uppgift', text: 'Uppgifterna i sammanställningen går isär eller verkar orimliga. De behöver kontrolleras mot originalkällorna.' },
+  private: { label: 'Nutida', text: 'Nyare generationer visas utan namn och årtal.' },
+  unknown: { label: 'Inte hittad', text: 'Den här personen har ännu inte hittats i källorna.' }
+};
+const historic = p => !p.private && !p.unknown;
+
+/* --------------------------------------------------------------- helpers */
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const norm = s => String(s).toLocaleLowerCase('sv').replaceAll('ø', 'o').replaceAll('æ', 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '');
+const store = {
+  get(k) { try { return localStorage.getItem('slakt.' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('slakt.' + k, v); } catch { /* privat läge */ } }
+};
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function shortName(p) {
+  const w = p.name.split(' ');
+  return w.length > 2 ? w[0] + ' ' + w[w.length - 1] : p.name;
+}
+
+function lifeShort(p) {
+  if (p.private) return '';
+  if (p.unknown) return 'Inte hittad ännu';
+  if (p.born && p.died) return p.born === p.died ? 'Född och död ' + p.born : p.born + '–' + p.died;
+  if (p.born) return 'Född ' + p.born;
+  if (p.died) return 'Död ' + p.died;
+  return 'Årtal saknas';
+}
+
+function ageText(p) {
+  if (!/^\d{4}$/.test(p.born || '') || !/^\d{4}$/.test(p.died || '') || p.caution) return '';
+  const a = +p.died - +p.born;
+  if (a <= 0) return 'dog före ett års ålder';
+  return `blev ${a - 1}–${a} år`;
+}
+
+function domainLabel(url) {
+  const h = new URL(url).hostname;
+  if (h.includes('digitalarkivet')) return 'Digitalarkivet';
+  if (h.includes('runeberg')) return 'Projekt Runeberg';
+  if (h.includes('tidningar.kb.se')) return 'Kungliga biblioteket';
+  if (h.includes('krigsseiler')) return 'Krigsseilerregisteret';
+  if (h.includes('cdn-website')) return 'Røyken historielag';
+  return h.replace(/^www\./, '');
+}
+
+/* ---------------------------------------------------------------- viewer */
+
+const VIEWERS = [
+  { key: 'simon', id: 'root', label: 'Simon', greet: 'Hej Simon!' },
+  { key: 'mamma', id: 'n3', label: 'Simons mamma', greet: 'Hej mamma!' },
+  { key: 'pappa', id: 's2', label: 'Simons pappa', greet: 'Hej pappa!' },
+  { key: 'mormor', id: 'n7', label: 'Simons mormor', greet: 'Hej mormor!' },
+  { key: 'morfar', id: 'n6', label: 'Simons morfar', greet: 'Hej morfar!' },
+  { key: 'farmor', id: 's5', label: 'Simons farmor', greet: 'Hej farmor!' },
+  { key: 'farfar', id: 's4', label: 'Simons farfar', greet: 'Hej farfar!' },
+  { key: 'annan', id: null, label: 'Någon annan', greet: 'Välkommen till släktträdet' }
+];
+let viewer = null;
+function setViewer(key, persist = true) {
+  viewer = VIEWERS.find(v => v.key === key) || null;
+  if (viewer && persist) store.set('jag', viewer.key);
+  relCache.clear();
+}
+const anchor = () => viewer?.id || ROOT;
+
+/* ---------------------------------------------------------- relationships */
+
+const pw = s => s === 'f' ? 'mor' : 'far';
+const gen = t => /[sxz]$/.test(t) ? t : t + 's';
+
+function upTerm(steps) {
+  const w = [];
+  for (let i = 0; i < steps.length; i += 2) w.push(pw(steps[i]) + (steps[i + 1] ? pw(steps[i + 1]) : ''));
+  return w.join('s ');
+}
+function downTerm(sexes) {
+  const c = s => s === 'f' ? 'dotter' : 'son';
+  if (sexes.length === 1) return c(sexes[0]);
+  if (sexes.length === 2) return c(sexes[0]) + c(sexes[1]);
+  return 'barnbarns' + 'barns'.repeat(sexes.length - 3) + 'barn';
+}
+
+const upCache = new Map(), downCache = new Map();
+function ups(a) {
+  if (upCache.has(a)) return upCache.get(a);
+  const res = { [a]: [] };
+  for (const q = [a]; q.length;) {
+    const id = q.shift();
+    P[id].parents.forEach((par, i) => { if (!(par in res)) { res[par] = [...res[id], P[par].sex || (i ? 'f' : 'm')]; q.push(par); } });
+  }
+  upCache.set(a, res); return res;
+}
+function downs(a) {
+  if (downCache.has(a)) return downCache.get(a);
+  const res = { [a]: [] };
+  for (const q = [a]; q.length;) {
+    const id = q.shift();
+    for (const c of P[id].children) if (!(c in res)) { res[c] = [...res[id], P[c].sex]; q.push(c); }
+  }
+  downCache.set(a, res); return res;
+}
+
+const relCache = new Map();
+function rel(id, a) {
+  const key = a + '>' + id;
+  if (relCache.has(key)) return relCache.get(key);
+  relCache.set(key, null);
+  const r = computeRel(id, a);
+  relCache.set(key, r);
+  return r;
+}
+function computeRel(id, a) {
+  if (id === a) return { self: true };
+  const p = P[id], up = ups(a), dn = downs(a);
+  if (id in up) return { t: upTerm(up[id]) };
+  if (id in dn) return { t: downTerm(dn[id]) };
+  const me = P[a];
+  if (me.partners.includes(id)) return { t: p.partnerWord || (p.sex === 'f' ? 'fru' : 'man') };
+  for (const sp of me.partners) {
+    if (P[sp].unknown) continue;
+    const u = ups(sp);
+    if (id in u && id !== sp) {
+      const st = u[id];
+      return { t: st.length === 1 ? 'svär' + pw(st[0]) : (P[sp].sex === 'f' ? 'frus ' : 'mans ') + upTerm(st) };
+    }
+  }
+  // syskon till en ana (egen eller partnerns)
+  const ancInfo = x => {
+    if (x in up) return { pre: '', st: up[x] };
+    for (const sp of me.partners) {
+      if (P[sp].unknown) continue;
+      const u = ups(sp);
+      if (x in u) return { pre: P[sp].sex === 'f' ? 'frus ' : 'mans ', st: u[x], self: x === sp };
+    }
+    return null;
+  };
+  for (const par of p.parents) for (const sib of P[par].children) {
+    if (sib === id) continue;
+    const info = ancInfo(sib);
+    if (!info) continue;
+    const { pre, st } = info, f = p.sex === 'f';
+    if (info.self) return { t: f ? 'svägerska' : 'svåger' };
+    if (!st.length) return { t: f ? 'syster' : 'bror' };
+    if (st.length === 1) return { t: pre + (st[0] === 'f' ? (f ? 'moster' : 'morbror') : (f ? 'faster' : 'farbror')) };
+    return { t: pre + upTerm(st) + 's ' + (f ? 'syster' : 'bror') };
+  }
+  for (const par of p.parents) { const r = rel(par, a); if (r?.t) return { t: gen(r.t) + ' ' + (p.sex === 'f' ? 'dotter' : 'son') }; }
+  for (const pa of p.partners) {
+    if (P[pa].unknown) continue;
+    const r = rel(pa, a);
+    if (r?.t) return { t: gen(r.t) + ' ' + (p.partnerWord || (p.sex === 'f' ? 'fru' : 'man')) };
+  }
+  return null;
+}
+
+function relPhrase(id) {
+  if (viewer?.id) {
+    const r = rel(id, viewer.id);
+    if (r?.self) return 'Du';
+    if (r?.t) return 'Din ' + r.t;
+  }
+  const r = rel(id, ROOT);
+  if (r?.self) return viewer?.key === 'simon' ? 'Du' : 'Trädets utgångspunkt';
+  return r?.t ? 'Simons ' + r.t : '';
+}
+
+function displayName(p) {
+  if (!p.private) return p.unknown ? 'Okänd' : p.name;
+  if (viewer?.id === p.id) return 'Du';
+  if (p.id === ROOT) return 'Simon';
+  return viewer?.key === 'simon' ? p.name : 'Simons ' + p.name.toLowerCase();
+}
+
+function relLine(p) {
+  if (p.private) {
+    if (viewer?.id === p.id) return p.id === ROOT ? 'Simon' : 'Simons ' + p.name.toLowerCase();
+    if (!viewer?.id || viewer.key === 'simon') return '';
+  }
+  return relPhrase(p.id);
+}
+
+// kortaste vägen i släktgrafen, för släktkedjan
+function pathBetween(from, to) {
+  const prev = { [from]: null };
+  for (const q = [from]; q.length;) {
+    const id = q.shift();
+    if (id === to) break;
+    const p = P[id];
+    for (const n of [...p.parents, ...p.children, ...p.partners]) if (!(n in prev)) { prev[n] = id; q.push(n); }
+  }
+  if (!(to in prev)) return [to];
+  const path = [];
+  for (let c = to; c != null; c = prev[c]) path.unshift(c);
+  return path;
+}
+
+// vilka barn leder vidare ner mot betraktaren
+function leadsTo(id) {
+  const a = anchor();
+  return id === a || id in ups(a);
+}
+
+/* -------------------------------------------------------------- settings */
+
+const params = new URLSearchParams(location.search);
+if (params.has('jag')) setViewer(params.get('jag').toLowerCase());
+else setViewer(store.get('jag'), false);
+
+function applyTextSize() {
+  const big = store.get('text') === 'stor';
+  document.documentElement.classList.toggle('big-text', big);
+  const b = $('#text-btn'); if (b) b.setAttribute('aria-pressed', String(big));
+}
+
+/* ----------------------------------------------------------------- icons */
+
+const ICON = {
+  source: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  family: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4.5h10M5 8.5h10M5 12.5h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+  caution: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.3" fill="currentColor"/></svg>',
+  private: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7.5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 16c.8-3 3-4.4 5.5-4.4s4.7 1.4 5.5 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  unknown: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.6 7.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.7-.9 1.4v.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.8" r="1.2" fill="currentColor"/></svg>',
+  up: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5v10M5.5 10.5 10 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  home: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5 10 4l6.5 5.5M5.5 8v8h9V8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ext: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5H5v10h10v-3M11 4h5v5M16 4l-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+const statusChip = (st, withText = true) => `<span class="chip st-${st}">${ICON[st]}${withText ? `<span>${STATUS[st].label}</span>` : `<span class="sr-only">${STATUS[st].label}</span>`}</span>`;
+
+/* ----------------------------------------------------------------- cards */
+
+let vtUsed = new Set();
+function vt(id) {
+  if (vtUsed.has(id)) return '';
+  vtUsed.add(id);
+  return `style="view-transition-name:p-${id}"`;
+}
+
+function card(id, opts = {}) {
+  const p = P[id], st = status(p);
+  const linked = !p.unknown;
+  const tag = linked ? 'a' : 'div';
+  const rl = relLine(p);
+  return `<${tag} class="pcard side-${p.side || 'x'} st-${st} ${opts.cls || ''}" ${linked ? `href="#/person/${id}"` : ''} ${vt(id)}>
+    ${opts.flag ? `<span class="pc-flag">${opts.flag}</span>` : ''}
+    ${rl ? `<span class="pc-rel">${esc(rl)}</span>` : ''}
+    <strong class="pc-name">${esc(displayName(p))}</strong>
+    <span class="pc-foot"><span class="pc-life">${esc(lifeShort(p))}</span>${p.private ? '' : statusChip(st, false)}</span>
+  </${tag}>`;
+}
+
+/* ---------------------------------------------------------------- search */
+
+function searchBox(id, placeholder = 'Skriv ett namn eller en ort') {
+  return `<div class="finder" data-finder>
+    <label for="${id}" class="finder-label">${ICON.search}<span>Hitta en person</span></label>
+    <input id="${id}" type="search" autocomplete="off" spellcheck="false" placeholder="${placeholder}" aria-describedby="${id}-hint">
+    <span id="${id}-hint" class="sr-only">Resultaten visas under rutan.</span>
+    <div class="finder-results" role="list" hidden></div>
+  </div>`;
+}
+function searchPeople(q, limit = 8) {
+  const t = norm(q.trim());
+  if (!t) return [];
+  const words = t.split(/\s+/);
+  return ALL.filter(p => historic(p) && words.every(w => norm(p.name + ' ' + (p.place || '') + ' ' + (p.born || '')).includes(w)))
+    .sort((a, b) => (!!a.collateral - !!b.collateral) || (a.gen ?? 99) - (b.gen ?? 99))
+    .slice(0, limit);
+}
+function wireFinders(root) {
+  for (const f of root.querySelectorAll('[data-finder]')) {
+    const input = $('input', f), out = $('.finder-results', f);
+    const update = () => {
+      const res = searchPeople(input.value);
+      out.hidden = !input.value.trim();
+      out.innerHTML = res.length
+        ? res.map(p => `<a role="listitem" href="#/person/${p.id}"><strong>${esc(p.name)}</strong><span>${esc(lifeShort(p))}${p.place ? ' · ' + esc(p.place) : ''}</span><em>${esc(relPhrase(p.id))}</em></a>`).join('')
+        : `<p class="finder-empty">Ingen träff på ”${esc(input.value.trim())}”. Prova en annan stavning, till exempel bara förnamnet.</p>`;
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { const a = $('a', out); if (a) location.hash = a.getAttribute('href'); }
+      if (e.key === 'Escape') { input.value = ''; update(); }
+      if (e.key === 'ArrowDown') { const a = $('a', out); if (a) { e.preventDefault(); a.focus(); } }
+    });
+    out.addEventListener('keydown', e => {
+      const items = [...out.querySelectorAll('a')], i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' && i < items.length - 1) { e.preventDefault(); items[i + 1].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? items[i - 1] : input).focus(); }
+    });
+  }
+}
+
+/* ----------------------------------------------------------------- views */
+
+const main = () => $('#main');
+
+function viewHome() {
+  const historicPeople = ALL.filter(historic);
+  const direct = historicPeople.filter(p => p.ahnen);
+  const oldest = Math.min(...historicPeople.map(yearOf).filter(Boolean));
+  const gens = Math.max(...ALL.filter(p => p.ahnen && !p.unknown).map(p => p.gen));
+  const me = anchor();
+  const greet = viewer ? viewer.greet : 'Välkommen till släktträdet';
+  const startLabel = viewer?.id ? 'Börja med dig själv' : 'Börja med Simon';
+  const startText = viewer?.id
+    ? 'Se dina föräldrar och gå vidare bakåt i tiden, ett steg i taget.'
+    : 'Simon står i mitten. Därifrån går du bakåt i tiden, ett steg i taget.';
+  const door = (id, title, region, cls) => {
+    const p = P[id];
+    return `<a class="door ${cls}" href="#/person/${id}">
+      <span class="door-kicker">${esc(region)}</span>
+      <strong>${title}</strong>
+      <span>Börja hos ${esc(p.name)}, ${esc(relPhrase(id).replace(/^Din /, 'din ').replace(/^Simons /, 'Simons '))}.</span>
+      <span class="door-go">Öppna →</span></a>`;
+  };
+  return `
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Anor i Sverige och Norge</p>
+      <h1>${esc(greet)}</h1>
+      <p class="lead">Här finns ${historicPeople.length} personer ur släkten, från Västergötland till Ålesund. Den äldsta är född omkring ${oldest}, och den längsta linjen går ${gens} generationer bakåt.</p>
+      ${viewer ? `<p class="viewer-note">Du tittar som <b>${esc(viewer.label.toLowerCase() === 'simon' ? 'Simon' : viewer.label)}</b>. <button class="linklike" data-open-viewer>Byt</button></p>` : ''}
+    </div>
+    <svg class="hero-art" viewBox="0 0 300 220" aria-hidden="true">${heroArt()}</svg>
+  </section>
+
+  <section class="doors" aria-label="Var vill du börja?">
+    <a class="door door-main" href="#/person/${me}">
+      <span class="door-kicker">Enklast att börja här</span>
+      <strong>${startLabel}</strong>
+      <span>${startText}</span>
+      <span class="door-go">Öppna →</span>
+    </a>
+    ${door('s8', 'Den svenska sidan', 'Västergötland', 'door-s')}
+    ${door('n12', 'Den norska sidan', 'Røyken · Ålesund · Aukra', 'door-n')}
+    <a class="door door-fan" href="#/oversikt">
+      <span class="door-kicker">Översikt</span>
+      <strong>Hela släkten på en gång</strong>
+      <span>Ett solfjäderträd där varje ring är en generation längre bakåt.</span>
+      <span class="door-go">Öppna →</span>
+    </a>
+  </section>
+
+  <section class="howto" aria-labelledby="howto-h">
+    <h2 id="howto-h">Så fungerar släktträdet</h2>
+    <ol>
+      <li><b>Tryck på ett namn</b> för att gå till den personen.</li>
+      <li><b>Föräldrarna står ovanför</b> och barnen nedanför. Uppåt är längre bakåt i tiden.</li>
+      <li><b>Knappen Tillbaka</b> tar dig ett steg tillbaka, precis som webbläsarens bakåtknapp.</li>
+    </ol>
+    ${searchBox('find-home')}
+  </section>
+
+  <section class="stories" aria-labelledby="stories-h">
+    <h2 id="stories-h">Berättelser ur arkiven</h2>
+    <div class="story-grid">
+      ${SRC.stories.map(s => `
+        <article class="story">
+          <p class="eyebrow">${esc(s.place)}</p>
+          <h3>${esc(s.title)}</h3>
+          <p>${esc(s.text)}</p>
+          <p class="story-links">
+            ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(shortName(P[id]).split(' ')[0])} i trädet</a>`).join(' ')}
+            ${s.links.map(([t, u]) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ${ICON.ext}</a>`).join(' ')}
+          </p>
+        </article>`).join('')}
+    </div>
+  </section>
+
+  <section class="facts-strip" aria-label="Släkten i siffror">
+    <div><b>${historicPeople.length}</b><span>historiska personer</span></div>
+    <div><b>${direct.length}</b><span>raka anor</span></div>
+    <div><b>${historicPeople.filter(p => p.sources.length).length}</b><span>med arkivkälla</span></div>
+    <div><b>${oldest}</b><span>äldsta födelseår</span></div>
+  </section>`;
+}
+
+function heroArt() {
+  // en liten stiliserad solfjäder: två sidor, ringar
+  let s = '';
+  const cx = 150, cy = 210;
+  const rings = [[34, 70], [74, 112], [116, 150], [154, 186]];
+  rings.forEach(([r0, r1], g) => {
+    const n = 2 ** (g + 1);
+    for (let i = 0; i < n; i++) {
+      const a0 = Math.PI + (i / n) * Math.PI + 0.012, a1 = Math.PI + ((i + 1) / n) * Math.PI - 0.012;
+      const side = i < n / 2 ? 's' : 'n';
+      const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+      s += `<path class="ha ha-${side} ha-g${g}" d="M${p(r0, a0)} A${r0} ${r0} 0 0 1 ${p(r0, a1)} L${p(r1, a1)} A${r1} ${r1} 0 0 0 ${p(r1, a0)}Z"/>`;
+    }
+  });
+  s += `<path class="ha ha-c" d="M${cx - 30} ${cy} A30 30 0 0 1 ${cx + 30} ${cy}Z"/>`;
+  return s;
+}
+
+/* ---- släktträdet: en person i taget */
+
+function viewPerson(id) {
+  const p = P[id];
+  const a = anchor();
+  vtUsed = new Set();
+  const st = status(p);
+
+  // släktkedja
+  const path = pathBetween(a, id);
+  const trailItem = (pid, i) => `<li>${i === path.length - 1
+    ? `<span aria-current="page">${esc(trailName(pid))}</span>`
+    : `<a href="#/person/${pid}">${esc(trailName(pid))}</a>`}</li>`;
+  let trail = '';
+  if (path.length > 1) {
+    let items = path.map(trailItem);
+    if (items.length > 6) items = [...items.slice(0, 2), `<li class="trail-more"><button type="button" data-expand-trail aria-label="Visa hela kedjan">…</button></li>`, ...items.slice(-3)];
+    trail = `<nav class="trail" aria-label="Släktkedja"><span class="trail-label">${viewer?.id ? 'Så hänger ni ihop' : 'Från Simon'}:</span><ol data-full="${esc(JSON.stringify(path.map(trailItem)))}">${items.join('')}</ol></nav>`;
+  }
+
+  // föräldrar
+  const known = p.parents;
+  let parents;
+  if (!known.length) {
+    parents = `<div class="tier-empty">${p.private || p.unknown ? '' : 'Föräldrarna finns inte med i trädet ännu.'}</div>`;
+  } else {
+    parents = `<div class="tier-cards parents-${known.length}">${known.map(pid => card(pid, {
+      flag: p.tentative?.includes(pid) ? 'Sannolik förälder' : ''
+    })).join('')}</div>`;
+  }
+
+  // partner, syskon, barn
+  const partners = p.partners.filter(x => !P[x].unknown);
+  const siblings = [...new Set(p.parents.flatMap(par => P[par].unknown ? [] : P[par].children))].filter(x => x !== id)
+    .sort((x, y) => (yearOf(P[x]) ?? 9999) - (yearOf(P[y]) ?? 9999));
+  const children = p.children;
+
+  const facts = [];
+  if (!p.private && !p.unknown) {
+    facts.push(['Född', p.born || 'Okänt år']);
+    if (p.died) facts.push(['Död', p.died + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
+    if (p.place) facts.push(['Orter', esc(p.place)]);
+    if (p.side) facts.push(['Släktgren', SIDE[p.side]]);
+  }
+
+  const sources = p.sources.length ? `
+    <section class="sources" aria-labelledby="src-h">
+      <h2 id="src-h">Källor <span class="muted">· öppnas på arkivets webbplats</span></h2>
+      <ul>${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(t)}</span><small>${esc(domainLabel(u))} ${ICON.ext}</small></a></li>`).join('')}</ul>
+    </section>` : '';
+
+  const multi = p.ahnen && p.ahnen.length > 1;
+  const meta = p.ahnen && id !== ROOT ? `
+    <details class="meta">
+      <summary>Generation ${p.gen} bakåt från Simon · anenummer ${p.ahnen.join(' och ')}</summary>
+      <p>Anenummer är släktforskarnas sätt att numrera anor. Simon har nummer 1, hans far 2 och mor 3. En persons far har dubbla numret och mor dubbla numret plus ett.${multi ? ' Den här personen har flera nummer eftersom hon eller han är ana i mer än en linje: två av barnen finns båda i Simons släkt.' : ''}</p>
+    </details>` : '';
+
+  const childrenBlock = children.length ? `
+    <section class="tier tier-children" aria-labelledby="ch-h">
+      <h2 class="tier-label" id="ch-h">${ICON.down}<span>${children.length === 1 ? 'Barn' : `Barn <span class="muted">(${children.length})</span>`}</span><small>närmare vår tid</small></h2>
+      <div class="tier-cards kids">${children.map(c => card(c, {
+        cls: leadsTo(c) ? 'on-line' : '',
+        flag: leadsTo(c) ? (viewer?.id ? (c === a ? 'Det är du' : 'Leder till dig') : (c === ROOT ? 'Simon' : 'Leder till Simon')) : (P[c].tentative?.includes(id) ? 'Sannolikt barn' : '')
+      })).join('')}</div>
+    </section>` : '';
+
+  return `
+  <div class="walk">
+    <div class="walk-bar">
+      <button type="button" class="btn btn-back" data-back ${depth > 0 ? '' : 'hidden'}>${ICON.back}<span>Tillbaka</span></button>
+      ${id !== a ? `<a class="btn btn-ghost" href="#/person/${a}">${ICON.home}<span>${viewer?.id ? 'Till dig' : 'Till Simon'}</span></a>` : ''}
+      ${searchBox('find-walk')}
+    </div>
+    ${trail}
+
+    <section class="tier tier-parents" aria-labelledby="pa-h">
+      <h2 class="tier-label" id="pa-h">${ICON.up}<span>Föräldrar</span><small>längre bakåt i tiden</small></h2>
+      ${parents}
+    </section>
+
+    <div class="focus-row">
+      <article class="focus side-${p.side || 'x'} st-${st}" ${vt(id)} aria-labelledby="focus-name">
+        ${relLine(p) ? `<p class="focus-rel">${esc(relLine(p))}</p>` : ''}
+        <h1 id="focus-name" class="focus-name" tabindex="-1">${esc(displayName(p))}</h1>
+        ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+        ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+        <div class="status-box st-${st}">${ICON[st]}<p><b>${STATUS[st].label}.</b> ${STATUS[st].text}</p></div>
+        ${multi ? `<p class="callout">Den här personen är ana till Simon på ${p.ahnen.length} olika sätt, eftersom två av barnen båda finns i släkten.</p>` : ''}
+        ${sources}
+        ${meta}
+      </article>
+
+      <aside class="focus-side">
+        ${partners.length ? `
+          <section class="tier tier-side" aria-labelledby="pt-h">
+            <h2 class="tier-label" id="pt-h"><span>${partners.length > 1 ? 'Partners' : partnerHeading(p, partners[0])}</span></h2>
+            <div class="tier-cards">${partners.map(x => card(x)).join('')}</div>
+          </section>` : ''}
+        ${siblings.length ? `
+          <section class="tier tier-side" aria-labelledby="sb-h">
+            <h2 class="tier-label" id="sb-h"><span>Syskon <span class="muted">(${siblings.length})</span></span></h2>
+            <ul class="sib-list">${siblings.map(s => `<li><a href="#/person/${s}" ${vt(s)}><span>${esc(displayName(P[s]))}</span><small>${esc(lifeShort(P[s]))}</small></a></li>`).join('')}</ul>
+          </section>` : ''}
+      </aside>
+    </div>
+
+    ${childrenBlock}
+  </div>`;
+}
+function trailName(pid) {
+  const p = P[pid];
+  if (p.private) return cap(displayName(p).replace(/^Simons /, ''));
+  return shortName(p);
+}
+function partnerHeading(p, other) {
+  const o = P[other];
+  if (o.partnerWord === 'sambo' || p.partnerWord === 'sambo') return 'Sambo enligt sammanställningen';
+  if (o.partnerWord === 'hustru') return 'Hustru';
+  return 'Tillsammans med';
+}
+
+/* ---- översikt: solfjäder */
+
+let fanGens = Number(store.get('fan') || 7);
+const fanState = { vb: null, full: null };
+
+function viewFan() {
+  return `
+  <header class="page-head">
+    <p class="eyebrow">Översikt</p>
+    <h1>Hela släkten på en gång</h1>
+    <p class="lead">${viewer?.id === ROOT ? 'Du' : 'Simon'} står i mitten. Varje ring utåt är en generation längre bakåt i tiden. Pappas svenska släkt är till vänster och mammas norska till höger. Tryck på ett namn för att öppna personen.</p>
+  </header>
+  <div class="fan-tools" role="group" aria-label="Visa">
+    <div class="seg" role="group" aria-label="Antal generationer">
+      ${[5, 7, 11].map(g => `<button type="button" data-gens="${g}" aria-pressed="${fanGens === g}">${g === 11 ? 'Alla generationer' : g + ' generationer'}</button>`).join('')}
+    </div>
+    <div class="seg" role="group" aria-label="Zoom">
+      <button type="button" data-zoom="out" aria-label="Zooma ut">−</button>
+      <button type="button" data-zoom="fit">Hela</button>
+      <button type="button" data-zoom="in" aria-label="Zooma in">+</button>
+    </div>
+  </div>
+  <div class="fan-wrap" id="fan-wrap">
+    <svg id="fan" role="img" aria-label="Solfjäderdiagram över Simons anor"></svg>
+  </div>
+  <p class="fan-hint">Dra för att flytta när du har zoomat in. Nypa eller håll Ctrl och scrolla för att zooma.</p>
+  <ul class="legend">
+    <li><span class="sw sw-s"></span>Svenska sidan</li>
+    <li><span class="sw sw-n"></span>Norska sidan</li>
+    <li><span class="sw sw-u"></span>Inte hittad ännu</li>
+    <li><span class="sw sw-d"></span>Samma person i två linjer</li>
+  </ul>`;
+}
+
+let measureCtx;
+function textW(t, size, serif) {
+  measureCtx ||= document.createElement('canvas').getContext('2d');
+  measureCtx.font = `${serif ? '600' : '400'} ${size}px ${serif ? 'Georgia, serif' : 'system-ui, sans-serif'}`;
+  return measureCtx.measureText(t).width;
+}
+
+function drawFan() {
+  const svg = $('#fan');
+  if (!svg) return;
+  const G = fanGens;
+  const R0 = 70;
+  const widths = [0, 62, 62, 66, 104, 104, 104, 104, 104, 104, 104, 104];
+  const radii = [R0];
+  for (let g = 1; g <= G; g++) radii.push(radii[g - 1] + widths[g]);
+  const R = radii[G];
+  const pad = 14, cx = R + pad, cy = R + pad;
+
+  // vikt per gren: tomma grenar tar mindre plats
+  const weight = (id, g) => {
+    const p = P[id];
+    if (p.unknown) return 0.45;
+    if (g >= G || !p.parents.length) return 1;
+    return p.parents.reduce((s, par) => s + weight(par, g + 1), 0);
+  };
+  const dup = new Set(ALL.filter(p => p.ahnen?.length > 1).map(p => p.id));
+  const segs = [];
+  const place = (id, g, a0, a1) => {
+    segs.push({ id, g, a0, a1 });
+    if (g >= G) return;
+    const p = P[id];
+    // ingen förälder får mindre än en fjärdedel, så att även tomma grenar syns
+    let ws = p.parents.map(par => weight(par, g + 1));
+    if (ws.length === 2) { const t0 = ws[0] + ws[1]; ws = ws.map(w => Math.max(0.25, w / t0)); }
+    const tot = ws.reduce((s, x) => s + x, 0);
+    let a = a0;
+    p.parents.forEach((par, i) => { const b = a + (a1 - a0) * ws[i] / tot; place(par, g + 1, a, b); a = b; });
+  };
+  place(ROOT, 0, Math.PI, 2 * Math.PI);
+
+  const pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  const me = anchor();
+  let out = '', defs = '';
+  segs.forEach((s, i) => {
+    const p = P[s.id];
+    const name = displayName(p);
+    const life = lifeShort(p) === 'Årtal saknas' ? '' : lifeShort(p);
+    let cls = `fs side-${p.side || 'x'} g${Math.min(s.g, 8)} st-${status(p)}`;
+    if (dup.has(s.id)) cls += ' dup';
+    if (s.id === me) cls += ' me';
+    let d;
+    if (s.g === 0) {
+      d = `M${pt(R0, Math.PI)} A${R0} ${R0} 0 0 1 ${pt(R0, 2 * Math.PI)} Z`;
+    } else {
+      const r0 = radii[s.g - 1], r1 = radii[s.g];
+      const large = s.a1 - s.a0 > Math.PI ? 1 : 0;
+      d = `M${pt(r0, s.a0)} A${r0} ${r0} 0 ${large} 1 ${pt(r0, s.a1)} L${pt(r1, s.a1)} A${r1} ${r1} 0 ${large} 0 ${pt(r1, s.a0)} Z`;
+    }
+    // etikett
+    let label = '';
+    if (s.g === 0) {
+      label = `<text class="fl fl-c" x="${cx}" y="${cy - 26}" text-anchor="middle">${esc(name)}</text>`;
+    } else {
+      const r0 = radii[s.g - 1], r1 = radii[s.g], rm = (r0 + r1) / 2, span = s.a1 - s.a0;
+      const arc = rm * span, ring = r1 - r0;
+      const fs = s.g <= 2 ? 15 : s.g <= 3 ? 13.5 : 12.5, sub = fs - 2.5;
+      const names = nameVariants(p, name);
+      const tangential = s.g <= 3;
+      if (tangential) {
+        const nm = names.find(n => textW(n, fs, true) < arc - 14);
+        if (nm && arc > 30) {
+          const pid = 'arc' + i;
+          const showLife = life && ring >= fs + sub + 16 && textW(life, sub) < arc - 14;
+          const rText = showLife ? rm + 3 : rm - fs * 0.35;
+          defs += `<path id="${pid}" d="M${pt(rText, s.a0)} A${rText} ${rText} 0 0 1 ${pt(rText, s.a1)}"/>`;
+          label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${fs}">${esc(nm)}</textPath></text>`;
+          if (showLife) {
+            const pid2 = 'arcb' + i, r2 = rm - sub - 2;
+            defs += `<path id="${pid2}" d="M${pt(r2, s.a0)} A${r2} ${r2} 0 0 1 ${pt(r2, s.a1)}"/>`;
+            label += `<text class="fl fl-sub"><textPath href="#${pid2}" startOffset="50%" text-anchor="middle" font-size="${sub}">${esc(life)}</textPath></text>`;
+          }
+        }
+      } else {
+        const room = ring - 14;
+        const nm = names.find(n => textW(n, fs, true) < room);
+        const lines = arc >= fs * 2.6 ? 2 : arc >= fs * 1.25 ? 1 : 0;
+        if (nm && lines) {
+          const am = (s.a0 + s.a1) / 2;
+          const deg = am * 180 / Math.PI;
+          const left = Math.cos(am) < 0;
+          const rot = left ? deg + 180 : deg;
+          const [x, y] = pt(rm, am).split(' ');
+          const showLife = lines === 2 && life && textW(life, sub) < room;
+          const dy = showLife ? -fs * 0.15 : fs * 0.35;
+          label = `<g transform="translate(${x} ${y}) rotate(${rot.toFixed(2)})">
+            <text class="fl" text-anchor="middle" y="${dy}" font-size="${fs}">${esc(nm)}</text>
+            ${showLife ? `<text class="fl fl-sub" text-anchor="middle" y="${dy + sub + 3}" font-size="${sub}">${esc(life)}</text>` : ''}
+          </g>`;
+        }
+      }
+    }
+    const title = `${name}${life ? ', ' + life : ''}${relLine(p) ? ' – ' + relLine(p) : ''}`;
+    const body = `<path class="${cls}" d="${d}"/>${label}<title>${esc(title)}</title>`;
+    const fg = 'fseg fg' + Math.min(s.g, 8);
+    out += p.unknown ? `<g class="${fg}">${body}</g>` : `<a class="${fg}" href="#/person/${s.id}">${body}</a>`;
+  });
+  if (G >= 1) {
+    out += `<text class="fan-side" x="${cx - R * 0.5}" y="${cy + 32}" text-anchor="middle">← SVERIGE</text>`;
+    out += `<text class="fan-side" x="${cx + R * 0.5}" y="${cy + 32}" text-anchor="middle">NORGE →</text>`;
+  }
+  const W = 2 * (R + pad), H = R + pad + 46;
+  fanState.full = [0, 0, W, H];
+  fanState.vb = [...fanState.full];
+  svg.setAttribute('viewBox', fanState.full.join(' '));
+  svg.innerHTML = `<defs>${defs}</defs>${out}`;
+}
+function nameVariants(p, name) {
+  if (p.private || p.unknown) return [name];
+  const w = name.split(' ');
+  const v = [name];
+  if (w.length > 2) {
+    v.push(w[0] + ' ' + w.slice(1, -1).map(x => x[0] + '.').join(' ') + ' ' + w[w.length - 1]);
+    v.push(w[0] + ' ' + w[w.length - 1]);
+  }
+  if (w.length > 1) v.push(w[0]);
+  return v;
+}
+
+function wireFan() {
+  const svg = $('#fan'), wrap = $('#fan-wrap');
+  if (!svg) return;
+  const setVB = vb => {
+    const [fx, fy, fw, fh] = fanState.full;
+    const w = Math.min(fw, Math.max(fw / 8, vb[2])), h = w * fh / fw;
+    const x = Math.min(fx + fw - w, Math.max(fx, vb[0])), y = Math.min(fy + fh - h, Math.max(fy, vb[1]));
+    fanState.vb = [x, y, w, h];
+    svg.setAttribute('viewBox', fanState.vb.join(' '));
+    wrap.classList.toggle('zoomed', w < fw - 1);
+  };
+  const zoomAt = (f, px = 0.5, py = 0.5) => {
+    const [x, y, w, h] = fanState.vb;
+    const nw = w / f, nh = h / f;
+    setVB([x + (w - nw) * px, y + (h - nh) * py, nw, nh]);
+  };
+  document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+    const z = b.dataset.zoom;
+    if (z === 'fit') setVB(fanState.full); else zoomAt(z === 'in' ? 1.5 : 1 / 1.5, 0.5, 0.6);
+  }));
+  document.querySelectorAll('[data-gens]').forEach(b => b.addEventListener('click', () => {
+    fanGens = Number(b.dataset.gens); store.set('fan', fanGens);
+    document.querySelectorAll('[data-gens]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    drawFan(); setVB(fanState.full);
+  }));
+  svg.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.01), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  }, { passive: false });
+
+  const pointers = new Map();
+  let start = null, moved = false, pinch = null;
+  svg.addEventListener('pointerdown', e => {
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    moved = false;
+    if (pointers.size === 1) start = { x: e.clientX, y: e.clientY, vb: [...fanState.vb] };
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), vb: [...fanState.vb] };
+    }
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = svg.getBoundingClientRect(), k = fanState.vb[2] / r.width;
+    if (pointers.size === 2 && pinch) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const mx = ((a[0] + b[0]) / 2 - r.left) / r.width, my = ((a[1] + b[1]) / 2 - r.top) / r.height;
+      const f = d / pinch.d, [x, y, w, h] = pinch.vb, nw = w / f, nh = h / f;
+      setVB([x + (w - nw) * mx, y + (h - nh) * my, nw, nh]);
+      moved = true; return;
+    }
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!wrap.classList.contains('zoomed')) return;
+    moved = true;
+    svg.setPointerCapture?.(e.pointerId);
+    setVB([start.vb[0] - dx * k, start.vb[1] - dy * k, start.vb[2], start.vb[3]]);
+  });
+  const end = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) start = null; };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+  svg.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+}
+
+/* ---- alla personer: registret */
+
+const reg = { q: '', side: 'all', scope: 'all', st: 'all', sort: 'ahnen', dir: 1, notes: false };
+
+function viewRegister() {
+  const hp = ALL.filter(historic);
+  return `
+  <header class="page-head">
+    <p class="eyebrow">Register</p>
+    <h1>Alla personer</h1>
+    <p class="lead">Hela materialet i en tabell, med anenummer, årtal och vad uppgifterna bygger på. Tryck på ett namn för att öppna personkortet.</p>
+  </header>
+  <div class="reg-tools">
+    <label class="field grow"><span>Sök</span><input id="reg-q" type="search" placeholder="Namn, ort eller år" value="${esc(reg.q)}" autocomplete="off"></label>
+    <label class="field"><span>Släktgren</span><select id="reg-side">
+      <option value="all">Båda</option><option value="s">Sverige</option><option value="n">Norge</option></select></label>
+    <label class="field"><span>Vilka</span><select id="reg-scope">
+      <option value="all">Alla (${hp.length})</option><option value="direct">Bara raka anor (${hp.filter(p => p.ahnen).length})</option><option value="coll">Bara syskon och sidogrenar (${hp.filter(p => !p.ahnen).length})</option></select></label>
+    <label class="field"><span>Underlag</span><select id="reg-st">
+      <option value="all">Alla</option><option value="source">Arkivkälla</option><option value="family">Släktens anteckningar</option><option value="caution">Osäker uppgift</option></select></label>
+    <label class="check"><input type="checkbox" id="reg-notes" ${reg.notes ? 'checked' : ''}> Visa anteckningar och källor</label>
+  </div>
+  <p class="reg-count" id="reg-count" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table class="reg">
+      <thead><tr>
+        ${[['ahnen', 'Anenr'], ['name', 'Namn'], ['born', 'Född'], ['died', 'Död'], ['place', 'Orter'], ['rel', 'Släktskap'], ['st', 'Underlag']]
+          .map(([k, t]) => `<th scope="col" data-sort="${k}"><button type="button">${t}</button></th>`).join('')}
+      </tr></thead>
+      <tbody id="reg-body"></tbody>
+    </table>
+  </div>
+  <section class="export">
+    <h2>Ladda ner</h2>
+    <p>För den som vill arbeta vidare i ett släktforskningsprogram. Nutida personer tas inte med.</p>
+    <p><button type="button" class="btn" data-export="ged">GEDCOM-fil (.ged)</button> <button type="button" class="btn btn-ghost" data-export="csv">Tabell (.csv)</button> <button type="button" class="btn btn-ghost" onclick="window.print()">Skriv ut</button></p>
+  </section>`;
+}
+
+function regRows() {
+  const t = norm(reg.q.trim());
+  const rows = ALL.filter(historic).filter(p =>
+    (reg.side === 'all' || p.side === reg.side) &&
+    (reg.scope === 'all' || (reg.scope === 'direct' ? p.ahnen : !p.ahnen)) &&
+    (reg.st === 'all' || status(p) === reg.st) &&
+    (!t || t.split(/\s+/).every(w => norm([p.name, p.place, p.born, p.died, p.note, (p.ahnen || []).join(' ')].join(' ')).includes(w))));
+  const key = {
+    ahnen: p => p.ahnen ? p.ahnen[0] : 1e9 + (yearOf(p) ?? 9999),
+    name: p => norm(p.name),
+    born: p => yearOf(p) ?? 99999,
+    died: p => diedYear(p) ?? 99999,
+    place: p => norm(p.place || 'ö'),
+    rel: p => p.gen ?? 99,
+    st: p => ['source', 'family', 'caution'].indexOf(status(p))
+  }[reg.sort];
+  rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * reg.dir; });
+  return rows;
+}
+
+function drawRegister() {
+  const body = $('#reg-body'); if (!body) return;
+  const rows = regRows();
+  $('#reg-count').textContent = `${rows.length} ${rows.length === 1 ? 'person' : 'personer'}`;
+  document.querySelectorAll('th[data-sort]').forEach(th => th.setAttribute('aria-sort', th.dataset.sort === reg.sort ? (reg.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  body.innerHTML = rows.map(p => {
+    const st = status(p);
+    const main = `<tr class="side-${p.side}">
+      <td data-k="Anenr" class="num">${p.ahnen ? p.ahnen.join(', ') : '<span class="muted">–</span>'}</td>
+      <td data-k="Namn" class="name"><a href="#/person/${p.id}">${esc(p.name)}</a></td>
+      <td data-k="Född" class="num">${esc(p.born || '')}</td>
+      <td data-k="Död" class="num">${esc(p.died || '')}</td>
+      <td data-k="Orter">${esc(p.place || '')}</td>
+      <td data-k="Släktskap" class="rel">${esc(relPhrase(p.id))}</td>
+      <td data-k="Underlag">${statusChip(st)}${p.sources.length > 1 ? ` <span class="muted">${p.sources.length} källor</span>` : ''}</td>
+    </tr>`;
+    const extra = reg.notes && (p.note || p.sources.length) ? `<tr class="note-row"><td></td><td colspan="6">
+      ${p.note ? `<p>${esc(p.note)}</p>` : ''}
+      ${p.sources.length ? `<ul class="inline-src">${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a> <span class="muted">(${esc(domainLabel(u))})</span></li>`).join('')}</ul>` : ''}
+    </td></tr>` : '';
+    return main + extra;
+  }).join('') || `<tr><td colspan="7" class="empty">Inga personer matchar. Prova att ta bort ett filter.</td></tr>`;
+}
+
+function wireRegister() {
+  const q = $('#reg-q'); if (!q) return;
+  $('#reg-side').value = reg.side; $('#reg-scope').value = reg.scope; $('#reg-st').value = reg.st;
+  q.addEventListener('input', () => { reg.q = q.value; drawRegister(); });
+  for (const [sel, k] of [['#reg-side', 'side'], ['#reg-scope', 'scope'], ['#reg-st', 'st']]) $(sel).addEventListener('change', e => { reg[k] = e.target.value; drawRegister(); });
+  $('#reg-notes').addEventListener('change', e => { reg.notes = e.target.checked; drawRegister(); });
+  document.querySelectorAll('th[data-sort] button').forEach(b => b.addEventListener('click', () => {
+    const k = b.parentElement.dataset.sort;
+    if (reg.sort === k) reg.dir *= -1; else { reg.sort = k; reg.dir = 1; }
+    drawRegister();
+  }));
+  document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => b.dataset.export === 'ged' ? exportGedcom() : exportCsv()));
+  drawRegister();
+}
+
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportCsv() {
+  const cols = ['id', 'anenummer', 'generation', 'namn', 'kön', 'född', 'död', 'orter', 'gren', 'underlag', 'far', 'mor', 'anteckning', 'källor'];
+  const q = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
+  const rows = ALL.filter(historic).map(p => [p.id, (p.ahnen || []).join(' '), p.gen ?? '', p.name, p.sex, p.born, p.died, p.place, SIDE[p.side], STATUS[status(p)].label,
+    P[p.parents[0]] && historic(P[p.parents[0]]) ? P[p.parents[0]].name : '', P[p.parents[1]] && historic(P[p.parents[1]]) ? P[p.parents[1]].name : '',
+    p.note, p.sources.map(([t, u]) => `${t} <${u}>`).join(' | ')].map(q).join(','));
+  download('simons-slakt.csv', '﻿' + cols.join(',') + '\n' + rows.join('\n'), 'text/csv;charset=utf-8');
+}
+
+function exportGedcom() {
+  const people = ALL.filter(historic);
+  const ok = new Set(people.map(p => p.id));
+  const ref = id => '@I' + id.replace(/[^A-Za-z0-9]/g, '') + '@';
+  const L = ['0 HEAD', '1 SOUR SIMONS_SLAKT', '2 NAME Simons släkt', '1 GEDC', '2 VERS 5.5.1', '2 FORM LINEAGE-LINKED', '1 CHAR UTF-8', '1 LANG Swedish'];
+  // GEDCOM 5.5.1: rader högst 255 tecken, längre text fortsätter med CONC
+  const long = (lvl, tag, text) => {
+    const parts = [];
+    let s = text;
+    while (s.length > 200) {
+      let k = 200;
+      while (k > 1 && (s[k - 1] === ' ' || s[k] === ' ')) k--; // dela aldrig vid ett mellanslag
+      parts.push(s.slice(0, k)); s = s.slice(k);
+    }
+    parts.push(s);
+    L.push(`${lvl} ${tag} ${parts[0]}`);
+    for (const x of parts.slice(1)) L.push(`${lvl + 1} CONC ${x}`);
+  };
+  const gDate = s => s ? s.replace(/^ca /, 'ABT ').replace(/^uppgivet /, '') : '';
+  const fams = new Map();
+  const fam = (f, m) => {
+    const k = (f || '') + '|' + (m || '');
+    if (!fams.has(k)) fams.set(k, { id: '@F' + (fams.size + 1) + '@', f, m, kids: [] });
+    return fams.get(k);
+  };
+  for (const p of people) {
+    const [f, m] = p.parents.map(x => ok.has(x) ? x : null);
+    if (f || m) fam(f, m).kids.push(p.id);
+  }
+  // par utan historiska barn (t.ex. föräldrar till en nutida person) blir egna familjer
+  for (const p of people) for (const o of p.partners) if (ok.has(o) && p.sex !== 'f') {
+    const exists = [...fams.values()].some(F => F.f === p.id && F.m === o);
+    if (!exists) fam(p.id, o);
+  }
+  const sources = new Map();
+  const sref = ([t, u]) => { if (!sources.has(u)) sources.set(u, { id: '@S' + (sources.size + 1) + '@', t, u }); return sources.get(u).id; };
+  for (const p of people) {
+    const w = p.name.split(' ');
+    const given = w.length > 1 ? w.slice(0, -1).join(' ') : w[0], sur = w.length > 1 ? w[w.length - 1] : '';
+    L.push(`0 ${ref(p.id)} INDI`, `1 NAME ${given} /${sur}/`);
+    if (p.sex) L.push(`1 SEX ${p.sex === 'f' ? 'F' : 'M'}`);
+    if (p.born) L.push('1 BIRT', `2 DATE ${gDate(p.born)}`);
+    if (p.died) L.push('1 DEAT', `2 DATE ${gDate(p.died)}`);
+    const notes = [p.place && `Orter: ${p.place}.`, p.note, p.caution && 'Osäker uppgift.', !p.sources.length && 'Källa: familjens sammanställning.'].filter(Boolean).join(' ');
+    if (notes) long(1, 'NOTE', notes);
+    for (const s of p.sources) L.push(`1 SOUR ${sref(s)}`, `2 PAGE ${s[0]}`);
+    for (const F of fams.values()) {
+      if (F.kids.includes(p.id)) L.push(`1 FAMC ${F.id}`);
+      if (F.f === p.id || F.m === p.id) L.push(`1 FAMS ${F.id}`);
+    }
+  }
+  for (const F of fams.values()) {
+    L.push(`0 ${F.id} FAM`);
+    if (F.f) L.push(`1 HUSB ${ref(F.f)}`);
+    if (F.m) L.push(`1 WIFE ${ref(F.m)}`);
+    for (const k of F.kids) L.push(`1 CHIL ${ref(k)}`);
+  }
+  for (const s of sources.values()) L.push(`0 ${s.id} SOUR`, `1 TITL ${s.t}`, `1 NOTE ${s.u}`);
+  L.push('0 TRLR');
+  download('simons-slakt.ged', L.join('\r\n') + '\r\n', 'text/plain;charset=utf-8');
+}
+
+/* ---- om källorna */
+
+function viewAbout() {
+  const c = st => ALL.filter(p => status(p) === st).length;
+  return `
+  <header class="page-head">
+    <p class="eyebrow">Om källorna</p>
+    <h1>Hur vet vi det här?</h1>
+    <p class="lead">Varje person har en liten märkning som visar vad uppgifterna bygger på. Ingenting i trädet är gissat utan att det står så.</p>
+  </header>
+  <div class="about-grid">
+    <article class="about-card st-source">${ICON.source}<h2>${STATUS.source.label} <span class="muted">· ${c('source')} personer</span></h2><p>${STATUS.source.text} Länken öppnar originalet hos arkivet, till exempel Digitalarkivet i Norge.</p></article>
+    <article class="about-card st-family">${ICON.family}<h2>${STATUS.family.label} <span class="muted">· ${c('family')} personer</span></h2><p>${STATUS.family.text}</p></article>
+    <article class="about-card st-caution">${ICON.caution}<h2>${STATUS.caution.label} <span class="muted">· ${c('caution')} personer</span></h2><p>${STATUS.caution.text}</p></article>
+    <article class="about-card st-unknown">${ICON.unknown}<h2>${STATUS.unknown.label}</h2><p>En förälder som ännu inte har hittats visas som en streckad ruta. Hellre en tom ruta än en gissning.</p></article>
+  </div>
+  <section class="prose">
+    <h2>Sannolika länkar</h2>
+    <p>När en koppling är trolig men inte styrkt i en källa står det <b>Sannolik förälder</b> på kortet. ${(() => { const t = ALL.flatMap(p => (p.tentative || []).map(x => `${displayName(P[x])} som förälder till ${displayName(p).toLowerCase()}`)); return t.length ? 'Det gäller i dag ' + t.join(', ') + '.' : 'Just nu finns inga sådana länkar i trädet.'; })()}</p>
+    <h2>Bekräftat av släkten</h2>
+    <p>Vissa uppgifter om nyare generationer kommer från släkten själv, till exempel att Mary Ynnej Sylte är mormors mor. Det står i så fall på personkortet.</p>
+    <h2>Samma person i två linjer</h2>
+    <p>Systrarna Kristin och Maria Svensdotter är båda anor till Simon. Deras föräldrar, Sven Olofsson och Maria Andersdotter, finns därför i två linjer av släktträdet. Det är vanligt i gamla bondesläkter där familjerna bodde nära varandra.</p>
+    <h2>Integritet</h2>
+    <p>Nyare generationer visas utan namn och årtal. Bara historiska personer är med, och källorna öppnas på arkivens egna webbplatser.</p>
+    <h2>Hittar du ett fel?</h2>
+    <p>Säg till Simon. Allt som rättas eller kompletteras med en källa blir bättre för alla som tittar.</p>
+  </section>`;
+}
+
+/* ---------------------------------------------------------------- router */
+
+let depth = 0;
+function syncDepth(first) {
+  const s = history.state;
+  if (s && typeof s.depth === 'number') depth = s.depth;
+  else { depth = first ? 0 : depth + 1; history.replaceState({ depth }, ''); }
+}
+let lastPerson = null;
+
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  const [name, arg] = h.split('/');
+  if (name === 'person') {
+    const id = arg && P[arg] && !P[arg].unknown ? arg : (lastPerson || anchor());
+    return { name: 'person', id };
+  }
+  if (name === 'oversikt') return { name: 'fan' };
+  if (name === 'register') return { name: 'register' };
+  if (name === 'om') return { name: 'about' };
+  return { name: 'home' };
+}
+
+const TITLES = { home: 'Start', fan: 'Översikt', register: 'Alla personer', about: 'Om källorna' };
+
+function render(opts = {}) {
+  syncDepth(opts.first);
+  const r = route();
+  const m = main();
+  const prevRoute = m.dataset.route, prevId = m.dataset.id;
+  const paint = () => {
+    if (r.name === 'person') { lastPerson = r.id; m.innerHTML = viewPerson(r.id); }
+    else if (r.name === 'fan') m.innerHTML = viewFan();
+    else if (r.name === 'register') m.innerHTML = viewRegister();
+    else if (r.name === 'about') m.innerHTML = viewAbout();
+    else m.innerHTML = viewHome();
+    m.dataset.route = r.name; m.dataset.id = r.id || '';
+    document.title = (r.name === 'person' ? displayName(P[r.id]) : TITLES[r.name]) + ' – Simons släkt';
+    document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.route === r.name));
+    const tabPerson = $('.tabs a[data-route="person"]'); if (tabPerson) tabPerson.href = '#/person/' + (lastPerson || anchor());
+    wireFinders(m);
+    if (r.name === 'fan') { drawFan(); wireFan(); }
+    if (r.name === 'register') wireRegister();
+    m.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => history.back()));
+    m.querySelectorAll('[data-open-viewer]').forEach(b => b.addEventListener('click', openViewer));
+    const ex = $('[data-expand-trail]', m);
+    if (ex) ex.addEventListener('click', () => { const ol = ex.closest('ol'); ol.innerHTML = JSON.parse(ol.dataset.full).join(''); });
+  };
+  const samePage = prevRoute === r.name && prevId === (r.id || '');
+  const animate = !opts.instant && !samePage && prevRoute === 'person' && r.name === 'person' && document.startViewTransition && !reducedMotion();
+  if (animate) {
+    document.startViewTransition(paint).finished.finally(() => afterNav(r, opts));
+  } else { paint(); afterNav(r, opts); }
+}
+
+function afterNav(r, opts) {
+  if (opts.keepScroll) return;
+  if (r.name === 'person') {
+    const walk = $('.walk');
+    const top = walk ? walk.getBoundingClientRect().top + scrollY - 12 : 0;
+    if (scrollY > top || opts.first) scrollTo({ top: opts.first ? 0 : top, behavior: 'instant' });
+    if (!opts.first) $('#focus-name')?.focus({ preventScroll: true });
+  } else {
+    scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+/* ---------------------------------------------------------------- viewer dialog */
+
+function openViewer() {
+  const d = $('#viewer-dialog');
+  d.querySelectorAll('[data-viewer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewer === viewer?.key)));
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+}
+function updateViewerButton() {
+  const b = $('#viewer-btn');
+  b.innerHTML = `${ICON.private}<span>${viewer ? (viewer.key === 'annan' ? 'Vem tittar?' : 'Du är ' + (viewer.key === 'simon' ? 'Simon' : viewer.key)) : 'Vem tittar?'}</span>`;
+}
+
+function init() {
+  applyTextSize();
+  $('#text-btn').addEventListener('click', () => {
+    store.set('text', store.get('text') === 'stor' ? 'normal' : 'stor');
+    applyTextSize();
+    if (route().name === 'fan') drawFan();
+  });
+  const d = $('#viewer-dialog');
+  $('#viewer-choices').innerHTML = VIEWERS.map(v => `<button type="button" class="choice" data-viewer="${v.key}"><b>${v.key === 'annan' ? 'Någon annan' : 'Jag är ' + v.label.replace('Simons ', 'Simons ')}</b>${v.key === 'annan' ? '<span>Släkt, vän eller nyfiken</span>' : ''}</button>`).join('');
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-viewer]');
+    if (b) {
+      setViewer(b.dataset.viewer);
+      d.close();
+      updateViewerButton();
+      if (location.search.includes('jag=')) history.replaceState(null, '', location.pathname + location.hash);
+      render({ instant: true, keepScroll: true });
+    }
+    if (e.target === d) d.close();
+  });
+  $('[data-close-dialog]', d).addEventListener('click', () => {
+    if (!viewer) { setViewer('annan'); updateViewerButton(); render({ instant: true, keepScroll: true }); }
+    d.close();
+  });
+  $('#viewer-btn').addEventListener('click', openViewer);
+  updateViewerButton();
+
+  addEventListener('hashchange', () => render());
+  render({ first: true });
+  if (!viewer && route().name === 'home') setTimeout(openViewer, 400);
+}
+
+init();
+})();
