@@ -409,18 +409,8 @@ function viewHome() {
 
   <section class="stories" aria-labelledby="stories-h">
     <h2 id="stories-h">Berättelser ur arkiven</h2>
-    <div class="story-grid">
-      ${SRC.stories.map(s => `
-        <article class="story">
-          <p class="eyebrow">${esc(s.place)}</p>
-          <h3>${esc(s.title)}</h3>
-          <p>${esc(s.text)}</p>
-          <p class="story-links">
-            ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(shortName(P[id]).split(' ')[0])} i trädet</a>`).join(' ')}
-            ${s.links.map(([t, u]) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ${ICON.ext}</a>`).join(' ')}
-          </p>
-        </article>`).join('')}
-    </div>
+    ${storyGrid(SRC.stories.slice(0, 3))}
+    <p><a class="btn btn-ghost" href="#/berattelser">Alla berättelser</a></p>
   </section>
 
   <section class="facts-strip" aria-label="Släkten i siffror">
@@ -507,14 +497,14 @@ function viewPerson(id) {
       <p>Anenummer är släktforskarnas sätt att numrera anor. Simon har nummer 1, hans far 2 och mor 3. En persons far har dubbla numret och mor dubbla numret plus ett.${multi ? ' Den här personen har flera nummer eftersom hon eller han är ana i mer än en linje: två av barnen finns båda i Simons släkt.' : ''}</p>
     </details>` : '';
 
-  const childrenBlock = children.length ? `
+  const childrenBlock = `
     <section class="tier tier-children" aria-labelledby="ch-h">
-      <h2 class="tier-label" id="ch-h">${ICON.down}<span>${children.length === 1 ? 'Barn' : `Barn <span class="muted">(${children.length})</span>`}</span><small>närmare vår tid</small></h2>
-      <div class="tier-cards kids">${children.map(c => card(c, {
+      <h2 class="tier-label" id="ch-h">${ICON.down}<span>${children.length <= 1 ? 'Barn' : `Barn <span class="muted">(${children.length})</span>`}</span><small>närmare vår tid</small></h2>
+      ${children.length ? `<div class="tier-cards kids">${children.map(c => card(c, {
         cls: leadsTo(c) ? 'on-line' : '',
         flag: leadsTo(c) ? (viewer?.id ? (c === a ? 'Det är du' : 'Leder till dig') : (c === ROOT ? 'Simon' : 'Leder till Simon')) : (P[c].tentative?.includes(id) ? 'Sannolikt barn' : '')
-      })).join('')}</div>
-    </section>` : '';
+      })).join('')}</div>` : '<p class="tier-empty">Inga barn visas för den här personen i den publika utgåvan.</p>'}
+    </section>`;
 
   return `
   <div class="walk">
@@ -980,6 +970,33 @@ function exportGedcom() {
 
 /* ---- om källorna */
 
+function storyGrid(stories) {
+  return `
+    <div class="story-grid">
+      ${stories.map(s => `
+        <article class="story">
+          <p class="eyebrow">${esc(s.place)}</p>
+          <h3>${esc(s.title)}</h3>
+          <p>${esc(s.text)}</p>
+          <p class="story-links">
+            ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(shortName(P[id]).split(' ')[0])} i trädet</a>`).join(' ')}
+            ${s.links.map(([t, u]) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ICON.ext}</a>`).join(' ')}
+          </p>
+        </article>`).join('')}
+    </div>
+  `;
+}
+
+function viewStories() {
+  return `
+    <header class="page-head">
+      <p class="eyebrow">Släkten i arkiven</p>
+      <h1>Berättelser</h1>
+      <p class="lead">Möt personerna bakom namnen. Varje berättelse länkar till personkort och källor.</p>
+    </header>
+    <section class="stories" aria-label="Berättelser ur arkiven">${storyGrid(SRC.stories)}</section>`;
+}
+
 function viewAbout() {
   const c = st => ALL.filter(p => status(p) === st).length;
   return `
@@ -1027,11 +1044,12 @@ function route() {
   }
   if (name === 'oversikt') return { name: 'fan' };
   if (name === 'register') return { name: 'register' };
+  if (name === 'berattelser') return { name: 'stories' };
   if (name === 'om') return { name: 'about' };
   return { name: 'home' };
 }
 
-const TITLES = { home: 'Start', fan: 'Översikt', register: 'Alla personer', about: 'Om källorna' };
+const TITLES = { home: 'Start', fan: 'Översikt', register: 'Alla personer', stories: 'Berättelser', about: 'Om källorna' };
 
 function render(opts = {}) {
   syncDepth(opts.first);
@@ -1042,6 +1060,7 @@ function render(opts = {}) {
     if (r.name === 'person') { lastPerson = r.id; m.innerHTML = viewPerson(r.id); }
     else if (r.name === 'fan') m.innerHTML = viewFan();
     else if (r.name === 'register') m.innerHTML = viewRegister();
+    else if (r.name === 'stories') m.innerHTML = viewStories();
     else if (r.name === 'about') m.innerHTML = viewAbout();
     else m.innerHTML = viewHome();
     m.dataset.route = r.name; m.dataset.id = r.id || '';
