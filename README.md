@@ -1,5 +1,7 @@
 # slakttrad
 
+[Öppna Simons släkt på GitHub Pages](https://swold99.github.io/slakttrad/)
+
 Ett källbelagt släktträd med historiska grenar i Sverige och Norge, publicerat med GitHub Pages.
 
 ## Filer
