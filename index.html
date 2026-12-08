@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ett historiskt släktträd med källor från Norge och Sverige.">
 <meta name="color-scheme" content="light">
-<title>Rot &amp; gren – ett historiskt släktarkiv</title>
+<title>Simons anfäder – ett historiskt släktarkiv</title>
 <style>
 :root{--ink:#20352b;--green:#263f33;--muted:#526359;--accent:#8d3f27;--line:#d3d9cf;--paper:#f7f4eb;--white:#fbfaf6;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 var(--sans)}a{color:inherit;text-underline-offset:.2em}a:hover{color:var(--accent)}button,input{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #a34a24;outline-offset:3px}.wrap{max-width:71rem;margin:auto;padding-inline:clamp(1.15rem,4vw,3rem)}.skip{position:absolute;left:1rem;top:-6rem;z-index:3;background:white;padding:.7rem}.skip:focus{top:1rem}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -15,6 +15,9 @@ main{padding-block:3.3rem}.head{display:grid;gap:.5rem}.head h2,.stories h2{font
 .stories{margin-top:3.4rem;padding-top:1.7rem;border-top:1px solid var(--line)}.story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;margin-top:1.1rem}.story{background:#eeeadd;border-radius:.5rem;padding:1.25rem}.story .kicker{margin:0}.story h3{font:normal 1.65rem/1.15 var(--serif);margin:.45rem 0}.story p{font-size:.94rem;margin:.45rem 0 .75rem}.story a{font-size:.85rem;font-weight:750}.foot{border-top:1px solid var(--line);font-size:.86rem;color:var(--muted);padding-block:1.1rem 2rem}.foot p{max-width:75ch}noscript{display:block;padding:1rem;border:1px solid var(--line)}
 @media(max-width:34rem){.hero svg{width:72%;right:-3.7rem}.top{padding-block:.9rem}.search{max-width:none;flex-basis:100%}.generation{grid-template-columns:1fr 1fr}.generation:has(>.node:only-child){grid-template-columns:1fr}.node strong{font-size:1.08rem}.node summary{padding-left:.69rem;padding-right:1.2rem}.node summary::after{right:.34rem}.extra{padding-left:.69rem;padding-right:.6rem}}
 @media(max-width:23rem){.generation{grid-template-columns:1fr}.hero h1{font-size:3.1rem}.top a{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.graph-toolbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:0 0 .65rem}.toolbar-values{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin:0 0 1rem}.toolbar-values label{display:flex;align-items:center;gap:.45rem;font-size:.86rem;color:var(--muted);font-weight:650}.toolbar-values select{font:inherit;background:var(--white);border:1px solid #879488;color:var(--ink);border-radius:.35rem;padding:.27rem}.toolbar-values input{accent-color:var(--green)}.tool-button{border:1px solid #adb9aa;background:white;color:var(--ink);border-radius:.32rem;padding:.31rem .57rem;font-size:.81rem;font-weight:650}.tool-button:hover{background:#e8ede6}.tool-button:active{background:#dce7dc}.zoom-out,.zoom-in{min-width:2.1rem}.zoom-label{display:inline-block;font-variant-numeric:tabular-nums;width:3.75rem;text-align:center;font-size:.73rem;color:var(--muted)}[hidden]{display:none!important}.viewport{overflow:auto;overscroll-behavior:contain;width:100%;height:clamp(22rem,58vh,40rem);border:1px solid #c9d4c7;border-radius:.5rem;background-color:#f5f7ee;background-image:radial-gradient(#cfd9c9 1px,transparent 1px);background-size:14px 14px;scrollbar-color:#849889 #dfe7dd;position:relative}.scaler{position:relative;overflow:hidden;margin-inline:auto;min-width:1px}.diagram{position:absolute;top:0;left:0;transform-origin:top left}.edges{position:absolute;left:0;top:0;pointer-events:none}.wire{fill:none;stroke-width:1.75;opacity:.8}.wire.sv{stroke:#97613e}.wire.no{stroke:#477458}.wire.shared{stroke-width:2.6;stroke:#8d3f27}.wire.conjecture{stroke-dasharray:6 4}.map-label{position:absolute;top:13px;font-size:12px;letter-spacing:.13em;font-weight:800;transform:translateX(-50%);white-space:nowrap;color:#44644d}.map-label.s{color:#844928}.map-node{position:absolute;width:171px;height:71px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#fffefa;border:1px solid #aeb8a9;border-left:4px solid #966446;border-radius:7px;box-shadow:0 1px 5px #26322515;padding:6px 9px;color:var(--ink);cursor:pointer}.map-node.archive{border-left-color:#3e7454}.map-node.personal{border-left-color:#4c5c6e;background:#f4f6fb}.map-node.unknown{border-style:dashed;color:#5a645c;background:#f4f4ef;border-left-width:1px}.map-node.coll{background:#fffaf0}.map-node.caution{border-left-color:#b26516}.map-node.folded::after{content:'+';position:absolute;right:5px;bottom:2px;color:#516458}.map-node:hover{background:#eef1e5}.map-node[aria-pressed=true]{border-color:#2b5740;box-shadow:0 0 0 2px #2b5740;z-index:1}.map-node strong{font:normal 14.8px/1.12 Georgia,serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.map-node small{font-size:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.1;margin-top:3px;color:#485950}
+.person-pane{margin-top:.7rem;border:1px solid var(--line);border-radius:.48rem;background:#fffefa;padding:.85rem 1rem}.person-pane h3{margin:.16rem 0 0;font:normal clamp(1.6rem,4vw,2.1rem)/1.13 Georgia,serif}.person-pane .person-life{margin:.08rem 0 .5rem;font-size:.88rem;color:var(--muted)}.person-pane .annotation{max-width:70ch;margin:.6rem 0}.archive-tag{font-size:.76rem;font-weight:750;color:#385748}.person-family{display:flex;align-items:baseline;gap:.25rem .6rem;flex-wrap:wrap;margin:.44rem 0;font-size:.84rem}.text-button{border:0;background:transparent;color:#275540;text-decoration:underline;padding:.08rem;text-underline-offset:.18em}.source-list{padding-left:1.3rem;font-size:.86rem}.list-generation{font:normal 1.38rem/1.15 var(--serif);margin:1rem 0 .65rem}.stage>.generation{border-bottom:1px solid var(--line);padding-bottom:1rem}.graph-hint{margin:.4rem 0;font-size:.76rem;color:var(--muted)}
+@media(max-width:34rem){.chooser button{padding:.49rem .63rem}.toolbar-values{gap:.42rem .75rem}.viewport{height:clamp(21rem,56vh,33rem)}.graph-toolbar{gap:.31rem}.hero h1{letter-spacing:-.07em}}@media(max-width:23rem){.hero h1{font-size:2.83rem}}
 </style>
 </head>
 <body>
@@ -25,17 +28,26 @@ main{padding-block:3.3rem}.head{display:grid;gap:.5rem}.head h2,.stories h2{font
 <path d="M92 382C112 308 153 261 238 208S352 92 370 10M153 295C154 244 124 199 92 172S46 127 33 94M224 220C268 222 313 208 360 176S393 135 409 108M269 186C266 135 220 86 205 51S192 22 190 6M182 269C226 277 272 274 314 246M128 333C100 323 48 314 9 275"/>
 <path d="M92 173C68 178 46 171 31 155C51 146 77 156 92 173ZM128 208C102 210 83 200 71 181C93 180 119 193 128 208ZM199 43C180 33 174 15 180 2C193 10 203 27 199 43ZM220 80C244 74 261 79 277 98C253 100 231 94 220 80ZM246 122C228 116 214 98 215 78C234 86 248 105 246 122ZM299 152C306 116 322 107 342 104C337 126 316 144 299 152ZM340 97C327 71 332 50 346 41C355 65 351 83 340 97ZM365 31C375 16 389 9 405 12C398 26 381 35 365 31ZM351 183C360 157 374 148 398 146C390 165 373 179 351 183ZM306 209C324 217 346 216 361 205C343 194 321 200 306 209ZM270 269C281 246 297 235 318 235C309 255 290 266 270 269ZM231 274C238 292 252 300 273 300C262 283 248 276 231 274ZM84 314C74 295 57 289 38 291C48 307 65 317 84 314ZM151 252C165 235 178 229 196 230C186 248 171 255 151 252Z"/>
 </svg>
-<div><div class="kicker">Norge · Sverige</div><h1>Rot <span class="amp">&amp;</span> gren</h1><p>Två släktgrenar genom kyrkböcker, folkräkningar och berättelser.</p></div></div></section>
+<div><div class="kicker">Norge · Sverige</div><h1>Simons <span class="amp">anfäder</span></h1><p>Två släktgrenar genom kyrkböcker, folkräkningar och berättelser.</p></div></div></section>
 <div class="rule"><div class="wrap">En publik historisk utgåva. Nyare generationer och privata uppgifter visas inte.</div></div>
 <main id="trad" class="wrap">
-<div class="head"><div class="kicker">01 / Anorna</div><h2>Följ en gren</h2><p>Välj land och öppna ett personkort för att se släktskap och källor. I Norge går läsriktningen från yngre till äldre generationer; i Sverige följer vi den historiska Nordlandergrenen framåt.</p></div>
-<div class="controls"><div class="chooser" aria-label="Välj släktgren"><button type="button" data-branch="no" aria-pressed="true">Norge</button><button type="button" data-branch="se" aria-pressed="false">Sverige</button></div><div class="search"><label for="find">Sök i vald gren</label><input id="find" type="search" placeholder="Namn eller ort" autocomplete="off"></div></div>
-<p class="legend"><span>Historisk källa länkad</span><span class="fam">Familjesammanställning</span></p>
-<div class="tree" id="tree"><p class="track" id="track"></p><p id="result-count" class="sr-only" aria-live="polite"></p><div class="stage" id="stage"></div><noscript>Den norska grenen börjar med Gabriel Wøien och Mary Ynnej Sylte. Den svenska grenen följer bland andra Abel och Oscar Nordlander. Källberättelserna nedan fungerar även utan JavaScript.</noscript></div>
+<div class="head"><div class="kicker">01 / Anorna</div><h2>Följ en gren</h2><p>Följ linjerna från den anonymiserade nutida generationen till äldre anor på båda sidor. Välj ett namn för släktskap och källor, eller växla till listan.</p></div>
+<div class="controls"><div class="chooser" aria-label="Välj släktgren"><button type="button" data-branch="both" aria-pressed="true">Båda</button><button type="button" data-branch="s" aria-pressed="false">Sverige</button><button type="button" data-branch="n" aria-pressed="false">Norge</button></div><div class="search"><label for="find">Sök i vald gren</label><input id="find" type="search" placeholder="Namn eller ort" autocomplete="off"></div></div>
+<div class="toolbar-values">
+<label for="depth">Djup <select id="depth"><option value="4">5 generationer</option><option value="6" selected>7 generationer</option><option value="14">Alla generationer</option></select></label>
+<label for="view">Vy <select id="view"><option value="graph">Grafiskt träd</option><option value="list">Lista</option></select></label>
+<label><input type="checkbox" id="collateral"> Visa historiska sidogrenar</label>
+</div>
+<p class="legend"><span>Historisk källa länkad</span><span class="fam">Familjesammanställning</span><span>Streckad linje: sannolikt släktskap</span></p>
+<div class="tree" id="tree"><p class="track" id="track"></p><p id="result-count" class="sr-only" aria-live="polite"></p>
+<div class="graph-toolbar" id="graph-tools"><button type="button" class="tool-button zoom-out" id="zoom-less" aria-label="Zooma ut">−</button><span class="zoom-label" id="zoom-label"></span><button type="button" class="tool-button zoom-in" id="zoom-more" aria-label="Zooma in">+</button><button type="button" class="tool-button" id="zoom-fit">Passa bredd</button><button type="button" class="tool-button" id="zoom-root">Till början</button></div>
+<div class="viewport" id="viewport" tabindex="0" aria-label="Rullbart grafiskt släktträd"><div class="scaler" id="scaler"><div class="diagram" id="diagram"></div></div></div>
+<div id="person" class="person-pane" aria-label="Valt personkort"></div><div class="stage" id="stage" hidden></div>
+<noscript>Den norska grenen börjar med Gabriel Wøien och Mary Ynnej Sylte. Den svenska grenen följer bland andra Abel och Oscar Nordlander. Källberättelserna nedan fungerar även utan JavaScript.</noscript></div>
 <section class="stories" aria-labelledby="stories"><p class="kicker">02 / Berättelserna</p><h2 id="stories">Tre spår ur arkiven</h2>
 <div class="story-grid">
 <article class="story"><p class="kicker">Røyken · Røros</p><h3>Från Fossum till Wøien</h3><p>1920 skrevs Gabriel som Fossum på gården Vøien. Som vuxen bar han namnet Wøien. Røyken historielag berättar hur han hjälpte samlingshuset i Bødalen att få tag på bord och stolar från fabriken där han arbetade på Røros.</p><a href="https://irp.cdn-website.com/f867567a/files/uploaded/BMnr43.pdf#page=22">Läs Røyken historielags berättelse</a></article>
-<article class="story"><p class="kicker">Ålesund · 1937</p><h3>Colombia som resmål</h3><p>Ett norskt utreseprotokoll för mekanikern Marius Mathiassen Sylte anger Colombia den 18 juni 1937. Det säger vad som registrerades om resan, inte att han kom fram eller bosatte sig där.</p><a href="https://www.digitalarkivet.no/view/557/pe00000001344159">Öppna utreseprotokollet</a></article>
+<article class="story"><p class="kicker">Ålesund · 1937</p><h3>Colombia som resmål</h3><p>Utreseprotokollet anger Colombia 1937. Krigsseilerregisteret visar att Marius Mathiassen Sylte mönstrade på Fernmoor i Colombia den 12 mars 1942 och av i San Francisco den 1 april. Han tilldelades norska Krigsmedaljen postumt 1983. Källorna visar inte när han först kom fram eller var han bodde under hela perioden.</p><a href="https://www.digitalarkivet.no/view/557/pe00000001344159">Utreseprotokollet 1937</a> · <a href="https://krigsseilerregisteret.no/sjofolk/690569">Krigsseilerregisteret</a></article>
 <article class="story"><p class="kicker">Tiarp · Skeda</p><h3>En präst från Falbygden</h3><p>Oscar Nicolaus Sigfrid Nordlander föddes i Tiarp. <cite>Svenskt porträttgalleri</cite> berättar att han prästvigdes 1878 och blev kyrkoherde i Skeda 1892. Släktmaterialet har både Nordlander och Norlander, men stavningen visar inte i sig något senare släktskap. Dödsannonsen 1924 namnger hans hustru Asta och dotter Elly.</p><a href="https://runeberg.org/spg/10-2/0013.html">Öppna Svenskt porträttgalleri</a></article>
 </div></section>
 </main>
@@ -49,9 +61,9 @@ const person=(name,life,note,sources=[])=>({name,life,note,sources});
 const branches={
  no:{intro:'Norge · Börja med Gabriel och Mary. Äldre generationer följer nedåt.',levels:[
  [person('Gabriel Wøien','1911–1975 · Røyken och Oslo','Född 6 mars 1911 och son till Edvard och Hilda. I folkräkningen 1920 står han som Gabriel Fossum på Vøien.',[['Dopboken',digital+'view/255/pd00000018295810'],['Folkräkningen 1920',digital+'census/person/pf01073790004354'],['Dödsregistret',digital+'view/387/pc00000002383240']]),person('Mary Ynnej Sylte','1915–1992 · Ålesund och Oslo','Gabriels hustru. Föräldrarna Marius och Jenny står i dopboken i Ålesund.',[['Dopboken',digital+'view/255/pd00000013618097'],['Dödsregistret',digital+'view/387/pc00000002587250']])],
- [person('Edvard Halvorsen Fossum','1875 · Røyken','Gabriels far. Son till Halvor Hansen och Elen Olsdatter. Han och Hilda vigdes 29 september 1901.',[['Vigselboken',digital+'view/327/pv00000010727871'],['Edvards dopnotis',digital+'view/255/pd00000026456299']]),person('Hilda Marie Nilsen','1882 · Kongsberg','Gabriels mor. Hennes far står som Karl Nilssen i vigselboken. Dopboken anger Lorentse Gustava Andersen som mor.',[['Vigselboken',digital+'view/327/pv00000010727871'],['Hildas dopnotis',digital+'view/255/pd00000023994871']]),person('Marius Mathiassen Sylte','1890 · Aukra och Ålesund','Marys far, maskinist enligt hennes dopnotis. Han och Jenny vigdes 27 april 1913.',[['Vigselboken',digital+'view/327/pv00000007250635'],['Dopboken',digital+'view/255/pd00000042814493'],['Utreseprotokoll 1937',digital+'view/557/pe00000001344159']]),person('Jenny Andrea Salthammer','1892 · Kabelvåg och Ålesund','Marys mor. Jennys efternamn varierar i avskrifterna; Salthammer står i Marys dopnotis.',[['Marys dopnotis',digital+'view/255/pd00000013618097'],['Vigselboken',digital+'view/327/pv00000007250635']])],
- [person('Halvor Hansen','ca 1825 · Fossum','Edvards far.',[['Edvards dopnotis',digital+'view/255/pd00000026456299']]),person('Elen Olsdatter','ca 1841 · Fossum','Edvards mor.',[['Edvards dopnotis',digital+'view/255/pd00000026456299']]),person('Carl Nilsen','Hilda Maries far','Även Karl Nilssen. Vigdes med Lorentse 1876. Fadern står som Nils Andersen i vigselnotisen.',[['Vigseln 1876',digital+'view/327/pv00000000107778'],['Hildas dopnotis',digital+'view/255/pd00000023994871']]),person('Lorentse Gustava Andersen','Hilda Maries mor','Även Lorentze Gustavsdatter. Föräldrarna var Anders Pedersen och Stine Andersdatter.',[['Hildas dopnotis',digital+'view/255/pd00000023994871'],['Vigseln 1876',digital+'view/327/pv00000000107778'],['Lorentses dopnotis',digital+'view/255/pd00000002119435']]),person('Ole Matias Madsen','Aukra','Marius far.',[['Marius dopnotis',digital+'view/255/pd00000042814493']]),person('Anne Arnesdatter','Aukra','Marius mor.',[['Marius dopnotis',digital+'view/255/pd00000042814493']]),person('Johan Salthammer','Jennys far','Fullständigt förnamn i Jennys födelsenotis.',[['Jennys födelsenotis',digital+'view/255/pd00000028920796']]),person('Elise Salthammer','Jennys mor','Namnges i Jennys födelsenotis.',[['Jennys födelsenotis',digital+'view/255/pd00000028920796']])],
- [person('Nils Andersen','Carls far','Anges i sonens vigselnotis.',[['Vigseln 1876',digital+'view/327/pv00000000107778']]),person('Anders Pedersen','Lorentses far','Anges i dotterns vigselnotis.',[['Vigseln 1876',digital+'view/327/pv00000000107778']]),person('Stine Andersdatter','Lorentses mor','Anges i dotterns dopnotis.',[['Lorentses dopnotis',digital+'view/255/pd00000002119435']])]
+ [person('Edvard Halvorsen Fossum','1875 · Røyken','Gabriels far. Son till Halvor Hansen och Elen Olsdatter. Han och Hilda vigdes 29 september 1901.',[['Vigselboken',digital+'view/327/pv00000010727871'],['Edvards dopnotis',digital+'view/255/pd00000026456299']]),person('Hilda Marie Nilsen','1882 · Kongsberg','Gabriels mor. Hennes far står som Karl Nilssen i vigselboken. Dopboken anger Lorentse Gustava Andersen som mor.',[['Vigselboken',digital+'view/327/pv00000010727871'],['Hildas dopnotis',digital+'view/255/pd00000023994871']]),person('Marius Mathiassen Sylte','1890–1949 · Aukra och Ålesund','Marys far, maskinist. Vigdes med Jenny 1913. Mönstrade på Fernmoor i Colombia den 12 mars 1942; senare tjänst på Ora och Beau. Tilldelades norska Krigsmedaljen postumt 1983.',[['Vigselboken',digital+'view/327/pv00000007250635'],['Dopboken',digital+'view/255/pd00000042814493'],['Utreseprotokoll 1937',digital+'view/557/pe00000001344159'],['Krigsseilerregisteret','https://krigsseilerregisteret.no/sjofolk/690569']]),person('Jenny Andrea Salthammer','1892 · Kabelvåg och Ålesund','Marys mor. Jennys efternamn varierar i avskrifterna; Salthammer står i Marys dopnotis.',[['Marys dopnotis',digital+'view/255/pd00000013618097'],['Vigselboken',digital+'view/327/pv00000007250635']])],
+ [person('Halvor Hansen','ca 1825 · Fossum','Edvards far.',[['Edvards dopnotis',digital+'view/255/pd00000026456299']]),person('Elen Olsdatter','ca 1841 · Fossum','Edvards mor.',[['Edvards dopnotis',digital+'view/255/pd00000026456299']]),person('Carl Nilsen','1853 · Hilda Maries far','Även Karl Nilssen. Född 19 januari 1853. Vigdes med Lorentse 1876. Föräldrarna var Nils Anderssen och Karen Olsdatter.',[['Carls dopnotis',digital+'view/255/pd00000034045549'],['Vigseln 1876',digital+'view/327/pv00000000107778'],['Hildas dopnotis',digital+'view/255/pd00000023994871']]),person('Lorentse Gustava Andersen','Hilda Maries mor','Även Lorentze Gustavsdatter. Föräldrarna var Anders Pedersen och Stine Andersdatter.',[['Hildas dopnotis',digital+'view/255/pd00000023994871'],['Vigseln 1876',digital+'view/327/pv00000000107778'],['Lorentses dopnotis',digital+'view/255/pd00000002119435']]),person('Ole Matias Madsen','Aukra','Marius far.',[['Marius dopnotis',digital+'view/255/pd00000042814493']]),person('Anne Arnesdatter','Aukra','Marius mor.',[['Marius dopnotis',digital+'view/255/pd00000042814493']]),person('Johan Salthammer','Jennys far','Fullständigt förnamn i Jennys födelsenotis.',[['Jennys födelsenotis',digital+'view/255/pd00000028920796']]),person('Elise Salthammer','Jennys mor','Namnges i Jennys födelsenotis.',[['Jennys födelsenotis',digital+'view/255/pd00000028920796']])],
+ [person('Nils Anderssen','Carls far','Även Nils Andersen. Anges i sonens dop- och vigselnotis.',[['Carls dopnotis',digital+'view/255/pd00000034045549'],['Vigseln 1876',digital+'view/327/pv00000000107778']]),person('Anders Pedersen','Lorentses far','Anges i dotterns vigselnotis.',[['Vigseln 1876',digital+'view/327/pv00000000107778']]),person('Stine Andersdatter','Lorentses mor','Anges i dotterns dopnotis.',[['Lorentses dopnotis',digital+'view/255/pd00000002119435']])]
  ]},
  se:{intro:'Sverige · Utgå från föräldrarna i Tiarp och Åsle och följ släkten framåt.',levels:[
  [person('Anders Andersson','1805–1867 · Tiarp','Far till Oscar, Frans och Abel enligt familjesammanställningen.'),person('Maria Maja Jonsdotter','1813–1899 · Åsle och Tiarp','Mor till Oscar, Frans och Abel enligt familjesammanställningen.')],
@@ -59,37 +71,282 @@ const branches={
  [person('Elly Nordlander','Oscars dotter','Namnges som dotter i Oscars dödsannons. Ingen senare koppling till Vikingstad har kunnat beläggas.',[['Dödsannons i Svenska Dagbladet',oscarNotice]]),person('Alma Viktoria Nordlander','1892–1953 · Borgunda och Tiarp','Barn till Abel och Amanda enligt familjesammanställningen.'),person('Karl Alfred Vilhelmsson','1890–1973 · Rångedala och Dala','Gift med Alma enligt familjesammanställningen.')]
  ]}
 };
+const data={};
+function row(id, name, life, note='', parents=[], sources=[], extra={}){
+ data[id]={id,name,life,note,parents,sources,side:id[0],...extra};
+}
+function from(id, side, l, i, parents=[], extra={}){
+ const p=branches[side].levels[l][i];row(id,p.name,p.life,p.note,parents,p.sources,extra);
+}
+row('root','Nutida generation','Namn visas inte','Historiska släktgrenar visas. Nyare generationer är anonymiserade.',['s2','n3'],[],{private:true});
+row('s2','Fars sida','Anonymiserad','Den svenska grenen.',['s4','s5'],[],{private:true});
+row('n3','Mors sida','Anonymiserad','Den norska grenen.',['n6','n7'],[],{private:true});
+row('s4','Farfar','Anonymiserad','Historiska föräldrar visas när de är kända.',['s8','s9'],[],{private:true});
+row('s5','Farmor','Anonymiserad','Inga belagda tidigare led visas för den här grenen.',['s10','s11'],[],{private:true});
+row('n6','Morfar','Anonymiserad','Inga belagda tidigare led visas här.',['n14','n15'],[],{private:true});
+row('n7','Mormor','Anonymiserad','Kopplingen till Gabriel är belagd. Mary är belagd som Gabriels hustru och är sannolikt mormors mor; den länken är streckad.',['n12','n13'],[],{private:true,tentative:['n13']});
+const unknown=(id,side)=>row(id,'Okänd ana','Namn saknas','Ingen föräldralänk har lagts till utan underlag.',[],[],{unknown:true,side});
+for(const id of ['s10','s11','s72','s73','s610','s2439','n14','n15','n51','n55','n107'])unknown(id,id.charAt(0));
+row('s8','Anders Erik Bertil Andersson','1915–2002 · Åsle','Hemmansägare; anges också som arrendator. Född på Korsgården.',['s16','s17']);
+row('s9','Astrid Greta Elisabet Vilhelmsson','1921–2000 · Örebro och Stenstorp','Gift Andersson.',['s18','s19']);
+row('s16','Klas Jon Alfrid Andersson','1874 · Korsgården, Åsle','Hemmansägare. Föräldralänken står i sonens anteckning.');
+row('s17','Ellen Olivia Johansdotter','1881','Föräldralänken står i sonens anteckning.');
+from('s18','se',2,2,['s36','s37']);from('s19','se',2,1,['s38','s39']);
+row('s36','Johan Wilhelm Persson','1859–1938 · Bolum och Toarp','Gift med Emma Christina Fredriksdotter.',['s72','s73']);
+row('s37','Emma Christina Fredriksdotter','1863–1930 · Stora Skattegården, Tiarp','Gift 1887 med Johan Wilhelm Persson.',['s74','s75']);
+from('s38','se',1,3,['s76','s77']);
+from('s39','se',1,4,['s78','s79']);
+row('s78','Johannes Johansson','Nya Åsled','Anges som Amandas far i familjesammanställningen.');
+row('s79','Johanna Larsdotter','Nya Åsled','Anges som Amandas mor i familjesammanställningen.');
+row('s74','Fredrik Johansson','1824–1920 · Stora Skattegården, Tiarp','Hemmansägare. Faderns patronymikon varierar mellan Andersson och Andreasson i sammanställningen.',['s148','s149']);
+row('s75','Beata Larsdotter','1830–1902 · Åsle och Tiarp','Född på Liljegården i Åsle.',['s150','s151']);
+row('s150','Lars Jacobsson','Liljegården, Åsle','Anges som Beatas far i familjesammanställningen.');
+row('s151','Maria Bengtsdotter','Liljegården, Åsle','Anges som Beatas mor i familjesammanställningen.');
+from('s76','se',0,0,['s152','s153']);
+from('s77','se',0,1,['s154','s155']);
+row('s154','Jonas Ericsson','Sörgården, Svarttorp','Anges som Maria Majas far.');
+row('s155','Sara Nilsdotter','Sörgården, Svarttorp','Anges som Maria Majas mor.');
+row('s148','Johannes Andersson','1790–1863 · Varv och Tiarp','Anges även med patronymikonet Andreasson i Fredriks anteckning. Identiteten bör kontrolleras mot dopboken.');
+row('s149','Maria Svensdotter','1787–1853 · Stora Skattegården, Tiarp','Syster till Kristin Svensdotter. Båda är direkta anor i den här sammanställningen.',['s298','s299']);
+row('s152','Anders Andersson','1777–1829 · Tiarp','Nämndeman, ordningsman och rusthållare enligt sammanställningen.',['s304','s305']);
+row('s153','Kristin Svensdotter','1785–1847 · Tiarp','Syster till Maria Svensdotter. Båda leder till samma föräldrapar.',['s298','s299']);
+row('s298','Sven Olofsson','1749–1832 · Stora Skattegården, Tiarp','Far till Kristin och Maria. Han visas en gång med två släktlinjer.',['s596','s597'],[],{shared:true});
+row('s299','Maria Andersdotter','1752–1818 · Öja och Tiarp','Mor till Kristin och Maria. Hon visas en gång med två släktlinjer.',['s598','s599'],[],{shared:true});
+row('s304','Anders Andersson','1751–1822 · Åsle och Varv','Far till Anders Andersson född 1777.',['s608','s609']);
+row('s305','Annicka Jeansdotter','1749 · Åsle','Även Jansdotter. Endast moderns förnamn noterat.',['s610','s611']);
+row('s611','Maria','Åsle','Anges endast med förnamn som Annickas mor.');
+row('s596','Olof Larsson','1719 · Tiarp','Far till Sven Olofsson.');
+row('s597','Maria Maja Svensdotter','','Mor till Sven Olofsson; årtal saknas.');
+row('s598','Anders Jönsson','1720–1784','Far till Maria Andersdotter.');
+row('s599','Kerstin Andersdotter','','Mor till Maria Andersdotter; årtal saknas.');
+row('s608','Anders Nilsson','1703–1776 · Åsle och Tiarp','Gift med Ingeborg Andersdotter.');
+row('s609','Ingeborg Andersdotter','1716–1788 · Åsle','Dödsdatum 2 oktober 1788 är noterat även för hennes far i sammanställningen.',['s1218','s1219']);
+row('s1218','Anders Andersson','Född uppgivet 1686 · Åsle','Sammanställningens dödsdatum 2 oktober 1788 sammanfaller med dotterns. Vi återger inte en livslängd på 102 år som belagd.',['s2436','s2437'],[],{caution:true});
+row('s1219','Brita Bengtsdotter','1693–1731 · Åsle','Anges som Ingeborgs mor.',['s2438','s2439']);
+row('s2436','Anders Andersson','Född uppgivet 1654','Födelseår och föräldralänk är ännu inte kontrollerade.',[],[],{caution:true});
+row('s2437','Ingrid Andersson','Född uppgivet 1658','Två alternativa dödsår anges, 1696 och 1744. Inget har valts här.',[],[],{caution:true});
+row('s2438','Bengt Jonsson','Född uppgivet 1660','Två alternativa dödsår anges, 1705 och 1733. Uppgifterna behöver kontrolleras mot originalkällorna.',[],[],{caution:true});
+from('n12','no',0,0,['n24','n25']);from('n13','no',0,1,['n26','n27']);
+from('n24','no',1,0,['n48','n49']);from('n25','no',1,1,['n50','n51known']);from('n26','no',1,2,['n52','n53']);from('n27','no',1,3,['n54','n55known']);
+from('n48','no',2,0);from('n49','no',2,1);from('n50','no',2,2,['n100','n101']);from('n51known','no',2,3,['n102','n103']);
+from('n52','no',2,4,['n104','n105']);from('n53','no',2,5,['n106','n107']);
+const aukraWedding='https://media.digitalarkivet.no/view/3816/273';
+data.n52.life='1861 · Aukra och Bolsø';data.n52.note='Marius far. Född 18 mars 1861. Gift med Anne den 7 juli 1889. Flyttade från Aukra till Bolsø 1893. Föräldrarna Mads och Karen anges vid konfirmationen.';data.n52.sources.push(['Vigseln 1889 (kyrkboksbild)',aukraWedding],['Utflyttningen 1893',digital+'view/291/pu00000000106214'],['Konfirmationen',digital+'view/279/pk00000002266330']);
+data.n53.life='1861 · Aukra och Bolsø';data.n53.note='Marius mor. Stavas också Anna. Född 3 november 1861. Gift med Ole den 7 juli 1889; flyttade från Aukra till Bolsø 1893. Fadern Arne Olsen står i vigselnotisen.';data.n53.sources.push(['Vigseln 1889 (kyrkboksbild)',aukraWedding],['Utflyttningen 1893',digital+'view/291/pu00000000106215']);
+row('n104','Mads Madsen','Oles far','Anges i Oles vigselnotis.',[],[['Vigseln 1889 (kyrkboksbild)',aukraWedding]]);
+row('n105','Karen Andersdatter','Oles mor','Namnges i Oles konfirmationsnotis vid Eidskrem.',[],[['Oles konfirmation',digital+'view/279/pk00000002266330']]);
+row('n106','Arne Olsen','Annes far','Anges i Annes vigselnotis.',[],[['Vigseln 1889 (kyrkboksbild)',aukraWedding]]);from('n54','no',2,6);from('n55known','no',2,7);
+from('n100','no',3,0);row('n101','Karen Olsdatter','Carls mor','Namnges i Carls dopnotis.',[],[['Carls dopnotis',digital+'view/255/pd00000034045549']]);from('n102','no',3,1);from('n103','no',3,2);
+const collateral=(id,name,life,parents,note='Syskon eller annan sidogren i familjesammanställningen.')=>row('c'+id,name,life,note,parents,[],{side:parents[0]?.[0]??'s',collateral:true});
+const family=(prefix,parents,children)=>children.forEach(([name,life],i)=>collateral(prefix+i,name,life,parents));
+collateral('ester','Ester Sylvia Ingeborg Blomstrand','1913–2005 · Dala och Falköping',['s18','s19'],'Född Vilhelmsson. Syster till Astrid.');
+collateral('fransw','Frans Oskar Wilhelmsson','1888–1921 · Rångedala och Tiarp',['s36','s37'],'Bror till Karl Alfred.');
+family('abel',['s38','s39'],[
+ ['Frans Oskar Nordlander','1886–1965 · Åsle och Götene'],['Svante Simeon Nordlander','1889–1967 · Borgunda och Dimbo'],['Ester Serafia Johansson','1896–1977 · Borgunda och Klippan'],['Erik Valfrid Nordlander','1902–1952 · Åsle och Fröjered']]);
+family('fred',['s74','s75'],[
+ ['Johanna Mathilda Persson','1852–1934 · Tiarp och Bolum'],['Augusta Josephina Persson','1855–1926 · Tiarp och Bolum'],['Joseph Lorens Fredriksson','1857–1932 · Tiarp och Falköping'],['August Wilhelm Fredriksson','1860–1930 · Tiarp och Mularp'],['Matilda Fredriksdotter','1862 · Åsle'],['Johan Viktor Fredriksson','1866–1935 · Tiarp'],['Frans Emil Fredriksson','1869–1954 · Åsle och Tiarp']]);
+family('anders1805',['s76','s77'],[
+ ['Gustava Cajsa Andersdotter','1836–1877 · Åsle och Tiarp'],['Johan August Andersson','1840–1922 · Tiarp'],['Anders Ephraim Andersson','1843–1915 · Tiarp']]);
+from('coscar','se',1,0,['s76','s77'],{side:'s',collateral:true});
+from('casta','se',1,1,[],{side:'s',collateral:true,partner:'coscar'});
+data.coscar.partner='casta';
+from('cfransa','se',1,2,['s76','s77'],{side:'s',collateral:true});
+from('celly','se',2,0,['coscar'],{side:'s',collateral:true});
+family('joh',['s148','s149'],[
+ ['Maja Lisa','1811–1812 · Tiarp'],['Maja Lisa Johansdotter','1812 · Tiarp'],['Andreas','1813 · Tiarp'],['Sven Johansson','1817 · Tiarp'],['Johannes Johansson','1819–1893 · Tiarp och Bolum'],['Cajsa','1822 · Tiarp'],['Johanna','1826 · Tiarp']]);
+family('stommen',['s152','s153'],[
+ ['Maria Andersdotter','1804–1804 · Tiarp'],['Maria','1808–1809 · Tiarp'],['Johannes Andersson','1811–1904 · Tiarp'],['Johanna Andersdotter','1814–1891 · Tiarp och Stenstorp'],['Sven Andersson','1817–1901 · Tiarp'],['Maria Lena Olofsson','1820–1903 · Tiarp och Dala'],['Olof Andersson','1826–1908 · Tiarp']]);
+collateral('olofs','Olof Svensson','1789–1860 · Tiarp och Dala',['s298','s299'],'Bror till Kristin och Maria.');
+family('varv',['s304','s305'],[['Jonas Andersson','1780 · Tiarp'],['Kristina Andersdotter','1787 · Tiarp']]);
+collateral('jons','Jöns Jönsson','1748–1797',['s598','s599']);
+family('nilsson',['s608','s609'],[
+ ['Anders Andersson','1740–1740 · Tiarp och Åsle'],['Bengt Andersson','1741–1741 · Tiarp'],['Jonas Andersson','1742 · Tiarp'],['Maria Andersdotter','1744 · Tiarp'],['Jöns Andersson','1747–1747 · Tiarp'],['Ingeborg Andersdotter','1749–1802 · Tiarp'],['Ingrid Andersdotter','1753 · Tiarp'],['Bengt Andersson','1755–1822 · Tiarp'],['Britta Andersdotter','1757–1827 · Tiarp']]);
+family('asle',['s1218','s1219'],[
+ ['Maria Andersdotter','1715 · Åsle'],['Måns Andersson','1718 · Åsle'],['Karin Andersdotter','1720–1723 · Åsle'],['Anders Andersson','1724 · Åsle'],['Kierstin Andersdotter','1727 · Åsle'],['Ingrid Andersdotter','1730 · Åsle']]);
+row('cin','Ingeborg','1650–1721 · Åsle och Skaraborg','Sambo med Bengt enligt sammanställningen. Inte belagd som Britas mor.',[],[],{side:'s',collateral:true,partner:'s2438',caution:true});
+data.s2438.partner='cin';
 const stage=document.getElementById('stage');
 const track=document.getElementById('track');
-const resultCount=document.getElementById('result-count');
 const search=document.getElementById('find');
+const resultCount=document.getElementById('result-count');
 const buttons=[...document.querySelectorAll('[data-branch]')];
-const labels={no:['Gabriel och Mary','Föräldrar','Morföräldrar och farföräldrar','Ytterligare en generation'],se:['Föräldrar i Tiarp och Åsle','Syskonen och Abels familj','Nästa generation']};
-let current='no';
+const canvas=document.getElementById('viewport');
+const diagram=document.getElementById('diagram');
+const scaler=document.getElementById('scaler');
+const pane=document.getElementById('person');
+const depthSelect=document.getElementById('depth');
+const coll=document.getElementById('collateral');
+const view=document.getElementById('view');
+const collapsed=new Set();
+let current='both', focusId='root', fixedZoom=null, diagramWidth=0, diagramHeight=0, offsets={}, positions={};
+const w=171,h=71,pitch=192,rg=118;
 const normalize=s=>s.toLocaleLowerCase('sv').replaceAll('ø','o').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function matches(p,q){return normalize(p.name+' '+p.life+' '+p.note).includes(normalize(q))}
 function element(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content)e.textContent=content;return e}
-function card(p){
- const d=element('details','node'+(p.sources.length?'':' family'));const sm=element('summary');sm.append(element('strong','',p.name),element('span','life',p.life));d.append(sm);
- const x=element('div','extra');x.append(element('span','tag'+(p.sources.length?'':' fam'),p.sources.length?'Historisk källa länkad':'Familjesammanställning'),element('p','',p.note));
- if(p.sources.length){const ul=element('ul');for(const [title,href] of p.sources){const li=element('li'), a=element('a','',title);a.href=href;li.append(a);ul.append(li)}x.append(ul)}
- d.append(x);return d
+function svg(tag, attributes){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attributes).forEach(([k,v])=>e.setAttribute(k,v));return e}
+const isParentOf=(p,id)=>p.parents.includes(id);
+function describe(p){
+ return p.private?'Anonymiserad':p.unknown?'Uppgift saknas':p.sources.length?'Arkivkälla länkad':p.caution?'Osäker uppgift i familjesammanställningen':'Familjesammanställning';
+}
+function select(id,toscroll=false){
+ if(!data[id])return;
+ focusId=id;renderPane();
+ diagram.querySelectorAll('.map-node').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.id===id)));
+ if(toscroll&&positions[id]&&view.value==='graph')centerOn(id);
+}
+function personJump(id){
+ const p=data[id];if(!p)return;
+ search.value='';
+ current=p.side==='s'?'s':p.side==='n'?'n':'both';updateTabs();
+ if(p.collateral)coll.checked=true;
+ depthSelect.value='14';collapsed.clear();render();select(id,true);
+}
+function renderPane(){
+ const p=data[focusId];pane.replaceChildren();
+ const topline=element('span','kicker','Personkort');
+ const title=element('h3','',p.name);
+ const life=element('p','person-life',p.life||'Årtal saknas.');
+ const stamp=element('span','archive-tag',describe(p)+(p.shared?' · Gemensam ana':''));
+ pane.append(topline,title,life,stamp);
+ if(p.note)pane.append(element('p','annotation',p.note));
+ function links(label, ids) {
+   if(!ids.length)return;const group=element('div','person-family'), t=element('b','',label);
+   group.append(t);for(const id of ids){const b=element('button','text-button',data[id].name);b.type='button';b.addEventListener('click',()=>personJump(id));group.append(b)}pane.append(group);
+ }
+ links('Föräldrar',p.parents);
+ if(p.partner)links(p.caution?'Sambo enligt sammanställningen':'Gift med',[p.partner]);
+ if(!p.private&&!p.unknown){
+  const siblings=Object.values(data).filter(x=>x.id!==p.id&&p.parents.some(id=>!data[id].unknown&&x.parents.includes(id))&&!x.private).map(x=>x.id);
+  if(siblings.length)links('Syskon och halvsyskon i källorna',siblings);
+  const children=Object.values(data).filter(x=>isParentOf(x,p.id)).map(x=>x.id);
+  links('Barn i trädet',children);
+ }
+ if(p.sources.length){
+  const ul=element('ul','source-list');for(const [title,href] of p.sources){const li=element('li'), a=element('a','',title);a.href=href;li.append(a);ul.append(li)}pane.append(ul);
+ }
+ if(p.parents.length&&p.id!=='root'){
+  const c=element('button','tool-button',collapsed.has(p.id)?'Visa föräldragrenen':'Dölj föräldragrenen');
+  c.type='button';c.addEventListener('click',()=>{collapsed.has(p.id)?collapsed.delete(p.id):collapsed.add(p.id);render();select(p.id,true)});pane.append(c);
+ }
+}
+function getDepths(){
+ const depths={root:0}, limit=Number(depthSelect.value);
+ function walk(id,d){
+  if(d>=limit||collapsed.has(id))return;
+  for(const par of data[id].parents){
+   if(id==='root'&&current!=='both'&&data[par].side!==current)continue;
+   if(depths[par]!==undefined&&depths[par]>=d+1)continue;
+   depths[par]=d+1;walk(par,d+1);
+  }
+ }
+ walk('root',0);
+ if(coll.checked){
+  for(const p of Object.values(data))if(p.collateral&&p.parents.some(x=>x in depths)){
+   const d=Math.min(...p.parents.filter(x=>x in depths).map(x=>depths[x]))-1;
+   if(d>=0&&d<=limit)depths[p.id]=d;
+  }
+  for(const p of Object.values(data))if(p.collateral&&p.partner in depths&&!(p.id in depths))depths[p.id]=depths[p.partner];
+ }
+ return depths;
+}
+function graphLayout(depths){
+ const rows=Array.from({length:Math.max(...Object.values(depths))+1},()=>({s:[],n:[]}));
+ for(const id of Object.keys(depths).filter(x=>x!=='root'))rows[depths[id]][data[id].side].push(id);
+ const left=Math.max(1,...rows.map(r=>r.s.length)),right=Math.max(1,...rows.map(r=>r.n.length));
+ const half=current==='both'?Math.max(left,right)*pitch:0;
+ const WW=current==='both'?half*2+32:Math.max(left,right)*pitch+40;
+ const mid=WW/2, z={root:{x:mid-w/2,y:62,depth:0}};
+ rows.forEach((sides,depth)=>{if(!depth)return;for(const side of ['n','s']){
+  const list=sides[side];const sw=list.length*pitch;
+  const start=current==='both'?(side==='s'?mid-10-sw:mid+10):mid-sw/2;
+  list.forEach((id,j)=>z[id]={x:start+j*pitch+(pitch-w)/2,y:62+depth*rg,depth});
+ }});
+ return {positions:z,width:WW,height:62+rows.length*rg};
+}
+function applyZoom(){
+ if(!diagramWidth||view.value!=='graph')return;
+ const fit=Math.min(1,canvas.clientWidth/diagramWidth);
+ const z=fixedZoom??Math.max(.75,fit);
+ diagram.style.transform='scale('+z+')';scaler.style.width=diagramWidth*z+'px';scaler.style.height=diagramHeight*z+'px';
+ document.getElementById('zoom-label').textContent=Math.round(z*100)+' %';
+}
+function centerOn(id){
+ const p=positions[id];if(!p||!diagramWidth)return;
+ const scale=scaler.getBoundingClientRect().width/diagramWidth;
+ canvas.scrollLeft=Math.max(0,(p.x+w/2)*scale-canvas.clientWidth/2);
+ canvas.scrollTop=Math.max(0,(p.y+h/2)*scale-canvas.clientHeight*.35);
+}
+function drawGraph(depths){
+ const lay=graphLayout(depths);positions=lay.positions;diagramWidth=lay.width;diagramHeight=lay.height;
+ diagram.replaceChildren();diagram.style.width=diagramWidth+'px';diagram.style.height=diagramHeight+'px';
+ const wire=svg('svg',{width:diagramWidth,height:diagramHeight,'aria-hidden':'true',class:'edges'});
+ for(const [id,p] of Object.entries(positions)){
+   if(collapsed.has(id))continue;
+   const sources=data[id].parents.filter(par=>positions[par]);
+   sources.forEach((par,i)=>{
+    const dest=positions[par],x=p.x+w/2,y=p.y+h,X=dest.x+w/2,Y=dest.y;
+    const k=Y-(20+(i*4));const variant=data[id].tentative?.includes(par)?' conjecture':'';
+    const side=data[par].side==='s'?'sv':'no';
+    wire.append(svg('path',{d:`M ${x} ${y} V ${k} H ${X} V ${Y}`,class:'wire '+side+(data[par].shared?' shared':'')+variant}));
+   });
+ }
+ diagram.append(wire);
+ for(const side of ['s','n'].filter(s=>current==='both'||s===current)){
+   const t=element('div','map-label '+side,side==='s'?'SVERIGE':'NORGE');
+   t.style.left=(diagramWidth/2+(current==='both'?(side==='s'?-106:106):0))+'px';diagram.append(t);
+ }
+ for(const [id,xy] of Object.entries(positions)){
+  const p=data[id],b=element('button','map-node '+(p.unknown?'unknown ':p.private?'personal ':p.sources.length?'archive ':'family ')+(p.collateral?'coll ':'')+(p.caution?'caution ':''));
+  b.type='button';b.dataset.id=id;b.style.left=xy.x+'px';b.style.top=xy.y+'px';
+  b.setAttribute('aria-pressed',String(id===focusId));
+  b.append(element('strong','',p.name),element('small','',p.shared?'↳ Gemensam ana':p.life||'Årtal saknas'));
+  if(collapsed.has(id))b.classList.add('folded');
+  b.addEventListener('click',()=>select(id));
+  diagram.append(b);
+ }
+ applyZoom();
+}
+function drawList(depths,q){
+ stage.replaceChildren();
+ const list=Object.values(data).filter(p=>(q?(!p.unknown&&!p.private&&(current==='both'||p.side===current)&&matches(p,q)):p.id in depths));
+ if(!list.length){stage.append(element('p','empty','Inga träffar i den här grenen.'));resultCount.textContent='Inga träffar';return;}
+ if(q){resultCount.textContent=list.length+' träffar';stage.append(element('p','empty',resultCount.textContent));}
+ else resultCount.textContent='';
+ const rows=q?[list]:Object.values(list.reduce((acc,p)=>((acc[depths[p.id]]??=[]).push(p),acc),{}));
+ rows.forEach((people,i)=>{
+  const label=element('h3','list-generation',q?'Sökresultat':i===0?'Utgångspunkt':'Generation '+(i+1));
+  const box=element('div','generation');
+  for(const p of people){
+   const d=element('details','node '+(p.sources.length?'':'family'));const sm=element('summary');sm.append(element('strong','',p.name),element('span','life',p.life||describe(p)));d.append(sm);
+   const more=element('div','extra');more.append(element('span','tag',describe(p)));
+   if(p.note)more.append(element('p','',p.note));
+   if(p.parents.length)more.append(element('p','','Föräldrar: '+p.parents.map(id=>data[id].name).join(' · ')));
+   if(p.sources.length){const ul=element('ul');for(const [title,href] of p.sources){const li=element('li'),a=element('a','',title);a.href=href;li.append(a);ul.append(li)}more.append(ul)}
+   const jump=element('button','tool-button','Visa i trädet');jump.type='button';jump.addEventListener('click',()=>{view.value='graph';personJump(p.id)});more.append(jump);d.append(more);box.append(d);
+  }stage.append(label,box);
+ });
 }
 function render(){
- const branch=branches[current], q=search.value.trim();
- track.textContent=branch.intro;
- stage.replaceChildren();
- let count=0;
- branch.levels.forEach((g,i)=>{
-  const selected=g.filter(p=>matches(p,q));if(!selected.length)return;
-  count+=selected.length;const outer=element('div','level');const name=element('span','stem',labels[current][i]);const row=element('div','generation');
-  selected.forEach(p=>row.append(card(p)));outer.append(name,row);stage.append(outer)
- });
- if(!count)stage.append(element('p','empty','Inga träffar i den här grenen.'));
- resultCount.textContent=q?count+(count===1?' träff':' träffar'):'';
- if(q&&count)stage.insertAdjacentElement('afterbegin',element('p','empty',resultCount.textContent));
+ const q=search.value.trim(), depths=getDepths();
+ canvas.hidden=view.value!=='graph'||Boolean(q);
+ document.getElementById('graph-tools').hidden=canvas.hidden;
+ stage.hidden=!canvas.hidden; pane.hidden=canvas.hidden;
+ track.textContent=q?'Sökningen omfattar alla historiska personer i vald gren, även dolda sidogrenar.':'Nutid överst. Följ linjerna nedåt till äldre generationer.';
+ if(canvas.hidden)drawList(depths,q);else{drawGraph(depths);renderPane();}
 }
-buttons.forEach(b=>b.addEventListener('click',()=>{current=b.dataset.branch;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
-search.addEventListener('input',render);render();
+function updateTabs(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.branch===current)))}
+function setZoom(z){fixedZoom=Math.max(.31,Math.min(1.6,z));applyZoom();centerOn(focusId in positions?focusId:'root')}
+function currentZoom(){return diagramWidth?scaler.getBoundingClientRect().width/diagramWidth:1}
+buttons.forEach(b=>b.addEventListener('click',()=>{current=b.dataset.branch;focusId='root';fixedZoom=null;updateTabs();render();centerOn('root')}));
+search.addEventListener('input',render);
+depthSelect.addEventListener('change',()=>{fixedZoom=null;render();centerOn(focusId in positions?focusId:'root')});
+coll.addEventListener('change',()=>{fixedZoom=null;render();centerOn(focusId in positions?focusId:'root')});
+view.addEventListener('change',()=>{render();centerOn(focusId in positions?focusId:'root')});
+document.getElementById('zoom-more').addEventListener('click',()=>setZoom(currentZoom()+.15));
+document.getElementById('zoom-less').addEventListener('click',()=>setZoom(currentZoom()-.15));
+document.getElementById('zoom-fit').addEventListener('click',()=>setZoom(canvas.clientWidth/diagramWidth));
+document.getElementById('zoom-root').addEventListener('click',()=>{select('root');centerOn('root')});
+window.addEventListener('resize',()=>{applyZoom();centerOn(focusId in positions?focusId:'root')});
+render();centerOn('root');
 </script>
 </body></html>
