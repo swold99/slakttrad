@@ -11,12 +11,13 @@ Reglerna nedan är Simons beslut. Ändra inte på dem utan att fråga honom för
 | Grupp | Publikt (`data.js`) | Privat (`privat/familj.js`) |
 |---|---|---|
 | Avlidna | Allt: namn, datum, orter, yrke, dödsorsak, källor | – |
-| Levande | Släktskapsetikett + **födelseår** | Namn, exakta datum, orter |
+| Levande | Släktskapsetikett + **födelseår** (om känt) | Namn, exakta datum, orter |
 
 - **Levande personer** har `"private":true` i `data.js`. `name` är en etikett
   sedd från Simon: "Pappa", "Mamma", "Mormor", "Morbror", "Kusin", "Halvbror",
   "Faster", "Morbrors partner", "Mormors storasyster", "Mammas halvsyster" osv.
-- **Födelseåret (`born`) ska finnas publikt för alla levande.** Ta inte bort det.
+- **Födelseåret (`born`) ska finnas publikt för alla levande när det är känt.**
+  Ta inte bort det. Saknas året visas personen utan årtal. Gissa aldrig ett år.
 - **Undantag:** utgångspersonen heter `"Simon"` publikt (namnet står redan i
   sidans titel).
 - **Avlidna visas med namn.** Gör inte en avliden person anonym igen. Det gäller
