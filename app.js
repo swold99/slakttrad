@@ -612,7 +612,7 @@ function viewPerson(id) {
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
         <div class="status-box st-${st}">${ICON[st]}<p><b>${STATUS[st].label}.</b> ${STATUS[st].text}</p></div>
         ${multi ? `<p class="callout">Den här personen är ana till Simon på ${p.ahnen.length} olika sätt, eftersom två av barnen båda finns i släkten.</p>` : ''}
-        ${relatedStories.map(s => `<p><a class="btn btn-ghost btn-small" href="#/berattelser/${esc(s.id)}">Läs berättelsen och se fotokällan</a></p>`).join('')}
+        ${relatedStories.map(s => `<p><a class="btn btn-ghost btn-small" href="#/berattelser/${esc(s.id)}">Läs berättelsen</a></p>`).join('')}
         ${sources}
         ${meta}
       </article>
@@ -1271,7 +1271,6 @@ function storyGrid(stories) {
           ${s.text.split('\n\n').map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}
           <p class="story-links">
             ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(storyPersonLabel(P[id]))} i trädet</a>`).join(' ')}
-            ${s.links.filter(([,u]) => s.id !== 'oskar-foss' || u !== SNEFRID_ARCHIVE_PHOTO.href).map(([t, u]) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ICON.ext}</a>`).join(' ')}
           </p>
         </article>`;
       }).join('')}
@@ -1289,7 +1288,7 @@ function viewStories(storyId, branches) {
       <p class="eyebrow">Släkten i arkiven</p>
       <h1>${story ? esc(story.title) : 'Berättelser'}</h1>
       ${story ? '<p><a class="btn btn-ghost" href="#/berattelser">Till berättelserna</a></p>'
-        : `<p class="lead">Berättelser med koppling till ${viewer?.id ? 'dina' : 'Simons'} anor. Varje berättelse länkar till personkort och källor.</p>`}
+        : `<p class="lead">Berättelser med koppling till ${viewer?.id ? 'dina' : 'Simons'} anor. Källorna finns på personkorten.</p>`}
     </header>
     ${story ? '' : storyFilterBar(branches)}
     <section class="stories" aria-label="Berättelser ur arkiven" id="story-list">${stories.length ? storyGrid(stories) : `<p>${empty}</p>`}</section>`;
