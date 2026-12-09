@@ -418,7 +418,7 @@ function summary(doc, draw, center, positions, person, places, stories) {
   y = miniTree(draw, center, positions, y);
   y = factCards(draw, facts(positions, person), y);
   if (places.length) {
-    if (y + 79 > bottom) next('Platser och berättelser');
+    if (y + 79 > bottom) next(stories.length ? 'Platser och berättelser' : 'Din släktöversikt');
     y = placeMap(doc, draw, places, y);
   }
 
