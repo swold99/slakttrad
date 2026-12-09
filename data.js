@@ -188,7 +188,7 @@ window.SLAKT = {
     "id": "oskar-foss",
     "place": "Bødalen · Norge",
     "title": "Oskar Foss körde laget till match",
-    "text": "När Bødalen IF spelade borta fick spelarna åka på flaket, med bänkar och höga lämmar. Vid ett segerrikt återtåg hördes jublet innan lastbilen syntes, berättar Røyken Historielag. Oskar Foss (1901–1985), som var kusin till Gabriel Wøien, var med och grundade klubben 1917 och blev hedersmedlem 1974. Gabriel hjälpte senare samlingshuset i Bødalen att få tag på bord och stolar.",
+    "text": "När Bødalen IF spelade borta fick spelarna åka på flaket, med bänkar och höga lämmar. Vid ett segerrikt återtåg hördes jublet innan lastbilen syntes, berättar Røyken Historielag. Oskar Foss (1901–1985), som var kusin till Gabriel Wøien, var med och grundade klubben 1917 och blev hedersmedlem 1974. Gabriel hjälpte senare samlingshuset i Bødalen att få tag på bord och stolar. På ett annat foto står Oskars blivande fru Snefrid Nicolaysen i sjömansklänning bredvid familjens motorcykel med sidovagn.",
     "people": [
       "oskar-foss",
       "n12",
@@ -200,6 +200,10 @@ window.SLAKT = {
       "credit": "Røyken Historielag · Bygdemagasinet nr 42, s. 16 · PDF"
     },
     "links": [
+      [
+        "Visa fotot på Snefrid och motorcykeln",
+        "https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=23"
+      ],
       [
         "Berättelsen om lastbilen",
         "https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=15"
