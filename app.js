@@ -1043,12 +1043,21 @@ function storyPhoto(photo) {
   </figure>`;
 }
 
+// en berättelses sida räknas fram från personerna den handlar om
+function storySide(s) {
+  const n = { s: 0, n: 0 };
+  for (const id of s.people) if (P[id]?.side) n[P[id].side]++;
+  return n.s === n.n ? null : n.s > n.n ? 's' : 'n';
+}
+const STORY_SIDES = { s: 'Sverige · pappas sida', n: 'Norge · mammas sida' };
+let storyFilter = 'all';
+
 function storyGrid(stories) {
   return `
     <div class="story-grid">
       ${stories.map(s => `
-        <article class="story">
-          <p class="eyebrow">${esc(s.place)}</p>
+        <article class="story side-${storySide(s) || 'x'}">
+          <p class="eyebrow">${esc(s.place)}${storySide(s) ? ` <span class="story-side">${esc(SIDE[storySide(s)])}</span>` : ''}</p>
           <h3>${esc(s.title)}</h3>
           ${storyPhoto(s.photo)}
           ${s.id === 'oskar-foss' ? storyPhoto(SNEFRID_ARCHIVE_PHOTO) : ''}
@@ -1072,7 +1081,25 @@ function viewStories(storyId) {
       <h1>${story ? esc(story.title) : 'Berättelser'}</h1>
       ${story ? '<p><a class="btn btn-ghost" href="#/berattelser">Alla berättelser</a></p>' : '<p class="lead">Möt personerna bakom namnen. Varje berättelse länkar till personkort och källor.</p>'}
     </header>
-    <section class="stories" aria-label="Berättelser ur arkiven">${storyGrid(story ? [story] : SRC.stories)}</section>`;
+    ${story ? '' : storyFilterBar()}
+    <section class="stories" aria-label="Berättelser ur arkiven" id="story-list">${storyGrid(story ? [story] : filteredStories())}</section>`;
+}
+function filteredStories() {
+  return storyFilter === 'all' ? SRC.stories : SRC.stories.filter(s => storySide(s) === storyFilter);
+}
+function storyFilterBar() {
+  const count = k => k === 'all' ? SRC.stories.length : SRC.stories.filter(s => storySide(s) === k).length;
+  const opts = [['all', 'Alla'], ['s', STORY_SIDES.s], ['n', STORY_SIDES.n]];
+  return `<div class="seg story-filter" role="group" aria-label="Visa berättelser från">
+    ${opts.map(([k, t]) => `<button type="button" data-story-side="${k}" aria-pressed="${storyFilter === k}">${esc(t)} <span class="muted">${count(k)}</span></button>`).join('')}
+  </div>`;
+}
+function wireStoryFilter(root) {
+  root.querySelectorAll('[data-story-side]').forEach(b => b.addEventListener('click', () => {
+    storyFilter = b.dataset.storySide;
+    root.querySelectorAll('[data-story-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('#story-list', root).innerHTML = storyGrid(filteredStories());
+  }));
 }
 
 function viewAbout() {
@@ -1142,7 +1169,7 @@ function render(opts = {}) {
     if (r.name === 'person') { lastPerson = r.id; m.innerHTML = viewPerson(r.id); }
     else if (r.name === 'fan') m.innerHTML = viewFan();
     else if (r.name === 'register') m.innerHTML = viewRegister();
-    else if (r.name === 'stories') m.innerHTML = viewStories(r.id);
+    else if (r.name === 'stories') { m.innerHTML = viewStories(r.id); wireStoryFilter(m); }
     else if (r.name === 'about') m.innerHTML = viewAbout();
     else m.innerHTML = viewHome();
     m.dataset.route = r.name; m.dataset.id = r.id || '';

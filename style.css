@@ -469,3 +469,11 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 .story-photo-action > svg:last-child { width: 1rem; height: 1rem; margin-left: auto; }
 .story-photo-link:hover .story-photo-action span { text-decoration: underline; }
 .story-photo figcaption { margin-top: .3rem; color: var(--muted); font-size: .77rem; }
+
+/* ---------- berättelser: sida och filter ---------- */
+.story.side-s { border-top: 5px solid var(--s); }
+.story.side-n { border-top: 5px solid var(--n); }
+.story-side { margin-left: .4rem; padding: .05rem .5rem; border-radius: 99px; font-size: .7rem; letter-spacing: .04em; color: var(--side-ink); background: var(--side-soft); }
+.story-filter { margin: 0 0 1.2rem; }
+.story-filter .muted { font-weight: 500; }
+.seg button[aria-pressed="true"] .muted { color: #d9cfbf; }
