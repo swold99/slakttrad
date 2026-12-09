@@ -25,7 +25,16 @@ window.SLAKT_MAP_PLACES = {
     ['varv', 'Varv', 58.2, 13.8, 2664770, ['Varv, Tomten']],
     ['orebro', 'Örebro', 59.27412, 15.2066, 2686657],
     ['runtuna', 'Runtuna', 58.88333, 17.03333, 2681152, ['Runtuna, Södermanland']],
-    ['alga', 'Älgå socken', 59.62625, 12.40029, 8127245, ['Älgå', 'Älgå, Värmland', 'Gränsjön, Älgå, Värmland']]
+    ['alga', 'Älgå socken', 59.62625, 12.40029, 8127245, ['Älgå', 'Älgå, Värmland', 'Gränsjön, Älgå, Värmland']],
+    ['norra-bjorke', 'Norra Björke socken', 58.27264, 12.51717, 8126990, ['Norra Björke, Älvsborgs län']],
+    ['linkoping', 'Linköping', 58.41086, 15.62157, 2694762, ['Linköping, Östergötlands län']],
+    ['rystad', 'Rystad socken', 58.46688, 15.6714, 8126503, ['Rystad, Östergötlands län']],
+    ['vreta-kloster', 'Vreta kloster socken', 58.48932, 15.50276, 8126518, ['Vreta kloster, Östergötlands län']],
+    ['slaka', 'Slaka socken', 58.3642, 15.54401, 8128106, ['Slaka, Östergötlands län']],
+    ['linkoping-sankt-lars', 'Sankt Lars kyrka, Linköping', 58.41147, 15.62528, 11468116, ['Linköpings Sankt Lars, Östergötlands län']],
+    ['yxnerum', 'Yxnerum socken', 58.2667, 16.21772, 8128188, ['Yxnerum, Östergötlands län']],
+    ['drothem', 'Drothem socken', 58.4524, 16.28243, 8126426, ['Drothem, Östergötlands län']],
+    ['ljung-ostergotland', 'Ljung socken, Östergötland', 58.57212, 15.43418, 8128408, ['Ljung, Östergötlands län']]
   ],
   n: [
     ['royken', 'Røyken', 59.74781, 10.39667, 731993, ['Dalbø, Røyken']],

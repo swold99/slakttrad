@@ -21,7 +21,7 @@ const bounds = {
   more: [5.9, 62.35, 7.5, 62.95]
 };
 const geography = window.SLAKT_MAP_GEOMETRY;
-const state = { period: 'all', region: 'all', selected: null, group: null, manual: null };
+const state = { viewerId: null, period: 'all', region: 'all', selected: null, group: null, manual: null };
 
 function project(lon, lat) {
   return { x: (lon - 12) * 50, y: (70 - lat) * 100 };
@@ -34,8 +34,8 @@ function yearNumber(str) {
 
 function collectEvents(people, extra) {
   return people.flatMap(person => {
-    const { id, side, private: isPrivate, living, unknown, ahnen } = person;
-    if (isPrivate || living || unknown || !ahnen || id === 'root') return [];
+    const { id, side, private: isPrivate, living, unknown } = person;
+    if (isPrivate || living || unknown) return [];
     const rows = [];
     function add(place, date, kind, detail, sourceTitle) {
       if (!byId.has(place)) return;
@@ -44,7 +44,10 @@ function collectEvents(people, extra) {
         source: sourceTitle && person.sources.find(([title]) => title.toLowerCase().includes(sourceTitle.toLowerCase()))
       });
     }
-    const match = name => aliases.get(side + ':' + name) || aliases.get((side === 's' ? 'n:' : 's:') + name);
+    const match = name => {
+      const s = aliases.get('s:' + name), n = aliases.get('n:' + name);
+      return aliases.get(side + ':' + name) || (s && n ? undefined : s || n);
+    };
     add(match(person.bornPlace), person.born || person.bornDate?.slice(0, 4), 'Födelse', person.bornPlace);
     add(match(person.diedPlace), person.died || person.diedDate?.slice(0, 4), 'Död', person.diedPlace);
     for (const [place, date, kind, detail, source] of extra[id] || []) add(place, date, kind, detail, source);
@@ -124,11 +127,15 @@ function scaleBar(scale, y) {
   return { width: length / km, label: length < 1 ? `${Math.round(length * 1000)} m` : `${length} km` };
 }
 
-function mount(root, people, confirmed, esc, extra) {
-  const events = collectEvents(people, extra);
+function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
+  if (state.viewerId !== id) {
+    Object.assign(state, { viewerId: id, period: 'all', region: 'all', selected: null, group: null, manual: null });
+  }
+  const title = personal ? 'Dina anor på kartan' : 'Släktens karta';
+  const events = collectEvents(ancestors, extra);
   const allPlaces = groupPlaces(events);
   if (!allPlaces.length) {
-    root.innerHTML = '<header class="page-head"><h1>Släktens karta</h1></header><p>Det finns inga platser att visa.</p>';
+    root.innerHTML = `<header class="page-head"><h1>${title}</h1></header><p>Inga platser finns registrerade för de här anorna ännu.</p>`;
     return;
   }
   const years = events.map(row => row.year).filter(year => year !== null);
@@ -141,8 +148,8 @@ function mount(root, people, confirmed, esc, extra) {
   const maxCount = Math.max(1, ...periods.map(period => period.count));
   root.innerHTML = `
     <header class="page-head map-head">
-      <h1>Släktens karta</h1>
-      <p class="lead">Följ Simons anor genom Sverige och Norge. Välj en tidsperiod och öppna en plats för att se vem som är knuten till den.</p>
+      <h1>${title}</h1>
+      <p class="lead">Kartan visar kända platser för ${personal ? 'dina' : 'Simons'} anor. Välj en tidsperiod och öppna en plats för att se vem som är knuten till den.</p>
     </header>
     <div class="map-layout">
       <section class="atlas" aria-label="Karta och tidslinje">

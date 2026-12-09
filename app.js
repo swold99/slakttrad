@@ -664,12 +664,19 @@ const savedFanGens = store.get('fan');
 let fanGens = ['all', '11'].includes(savedFanGens) ? 'all' : savedFanGens === '5' ? '5' : '7';
 const fanState = { vb: null, full: null };
 
-function overviewName(p) {
-  if (p.private && p.id === ROOT && anchor() !== ROOT) {
-    const relation = rel(p.id, anchor())?.t;
-    return relation ? cap(relation) : 'Trädets utgångspunkt';
+function overviewRelation(p) {
+  const center = anchor();
+  if (p.unknown) return '';
+  if (p.id === center) return viewer?.id ? 'Du' : '';
+  if (P[center].parents.includes(p.id)) {
+    return p.sex === 'f' ? 'Mamma' : p.sex === 'm' ? 'Pappa' : 'Förälder';
   }
-  return displayName(p);
+  return cap(rel(p.id, center)?.t) || '';
+}
+
+function overviewName(p, relation) {
+  if (!p.private) return displayName(p);
+  return relation || (p.id === anchor() && p.id === ROOT ? p.name : 'Släkting');
 }
 
 function fanBranches(p) {
@@ -692,18 +699,23 @@ function viewCloseFamily(p) {
   const groups = [
     { title: 'Barn', ids: p.children },
     { title: 'Syskon', ids: siblingsOf(p) },
-    { title: 'Partner', ids: partners },
-    { title: 'Medföräldrar', ids: coParents }
+    { title: 'Partner', ids: partners, relation: 'Partner' },
+    { title: 'Medföräldrar', ids: coParents, relation: 'Medförälder' }
   ].filter(group => group.ids.length);
   return `
   <section class="overview-family" aria-labelledby="overview-family-h">
     <h2 id="overview-family-h">Nära släkt</h2>
-    ${groups.length ? groups.map(({ title, ids }) => `
+    ${groups.length ? groups.map(({ title, ids, relation }) => `
       <section class="tier">
         <h3 class="tier-label"><span>${title}</span></h3>
-        <div class="tier-cards kids">${ids.map(id => card(id, {
-          name: overviewName(P[id]), rel: '', flag: P[id].tentative?.includes(p.id) ? 'Sannolikt barn' : ''
-        })).join('')}</div>
+        <div class="tier-cards kids">${ids.map(id => {
+          const relative = P[id];
+          const role = relation || overviewRelation(relative);
+          const name = overviewName(relative, role);
+          return card(id, {
+            name, rel: name === role ? '' : role, flag: relative.tentative?.includes(p.id) ? 'Sannolikt barn' : ''
+          });
+        }).join('')}</div>
       </section>`).join('') : '<p class="tier-empty">Ingen nära släkt finns med i trädet ännu.</p>'}
   </section>`;
 }
@@ -712,15 +724,15 @@ function viewFan() {
   const p = P[anchor()];
   const hasBranches = p.parents.length > 0;
   const hasAncestors = p.parents.some(id => !P[id].unknown);
-  const label = viewer?.id ? viewerLabel(viewer) : p.name;
-  const svgLabel = `Solfjäderdiagram med ${label} i mitten`;
+  const label = viewer?.id ? 'Du' : p.name;
+  const svgLabel = `Solfjäderdiagram med ${viewer?.id ? 'dig' : p.name} i mitten`;
   vtUsed = new Set();
   return `
   <header class="page-head">
     <p class="eyebrow">Översikt</p>
     <h1 id="overview-title" tabindex="-1">${p.id === ROOT ? 'Hela släkten på en gång' : 'Din släktöversikt'}</h1>
     <p class="lead"><b>${esc(label)}</b> står i mitten. ${hasBranches ?
-      'Varje ring utåt är en generation längre bakåt i tiden. Tryck på ett fält för att öppna personkortet. Under diagrammet finns fullständiga namn och kända födelse- och dödsår.' : ''}
+      'Varje ring utåt är en generation längre bakåt i tiden. Tryck på ett fält för att öppna personkortet. Under diagrammet finns namn, släktskap och kända födelse- och dödsår.' : ''}
       <button type="button" class="linklike" data-open-viewer>Byt person</button>
     </p>
   </header>
@@ -772,8 +784,10 @@ function drawFanNames(segs) {
       <h2>${g ? 'Generation ' + g : 'Utgångspunkt'}</h2>
       <ul>${[...ids].map(id => {
         const p = P[id];
-        const life = lifeYears(p);
-        return `<li><a href="#/person/${id}">${esc(overviewName(p))}</a>${life ? ` <small>${esc(life)}</small>` : ''}</li>`;
+        const relation = overviewRelation(p);
+        const name = overviewName(p, relation);
+        const details = [name !== relation ? relation : '', lifeYears(p)].filter(Boolean).join(' · ');
+        return `<li><a href="#/person/${id}">${esc(name)}</a>${details ? ` <small>${esc(details)}</small>` : ''}</li>`;
       }).join('')}</ul>
     </section>
   `).join('');
@@ -828,8 +842,10 @@ function drawFan() {
   let out = '', defs = '';
   segs.forEach((s, i) => {
     const p = P[s.id];
-    const name = overviewName(p);
+    const relation = overviewRelation(p);
+    const name = overviewName(p, relation);
     const life = lifeYears(p);
+    const detail = relation !== name ? relation : '';
     let cls = `fs side-${s.side} g${Math.min(s.g, 8)} st-${status(p)}`;
     if (counts.get(s.id) > 1) cls += ' dup';
     if (s.id === me) cls += ' me';
@@ -860,15 +876,17 @@ function drawFan() {
         const nameSize = preferred ? fs : Math.min(fs, fs * room / textW(nm, fs, true));
         if (nameSize >= 7.5) {
           const pid = 'arc' + i;
-          const lifeRoom = (rm - sub - 2) * span - 10;
-          const showLife = life && textW(life, sub) < lifeRoom;
-          const rText = showLife ? rm + 3 : rm - nameSize * 0.35;
+          const subtitleRoom = (rm - sub - 2) * span - 10;
+          const subtitle = s.g === 1 && detail ?
+            [[detail, life].filter(Boolean).join(' · '), detail].find(text => textW(text, sub) < subtitleRoom) : life;
+          const showSubtitle = subtitle && textW(subtitle, sub) < subtitleRoom;
+          const rText = showSubtitle ? rm + 3 : rm - nameSize * 0.35;
           defs += `<path id="${pid}" d="M${pt(rText, s.a0)} A${rText} ${rText} 0 0 1 ${pt(rText, s.a1)}"/>`;
           label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${nameSize.toFixed(2)}">${esc(nm)}</textPath></text>`;
-          if (showLife) {
+          if (showSubtitle) {
             const pid2 = 'arcb' + i, r2 = rm - sub - 2;
             defs += `<path id="${pid2}" d="M${pt(r2, s.a0)} A${r2} ${r2} 0 0 1 ${pt(r2, s.a1)}"/>`;
-            label += `<text class="fl fl-sub"><textPath href="#${pid2}" startOffset="50%" text-anchor="middle" font-size="${sub}">${esc(life)}</textPath></text>`;
+            label += `<text class="fl fl-sub"><textPath href="#${pid2}" startOffset="50%" text-anchor="middle" font-size="${sub}">${esc(subtitle)}</textPath></text>`;
           }
         }
       } else {
@@ -891,8 +909,7 @@ function drawFan() {
         }
       }
     }
-    const detail = p.unknown ? lifeShort(p) : life;
-    const title = `${name}${detail ? ', ' + detail : ''}${relLine(p) ? ' – ' + relLine(p) : ''}`;
+    const title = [name, detail, p.unknown ? lifeShort(p) : life].filter(Boolean).join(' · ');
     const body = `<path class="${cls}" d="${d}"/>${label}<title>${esc(title)}</title>`;
     const fg = 'fseg fg' + Math.min(s.g, 8);
     out += p.unknown ? `<g class="${fg}">${body}</g>` : `<a class="${fg}" href="#/person/${s.id}" aria-label="${esc(title)}">${body}</a>`;
@@ -909,8 +926,7 @@ function drawFan() {
   drawFanNames(segs);
 }
 function nameVariants(p, name) {
-  if (p.unknown) return [name];
-  if (p.private) return name.startsWith('Simons ') ? [name, cap(name.slice(7))] : [name];
+  if (p.unknown || p.private) return [name];
   const w = name.split(' ');
   const v = [name];
   if (w.length > 2) {
@@ -1284,9 +1300,9 @@ function syncDepth(first) {
 let lastPerson = null;
 let closeMap;
 
-function confirmedAncestors() {
+function confirmedAncestors(id) {
   const confirmed = new Set();
-  const pending = [ROOT];
+  const pending = [id];
   while (pending.length) {
     const id = pending.pop();
     if (confirmed.has(id)) continue;
@@ -1324,7 +1340,13 @@ function render(opts = {}) {
     if (r.name === 'person') { lastPerson = r.id; m.innerHTML = viewPerson(r.id); }
     else if (r.name === 'fan') m.innerHTML = viewFan();
     else if (r.name === 'register') m.innerHTML = viewRegister();
-    else if (r.name === 'map') closeMap = window.SLAKT_MAP.mount(m, ALL, confirmedAncestors(), esc, SRC.mapEvents || {});
+    else if (r.name === 'map') {
+      const id = anchor();
+      const ancestors = Object.keys(ups(id)).filter(ancestor => ancestor !== id).map(ancestor => P[ancestor]);
+      closeMap = window.SLAKT_MAP.mount(m, {
+        ancestors, confirmed: confirmedAncestors(id), esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
+      });
+    }
     else if (r.name === 'stories') { m.innerHTML = viewStories(r.id); wireStoryFilter(m); }
     else if (r.name === 'about') m.innerHTML = viewAbout();
     else m.innerHTML = viewHome();
@@ -1394,7 +1416,7 @@ function init() {
       if (location.search.includes('jag=')) history.replaceState(null, '', location.pathname + location.hash);
       if (viewer?.id) {
         lastPerson = null;
-        if (location.hash !== '#/oversikt') {
+        if (location.hash !== '#/oversikt' && route().name !== 'map') {
           location.hash = '#/oversikt';
           return;
         }
