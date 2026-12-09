@@ -392,6 +392,35 @@ window.SLAKT = {
   },
   "stories": [
   {
+    "id": "nils-hogdal",
+    "place": "Karlstad · Arvika · Eda",
+    "sideLabel": "Mammas sida",
+    "title": "Tre soldatnamn i Värmland",
+    "text": "Simon och hans mamma bodde en kort tid i Karlstad. Hans mamma har också bott i Arvika. I Arvika socken börjar den militära historien om en av hennes förfäder, Nils Olsson från Eda.\n\nDen 19 mars 1776 skrevs Nils in vid Jösse kompani i Närke-Värmlands regemente. Han började på rote 80, Rud i Arvika socken, där han fick soldatnamnet Rud. När han flyttades till rote 42 i Lerot den 11 juni 1777 fick han namnet Lerfelt.\n\nI rullan för 1789 står Lerfelt som kommenderad till Eda skans, en befästning vid gränsen mot Norge. Den 25 oktober fördes han över till Stora Hög, rote 43. Där tog han namnet Högdal. På mindre än fjorton år hade tre värmländska platser gett honom tre soldatnamn.\n\nI mönsterrullan 1802 står det vid hans namn att han fått medaljen För tapperhet i fält. Källorna anger inte vilken insats han fick medaljen för. År 1805 hade Nils tjänstgjort i 29 år. I rullan 1811 står Olof Nilsson Högdal på Stora Hög. I nästa husförhörslängd står Nils som avskedad soldat.\n\nKarlstad dyker också upp i den äldre familjens kyrkböcker. I Eda anges staden som födelseort för Karin Bryntesdotter, som 1814 gifte sig med Nils son Anders. Hennes födelsenotis återstår att hitta. År 1837 flyttade Karin och Anders med sin son Nils från Eda till Ullern i Sør-Odal i Norge.",
+    "people": ["eda-nils-olsson-hogdal", "eda-anders-nilsson-emigrant", "eda-karin-bryntesdotter"],
+    "photo": {
+      "href": "https://sok.riksarkivet.se/bildvisning/A0028170_00172",
+      "src": "hogdal-rulla-1802.jpg",
+      "alt": "Rote 43 Stora Hög och Nils Olsson Högdal i 1802 års rulla, med anteckningen om medaljen för tapperhet i fält",
+      "label": "Öppna mönsterrullan från 1802",
+      "caption": "Vid Nils namn står att han har fått medaljen För tapperhet i fält.",
+      "credit": "Riksarkivet, Generalmönsterrullor, SE/KrA/0023/0/195, bild 172, utsnitt. Public Domain Mark."
+    },
+    "links": [
+      ["Arvika sockens rote Rud och dess soldatnamn", "https://uu.diva-portal.org/smash/get/diva2%3A1921120/FULLTEXT02.pdf#page=103"],
+      ["Mönsterrullan 1777, inskrivningen på Rud", "https://sok.riksarkivet.se/bildvisning/A0028163_00271"],
+      ["Mönsterrullan 1780, flytten till Lerot", "https://sok.riksarkivet.se/bildvisning/A0028164_00257"],
+      ["Mönsterrullan 1789, kommenderingen till Eda skans", "https://sok.riksarkivet.se/bildvisning/A0028167_00103"],
+      ["Mönsterrullan 1792, flytten till Stora Hög", "https://sok.riksarkivet.se/bildvisning/A0028168_00217"],
+      ["Mönsterrullan 1805, medaljen och tjänsteåren", "https://sok.riksarkivet.se/bildvisning/A0028171_00191"],
+      ["Mönsterrullan 1811, Olof Nilsson Högdal på Stora Hög", "https://sok.riksarkivet.se/bildvisning/A0028172_00154"],
+      ["Eda husförhörslängd, den avskedade soldaten", "https://sok.riksarkivet.se/bildvisning/C0036925_00242"],
+      ["Eda husförhörslängd, Karin och Karlstad", "https://sok.riksarkivet.se/bildvisning/C0036925_00220"],
+      ["Eda vigselbok, Anders och Karin 1814", "https://sok.riksarkivet.se/bildvisning/C0036951_00271"],
+      ["Sør-Odal, familjens inflyttning 1837", "https://goto.digitalarkivet.no/kb20070603230205"]
+    ]
+  },
+  {
     "id": "namnet-wold",
     "place": "Skiptvet · Spydeberg · Kråkstad",
     "title": "Från gården Vold till namnet Wold",

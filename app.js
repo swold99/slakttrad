@@ -1191,9 +1191,10 @@ const PHOTO_ICON = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" s
 function storyPhoto(photo) {
   if (!photo || !/^https:\/\//i.test(photo.href || '')) return '';
   const safeLocal = /^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(photo.src || '');
+  const src = PRIV ? `../${photo.src}` : photo.src;
   return `<figure class="story-photo">
     <a class="story-photo-link" href="${esc(photo.href)}" target="_blank" rel="noopener noreferrer">
-      ${safeLocal ? `<img src="${esc(photo.src)}" alt="${esc(photo.alt || '')}" decoding="async" loading="lazy">` : ''}
+      ${safeLocal ? `<img src="${esc(src)}" alt="${esc(photo.alt || '')}" decoding="async" loading="lazy">` : ''}
       <span class="story-photo-action">${PHOTO_ICON}<span>${esc(photo.label || 'Se originalfotot')}</span>${ICON.ext}</span>
     </a>
     ${photo.credit || photo.caption ? `<figcaption>${photo.caption ? `<span>${esc(photo.caption)}</span><br>` : ''}${esc(photo.credit || '')}</figcaption>` : ''}
@@ -1239,6 +1240,7 @@ function storyGrid(stories) {
     <div class="story-grid">
       ${stories.map(s => {
         const side = storySide(s);
+        const sideLabel = s.sideLabel ?? SIDE[side];
         const ancestor = storyAncestor(s, ancestors);
         const relative = ancestor && P[ancestor];
         const connection = relative ? [
@@ -1248,13 +1250,13 @@ function storyGrid(stories) {
         ].filter(Boolean).join(' · ') : '';
         return `
         <article class="story side-${side || 'x'}">
-          <p class="eyebrow">${esc(s.place)}${side ? ` <span class="story-side">${esc(SIDE[side])}</span>` : ''}</p>
+          <p class="eyebrow">${esc(s.place)}${sideLabel ? ` <span class="story-side">${esc(sideLabel)}</span>` : ''}</p>
           <h3>${esc(s.title)}</h3>
           ${connection ? `<p class="muted">${esc(connection)}</p>` : ''}
           ${s.id === 'oskar-foss' ? [...OSKAR_ARCHIVE_PHOTOS, SNEFRID_ARCHIVE_PHOTO].map(storyPhoto).join('') : storyPhoto(s.photo)}
           ${s.people.includes('coliver-sylthe') ? publicPortrait(P['coliver-sylthe']) : ''}
           ${s.title === 'Från Fossum till Wøien' ? publicPortrait(P.n24) : ''}
-          <p>${esc(s.text)}</p>
+          ${s.text.split('\n\n').map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}
           <p class="story-links">
             ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(storyPersonLabel(P[id]))} i trädet</a>`).join(' ')}
             ${s.links.filter(([,u]) => s.id !== 'oskar-foss' || u !== SNEFRID_ARCHIVE_PHOTO.href).map(([t, u]) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ICON.ext}</a>`).join(' ')}
