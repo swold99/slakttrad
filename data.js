@@ -349,6 +349,23 @@ window.SLAKT = {
   },
   "stories": [
   {
+    "id": "namnet-wold",
+    "place": "Skiptvet · Spydeberg · Kråkstad",
+    "title": "Från gården Vold till namnet Wold",
+    "text": "Arne Olausen växte upp på Tveter i Skiptvet. När han gifte sig med Marthe Margrethe Andreasdatter 1890 bodde han på hennes familjs gård Vold i Spydeberg. Folkräkningen 1891 för in Vold efter Tveter i hans namn och anger att han var självägande lantbrukare. Dopboken använder fortfarande Tveter 1893 och skriver Arne Olaussen Wald 1895. I skattelängden som publicerades den 28 januari 1896 står både personen och gården med samma stavning, ”Arne Wold, Wold”. Gårdsnamnet kommer av det fornnordiska vǫllr, som betyder grässlätt. När dottern Esther Marie döptes 1899 bodde familjen på Retvedt i Kråkstad. Där står Arne fortfarande som Wold. Namnet från Spydeberg hade följt med till den nya gården. Senare bar både Arnes son Asbjørn och Bjørn namnet Wold. Asbjørn är sannolik far till Bjørn.",
+    "people": ["arne-wold", "n14", "n6"],
+    "links": [
+      ["Folkräkningen 1875: Arne hos föräldrarna på Tveter", "https://www.digitalarkivet.no/census/person/pf01052020002227"],
+      ["Spydeberg: Arnes och Marthes vigsel 1890", "https://www.digitalarkivet.no/view/327/pv00000004109631"],
+      ["Folkräkningen 1891: Arnes namnsedel på Vold", "https://media.digitalarkivet.no/ft10061009274587"],
+      ["Spydeberg: Arne Olaussen Tveter 1893", "https://www.digitalarkivet.no/view/255/pd00000023263571"],
+      ["Spydeberg: Arne Olaussen Wald 1895", "https://www.digitalarkivet.no/view/255/pd00000023263772"],
+      ["Smaalenenes Amtstidende: skattelängden den 28 januari 1896, s. 1", "https://www.nb.no/items/0265937832fb844b4ba1f233ea76af6d?page=0"],
+      ["Kråkstad: Esther Maries dop 1899, s. 31 nr 4", "https://www.digitalarkivet.no/view/255/pd00000002500476"],
+      ["Oluf Rygh: gårdsnamnet Vold i Spydeberg", "https://runeberg.org/ngardnavne/1/0072.html"]
+    ]
+  },
+  {
     "id": "rut-fran-frostagarden",
     "place": "Vara · Ryda",
     "title": "Flickan från Frostagården",
