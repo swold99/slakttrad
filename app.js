@@ -472,6 +472,16 @@ function heroArt() {
 
 /* ---- släktträdet: en person i taget */
 
+const PUBLIC_PORTRAITS = Object.freeze({
+  coscar: {src:'oscar-nordlander.png', name:'Oscar Nicolaus Sigfrid Nordlander', credit:'Svenskt porträttgalleri · Projekt Runeberg', source:'https://runeberg.org/spg/10-2/0013.html'},
+  s18: {src:'karl-alfred-vilhelmsson.jpg', name:'Karl Alfred Vilhelmsson', credit:'Äldre porträtt ur familjens släktutredning · fotograf ej angiven'}
+});
+function publicPortrait(p) {
+  const img = !p.private && Object.hasOwn(PUBLIC_PORTRAITS, p.id) ? PUBLIC_PORTRAITS[p.id] : null;
+  if (!img) return '';
+  const credit = img.source ? `<a href="${esc(img.source)}" target="_blank" rel="noopener noreferrer">${esc(img.credit)}</a>` : esc(img.credit);
+  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(img.src)}" alt="Porträtt av ${esc(img.name)}" width="${p.id === 'coscar' ? 275 : 300}" height="${p.id === 'coscar' ? 365 : 350}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${credit}</figcaption></figure>`;
+}
 function viewPerson(id) {
   const p = P[id];
   const a = anchor();
@@ -560,6 +570,7 @@ function viewPerson(id) {
       <article class="focus side-${p.side || 'x'} st-${st}" ${vt(id)} aria-labelledby="focus-name">
         ${relLine(p) ? `<p class="focus-rel">${esc(relLine(p))}</p>` : ''}
         <h1 id="focus-name" class="focus-name" tabindex="-1">${esc(displayName(p))}</h1>
+        ${publicPortrait(p)}
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
         <div class="status-box st-${st}">${ICON[st]}<p><b>${STATUS[st].label}.</b> ${STATUS[st].text}</p></div>
