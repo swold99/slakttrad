@@ -179,9 +179,45 @@ window.SLAKT = {
     {"id":"flittorp-nils-bengtsson","name":"Nils Bengtsson","sex":"m","parents":["cnilsson7","flittorp-maria-jonsdotter-elder"],"collateral":true,"side":"s","note":"Dopnotisen namnger föräldrarna. En marginalnotis tyder på flytt omkring 1820; destinationen är osäker.","sources":[["Åsle C:4, s. 32: födelse och dop 1797","https://sok.riksarkivet.se/bildvisning/C0053576_00024"],["Åsle AI:3, s. 67: husförhörslängden","https://sok.riksarkivet.se/bildvisning/C0053561_00044"]],"born":"1797","place":"Flittorps Skattegård, Åsle","caution":true},
     {"id":"tiarp-johannes-lysning","name":"Johannes Andersson","sex":"m","parents":["tiarp-bolla"],"collateral":true,"side":"s","note":"Namnges som brudgum i lysningsboken 1821; exakt vigseldatum är inte belagt. Moderns förnamn har en preliminär läsning.","sources":[["Tiarp C:2, s. 100: lysningsnotisen 1821","https://sok.riksarkivet.se/bildvisning/C0052861_00059"]],"born":"ca 1795","partnerWord":"brudgum","caution":true},
     {"id":"tiarp-bolla","name":"Bolla","sex":"f","collateral":true,"side":"s","note":"Förnamnet är en preliminär läsning av lysningsnotisen från 1821.","sources":[["Tiarp C:2, s. 100: lysningsnotisen 1821","https://sok.riksarkivet.se/bildvisning/C0052861_00059"]],"caution":true},
-    {"id":"r22","name":"Släkting","sex":"f","private":true,"parents":["n6"],"collateral":true,"side":"n"}
+    {"id":"r22","name":"Släkting","sex":"f","private":true,"parents":["n6"],"collateral":true,"side":"n"},
+    {"id":"hagbart-halvorsen-foss","name":"Hagbart Marthinius Halvorsen Foss","sex":"m","born":"1860","place":"Asker och Bødalen","parents":["n48","n49"],"side":"n","collateral":true,"note":"Son till Halvor Hansen och Elen Marie Olsdatter enligt folkräkningen 1875, och bror till Gabriels far Edvard. Folkräkningen anger att Hagbart tillverkade tändsticksaskar. I folkräkningen 1910 står han som Hagbart Foss och som Oskars far.","sources":[["Folkräkningen i Røyken 1875","https://www.digitalarkivet.no/en/census/person/pf01052125002523"],["Folkräkningen i Røyken 1910","https://www.digitalarkivet.no/en/census/person/pf01036476002852"]]},
+    {"id":"oskar-foss","name":"Oskar Foss","sex":"m","born":"1901","died":"1985","place":"Bødalen och Røyken","parents":["hagbart-halvorsen-foss"],"side":"n","collateral":true,"note":"Kusin till Gabriel Wøien. Røyken Historielag berättar att Oskar var med och grundade Bødalen IF 1917 och att han senare körde fotbollslagen till bortamatcher. Han utsågs till hedersmedlem 1974.","sources":[["Folkräkningen i Røyken 1910","https://www.digitalarkivet.no/en/census/person/pf01036476002852"],["Dödsregistret","https://www.digitalarkivet.no/en/view/387/pc00000003606988"],["Røyken Historielag: Oskar Foss transport","https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=15"],["Røyken Historielag: klubbens hedersmedlem","https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=17"]]}
   ],
   "stories": [
+  {
+    "id": "oskar-foss",
+    "place": "Bødalen · Norge",
+    "title": "Oskar Foss körde laget till match",
+    "text": "När Bødalen IF spelade borta fick spelarna åka på flaket, med bänkar och höga lämmar. Vid ett segerrikt återtåg hördes jublet innan lastbilen syntes, berättar Røyken Historielag. Oskar Foss (1901–1985), som var kusin till Gabriel Wøien, var med och grundade klubben 1917 och blev hedersmedlem 1974. Gabriel hjälpte senare samlingshuset i Bødalen att få tag på bord och stolar.",
+    "people": [
+      "oskar-foss",
+      "n12",
+      "hagbart-halvorsen-foss"
+    ],
+    "photo": {
+      "href": "https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=16",
+      "label": "Visa originalfotot",
+      "credit": "Røyken Historielag · Bygdemagasinet nr 42, s. 16 · PDF"
+    },
+    "links": [
+      [
+        "Berättelsen om lastbilen",
+        "https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=15"
+      ],
+      [
+        "Hedersmedlemmen",
+        "https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=17"
+      ],
+      [
+        "Oskar och hans far 1910",
+        "https://www.digitalarkivet.no/en/census/person/pf01036476002852"
+      ],
+      [
+        "Hagbart i familjen 1875",
+        "https://www.digitalarkivet.no/en/census/person/pf01052125002523"
+      ]
+    ]
+  },
   {
     "place": "Ålesund · Voss",
     "title": "Karsten Sylte och tavlan utan titel",
@@ -284,7 +320,15 @@ window.SLAKT = {
         "Svenskt porträttgalleri",
         "https://runeberg.org/spg/10-2/0013.html"
       ]
-    ]
+    ],
+    "id": "oscar-nordlander",
+    "photo": {
+      "src": "oscar-nordlander.png",
+      "href": "https://runeberg.org/spg/10-2/0013.html",
+      "alt": "Porträtt av Oscar Nicolaus Sigfrid Nordlander",
+      "credit": "Svenskt porträttgalleri, X:2, s. 7 · Projekt Runeberg",
+      "label": "Se originalporträttet"
+    }
   }
 ]
 };

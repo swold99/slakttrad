@@ -458,3 +458,14 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 /* ---------- privat familjeutgåva ---------- */
 .priv-banner { background: var(--ink); color: var(--paper); text-align: center; font-size: .88rem; padding: .5rem 1rem; }
 .priv-banner b { color: #f3c98b; }
+
+/* Click-to-open archival photographs; optional local, cleared preview. */
+.story-photo { margin: 0 0 1rem; }
+.story-photo-link { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.story-photo-link:hover { border-color: var(--muted); box-shadow: var(--shadow); }
+.story-photo-link img { display: block; width: 100%; height: auto; max-height: 15rem; object-fit: contain; object-position: center bottom; border-bottom: 1px solid var(--line); background: var(--paper-2); }
+.story-photo-action { display: flex; align-items: center; gap: .55rem; min-height: 3rem; padding: .55rem .75rem; font-size: .92rem; font-weight: 700; }
+.story-photo-action > svg:first-child { width: 1.65rem; height: 1.65rem; }
+.story-photo-action > svg:last-child { width: 1rem; height: 1rem; margin-left: auto; }
+.story-photo-link:hover .story-photo-action span { text-decoration: underline; }
+.story-photo figcaption { margin-top: .3rem; color: var(--muted); font-size: .77rem; }

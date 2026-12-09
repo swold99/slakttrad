@@ -502,6 +502,7 @@ function viewPerson(id) {
   }
 
   // partner, syskon, barn
+  const relatedStories = SRC.stories.filter(s => s.id && s.people[0] === id);
   const partners = p.partners.filter(x => !P[x].unknown);
   const siblings = [...new Set(p.parents.flatMap(par => P[par].unknown ? [] : P[par].children))].filter(x => x !== id)
     .sort((x, y) => (yearOf(P[x]) ?? 9999) - (yearOf(P[y]) ?? 9999));
@@ -563,6 +564,7 @@ function viewPerson(id) {
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
         <div class="status-box st-${st}">${ICON[st]}<p><b>${STATUS[st].label}.</b> ${STATUS[st].text}</p></div>
         ${multi ? `<p class="callout">Den här personen är ana till Simon på ${p.ahnen.length} olika sätt, eftersom två av barnen båda finns i släkten.</p>` : ''}
+        ${relatedStories.map(s => `<p><a class="btn btn-ghost btn-small" href="#/berattelser/${esc(s.id)}">Läs berättelsen och se fotokällan</a></p>`).join('')}
         ${sources}
         ${meta}
       </article>
@@ -1014,6 +1016,19 @@ function exportGedcom() {
 
 /* ---- om källorna */
 
+const PHOTO_ICON = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2"/><circle cx="11.5" cy="13" r="2"/><path d="m5 23 8-7 4 3 4-5 6 6"/></svg>';
+function storyPhoto(photo) {
+  if (!photo || !/^https:\/\//i.test(photo.href || '')) return '';
+  const safeLocal = /^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(photo.src || '');
+  return `<figure class="story-photo">
+    <a class="story-photo-link" href="${esc(photo.href)}" target="_blank" rel="noopener noreferrer">
+      ${safeLocal ? `<img src="${esc(photo.src)}" alt="${esc(photo.alt || '')}" decoding="async" loading="lazy">` : ''}
+      <span class="story-photo-action">${PHOTO_ICON}<span>${esc(photo.label || 'Se originalfotot')}</span>${ICON.ext}</span>
+    </a>
+    ${photo.credit ? `<figcaption>${esc(photo.credit)}</figcaption>` : ''}
+  </figure>`;
+}
+
 function storyGrid(stories) {
   return `
     <div class="story-grid">
@@ -1021,6 +1036,7 @@ function storyGrid(stories) {
         <article class="story">
           <p class="eyebrow">${esc(s.place)}</p>
           <h3>${esc(s.title)}</h3>
+          ${storyPhoto(s.photo)}
           <p>${esc(s.text)}</p>
           <p class="story-links">
             ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(shortName(P[id]).split(' ')[0])} i trädet</a>`).join(' ')}
@@ -1031,14 +1047,15 @@ function storyGrid(stories) {
   `;
 }
 
-function viewStories() {
+function viewStories(storyId) {
+  const story = storyId && SRC.stories.find(s => s.id === storyId);
   return `
     <header class="page-head">
       <p class="eyebrow">Släkten i arkiven</p>
-      <h1>Berättelser</h1>
-      <p class="lead">Möt personerna bakom namnen. Varje berättelse länkar till personkort och källor.</p>
+      <h1>${story ? esc(story.title) : 'Berättelser'}</h1>
+      ${story ? '<p><a class="btn btn-ghost" href="#/berattelser">Alla berättelser</a></p>' : '<p class="lead">Möt personerna bakom namnen. Varje berättelse länkar till personkort och källor.</p>'}
     </header>
-    <section class="stories" aria-label="Berättelser ur arkiven">${storyGrid(SRC.stories)}</section>`;
+    <section class="stories" aria-label="Berättelser ur arkiven">${storyGrid(story ? [story] : SRC.stories)}</section>`;
 }
 
 function viewAbout() {
@@ -1092,7 +1109,7 @@ function route() {
   }
   if (name === 'oversikt') return { name: 'fan' };
   if (name === 'register') return { name: 'register' };
-  if (name === 'berattelser') return { name: 'stories' };
+  if (name === 'berattelser') return { name: 'stories', id: arg && SRC.stories.some(s => s.id === arg) ? arg : '' };
   if (name === 'om') return { name: 'about' };
   return { name: 'home' };
 }
@@ -1108,7 +1125,7 @@ function render(opts = {}) {
     if (r.name === 'person') { lastPerson = r.id; m.innerHTML = viewPerson(r.id); }
     else if (r.name === 'fan') m.innerHTML = viewFan();
     else if (r.name === 'register') m.innerHTML = viewRegister();
-    else if (r.name === 'stories') m.innerHTML = viewStories();
+    else if (r.name === 'stories') m.innerHTML = viewStories(r.id);
     else if (r.name === 'about') m.innerHTML = viewAbout();
     else m.innerHTML = viewHome();
     m.dataset.route = r.name; m.dataset.id = r.id || '';
