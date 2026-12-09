@@ -205,7 +205,7 @@ window.SLAKT = {
     "title": "Flickan från Frostagården",
     "text": "Rut föddes den 3 januari 1911 på Frostagården i Vara, som yngst av fem syskon. Sin far fick hon aldrig träffa: hemmansägaren Aron Andersson dog i maj 1910, sju månader innan hon föddes. Modern Alfrida Kristina drev gården vidare, men i februari 1915 dog hon i en hjärntumör. Rut var då fyra år. Året efter kom hon till hemmansägaren Viktor Samuel Frödén och hans hustru Emma på Hulta i Ryda, där det inte fanns några andra barn i hushållet. Där växte hon upp, och 1936 beslutade häradsrätten att Frödéns fick adoptera henne. Själv brukade Rut säga att hon var kusin med sig själv, och att fosterföräldrarna var släkt med hennes riktiga föräldrar. Källorna visar att Ruts mormor och Emmas mor båda var Johansdöttrar födda i Ryda; om de var systrar är ännu inte belagt. Sommaren 1944 gifte sig Rut med Tage Bertil Rygell, och de bosatte sig på Hulta, gården där hon själv hade vuxit upp.",
     "people": ["s11", "s23", "s10"],
-    "links": [["Vara födelsebok 1911", "https://sok.riksarkivet.se/bildvisning/00073255_00035"], ["Vara dödbok 1915", "https://sok.riksarkivet.se/bildvisning/00073264_00030"], ["Ryda församlingsbok: adoptionen", "https://sok.riksarkivet.se/bildvisning/00076134_00149"]]
+    "links": [["Vara födelsebok 1911", "https://sok.riksarkivet.se/bildvisning/00073255_00035"], ["Vara dödbok 1910", "https://sok.riksarkivet.se/bildvisning/00073264_00021"], ["Vara dödbok 1915", "https://sok.riksarkivet.se/bildvisning/00073264_00030"], ["Ryda församlingsbok: adoptionen", "https://sok.riksarkivet.se/bildvisning/00076134_00149"]]
   },
   {
     "id": "oskar-foss",
