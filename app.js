@@ -216,7 +216,8 @@ function computeRel(id, a) {
     const info = ancInfo(sib);
     if (!info) continue;
     const { pre, st } = info, f = p.sex === 'f';
-    const half = !isFullSibling(id, sib) ? 'halv' : '';
+    const parentsKnown = [p, P[sib]].every(person => person.parents.length === 2 && person.parents.every(parent => !P[parent].unknown));
+    const half = parentsKnown && !isFullSibling(id, sib) ? 'halv' : '';
     if (info.self) return { t: f ? 'svägerska' : 'svåger' };
     if (!st.length) return { t: half + (f ? 'syster' : 'bror') };
     if (st.length === 1) return { t: pre + half + (st[0] === 'f' ? (f ? 'moster' : 'morbror') : (f ? 'faster' : 'farbror')) };
