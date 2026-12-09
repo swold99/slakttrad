@@ -134,9 +134,9 @@ window.SLAKT = {
     {"id":"s2436","name":"Anders Andersson","sex":"m","born":"uppgivet 1654","caution":true,"note":"Födelseår och föräldralänk är ännu inte kontrollerade.","side":"s"},
     {"id":"s2437","name":"Ingrid Andersson","sex":"f","born":"uppgivet 1658","bornPlace":"Runtuna, Södermanland","caution":true,"note":"Två alternativa dödsår anges, 1696 och 1744. Inget har valts här.","side":"s"},
     {"id":"s2438","name":"Bengt Jonsson","sex":"m","born":"uppgivet 1660","partner":"cin","caution":true,"note":"Två alternativa dödsår anges, 1705 och 1733. Uppgifterna behöver kontrolleras mot originalkällorna.","side":"s"},
-    {"id":"n12","name":"Gabriel Wøien","sex":"m","born":"1911","died":"1975","place":"Røyken och Oslo","parents":["n24","n25"],"note":"Född 6 mars 1911 och son till Edvard och Hilda. I folkräkningen 1920 står han som Gabriel Fossum på Vøien.","sources":[["Dopboken","https://www.digitalarkivet.no/view/255/pd00000018295810"],["Folkräkningen 1920","https://www.digitalarkivet.no/census/person/pf01073790004354"],["Dödsregistret","https://www.digitalarkivet.no/view/387/pc00000002383240"]],"side":"n"},
+    {"id":"n12","name":"Gabriel Wøien","sex":"m","born":"1911","died":"1975","place":"Røyken och Oslo","parents":["n24","n25"],"note":"Född 6 mars 1911 och son till Edvard och Hilda. Han står som Gabriel Fossum på Vøien 1920 och vid konfirmationen 1925.","sources":[["Dopboken","https://www.digitalarkivet.no/view/255/pd00000018295810"],["Folkräkningen 1920","https://www.digitalarkivet.no/census/person/pf01073790004354"],["Nærsnes kapell, 28 september 1925, s. 221 nr 17","https://media.digitalarkivet.no/view/59318/219"],["Dödsregistret","https://www.digitalarkivet.no/view/387/pc00000002383240"]],"side":"n"},
     {"id":"n13","name":"Mary Ynnej Sylte","sex":"f","born":"1915","died":"1992","place":"Ålesund och Oslo","parents":["n26","n27"],"note":"Gabriels hustru. Föräldrarna Marius och Jenny står i dopboken i Ålesund.","sources":[["Dopboken","https://www.digitalarkivet.no/view/255/pd00000013618097"],["Dödsregistret","https://www.digitalarkivet.no/view/387/pc00000002587250"]],"side":"n"},
-    {"id":"n24","name":"Edvard Halvorsen Fossum","sex":"m","born":"1875","place":"Røyken","parents":["n48","n49"],"note":"Gabriels far. Son till Halvor Hansen och Elen Olsdatter. Han och Hilda vigdes 29 september 1901.","sources":[["Vigselboken","https://www.digitalarkivet.no/view/327/pv00000010727871"],["Edvards dopnotis","https://www.digitalarkivet.no/view/255/pd00000026456299"]],"side":"n"},
+    {"id":"n24","name":"Edvard Halvorsen Fossum","sex":"m","born":"1875","place":"Røyken","parents":["n48","n49"],"note":"Gabriels far. Son till Halvor Hansen och Elen Olsdatter. Han och Hilda vigdes 29 september 1901. Edvard köpte Vøien i Bødalen 1910. Panteboken använder namnet Edvard Halvorsen Wøien i mars 1924.","sources":[["Vigselboken","https://www.digitalarkivet.no/view/327/pv00000010727871"],["Edvards dopnotis","https://www.digitalarkivet.no/view/255/pd00000026456299"],["Panteregistret, s. 7, köp av Vøien 1910","https://media.digitalarkivet.no/view/15096/44"],["Panteboken, s. 91 nr 111, Edvard Wøien 1924","https://media.digitalarkivet.no/view/15072/93"]],"side":"n"},
     {"id":"n25","name":"Hilda Marie Nilsen","sex":"f","born":"1882","place":"Kongsberg","parents":["n50","n51"],"note":"Gabriels mor. Hennes far står som Karl Nilssen i vigselboken. Dopboken anger Lorentse Gustava Andersen som mor.","sources":[["Vigselboken","https://www.digitalarkivet.no/view/327/pv00000010727871"],["Hildas dopnotis","https://www.digitalarkivet.no/view/255/pd00000023994871"],["Dödsannons i Fremtiden, 13 mars 1963, s. 10","https://www.nb.no/items/b6cc0e064a2cbc1076018cde9e4788b3?page=9"],["Porträtt i Fremtiden, 31 december 1956, s. 2","https://www.nb.no/items/fae531bbdfd260514251480814ffeaef?page=1"]],"side":"n","died":"1963","diedDate":"1963-03-12","diedPlace":"Dalbø, Røyken"},
     {"id":"n26","name":"Marius Mathiassen Sylte","sex":"m","born":"1890","died":"1949","place":"Aukra och Ålesund","parents":["n52","n53"],"note":"Marys far, maskinist. Vigdes med Jenny 1913. Mönstrade på Fernmoor i Colombia den 12 mars 1942; senare tjänst på Ora och Beau. Tilldelades norska Krigsmedaljen postumt 1983.","sources":[["Vigselboken","https://www.digitalarkivet.no/view/327/pv00000007250635"],["Dopboken","https://www.digitalarkivet.no/view/255/pd00000042814493"],["Utreseprotokoll 1937","https://www.digitalarkivet.no/view/557/pe00000001344159"],["Krigsseilerregisteret","https://krigsseilerregisteret.no/sjofolk/690569"]],"side":"n"},
     {"id":"n27","name":"Jenny Andrea Salthammer","sex":"f","born":"1892","place":"Kabelvåg och Ålesund","parents":["n54","n55"],"note":"Marys mor. Jennys efternamn varierar i avskrifterna; Salthammer står i Marys dopnotis.","sources":[["Marys dopnotis","https://www.digitalarkivet.no/view/255/pd00000013618097"],["Vigselboken","https://www.digitalarkivet.no/view/327/pv00000007250635"]],"side":"n"},
@@ -366,6 +366,26 @@ window.SLAKT = {
     ]
   },
   {
+    "id": "namnet-woien",
+    "place": "Bødalen · Røyken",
+    "title": "Från Fossum till Wøien",
+    "text": "När Edvard Halvorsen gifte sig med Hilda Marie Nilssen 1901 bodde han på Fossum i Røyken. Den 15 mars 1910 köpte han fastigheten Vøien i Bødalen för 2 200 kronor. Folkräkningen samma år visar att familjen bodde där och att Edvard arbetade vid cementfabriken i Slemmestad. År 1918 köpte han också den avstyckade fastigheten Vøien II för 1 000 kronor. Vid båda köpen står han som Fossum, liksom i folkräkningen 1920. I ett ärende från den 13 mars 1924 skriver panteboken Edvard Halvorsen Wøien. Samma ärende stavar också fastighetsnamnen med W. Kyrkboken kallade fortfarande sonen Gabriel Fossum vid konfirmationen i Nærsnes kapell den 28 september 1925. Året därpå använde prästen ännu Fossum om Edvard vid en annan sons konfirmation. I Fremtiden 1934 undertecknade föräldrarna ett tack med namnet Hilda och Edvard Wøien. Fastighetsnamnet Vøien är den troligaste förklaringen till släktnamnet Wøien. Norges namnlag från 1923 gav den som saknade fast släktnamn rätt att ta namnet på en fastighet som personen eller en förälder ägde. Det är okänt om Edvard gjorde en formell anmälan eller fick en bevilling. Som vuxen bar Gabriel namnet Wøien. När samlingshuset i Bødalen byggdes ordnade han rabatt på möbler från fabriken där han arbetade på Røros.",
+    "people": ["n12", "n24", "n25"],
+    "links": [
+      ["Edvards och Hildas vigsel i Røyken 1901", "https://www.digitalarkivet.no/view/327/pv00000010727870"],
+      ["Panteregistret, s. 7, köpet av Vøien 1910", "https://media.digitalarkivet.no/view/15096/44"],
+      ["Folkräkningen 1910, familjen på Vøien", "https://www.digitalarkivet.no/census/person/pf01036476002914"],
+      ["Panteboken, s. 349–350, köpebrevet för Vøien II 1918", "https://media.digitalarkivet.no/view/15065/351"],
+      ["Folkräkningen 1920, Gabriel Fossum på Vøien", "https://www.digitalarkivet.no/census/person/pf01073790004354"],
+      ["Panteboken, s. 91 nr 111, Edvard Wøien i mars 1924", "https://media.digitalarkivet.no/view/15072/93"],
+      ["Kyrkboken, s. 221 nr 17, Gabriel Fossum 1925", "https://media.digitalarkivet.no/view/59318/219"],
+      ["Kyrkboken, s. 224 nr 13, Edvard Fossum 1926", "https://media.digitalarkivet.no/view/59318/222"],
+      ["Fremtiden den 23 oktober 1934, s. 3, Hilda och Edvard Wøien", "https://www.nb.no/items/15f64ed875c2018578efa1c8f7c8c4c9?page=2"],
+      ["Norges namnlag från 1923, § 5", "https://www.stortinget.no/no/Saker-og-publikasjoner/Stortingsforhandlinger/Lesevisning/?p=1923&paid=8&pgid=a_1780&psid=DIVL872&wid=a"],
+      ["Røyken historielag, möblerna till samlingshuset, s. 22", "https://irp.cdn-website.com/f867567a/files/uploaded/BMnr43.pdf#page=22"]
+    ]
+  },
+  {
     "id": "rut-fran-frostagarden",
     "place": "Vara · Ryda",
     "title": "Flickan från Frostagården",
@@ -465,20 +485,6 @@ window.SLAKT = {
       [
         "Folkräkningen 1891",
         "https://www.digitalarkivet.no/census/person/pf01052793001001"
-      ]
-    ]
-  },
-  {
-    "place": "Røyken · Røros",
-    "title": "Från Fossum till Wøien",
-    "text": "1920 skrevs Gabriel som Fossum på gården Vøien. Som vuxen bar han namnet Wøien. Røyken historielag berättar hur han hjälpte samlingshuset i Bødalen att få tag på bord och stolar från fabriken där han arbetade på Røros.",
-    "people": [
-      "n12"
-    ],
-    "links": [
-      [
-        "Läs Røyken historielags berättelse",
-        "https://irp.cdn-website.com/f867567a/files/uploaded/BMnr43.pdf#page=22"
       ]
     ]
   },
