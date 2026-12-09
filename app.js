@@ -473,10 +473,14 @@ function heroArt() {
 
 /* ---- släktträdet: en person i taget */
 
+const NB_NONCOMMERCIAL_LICENSE = Object.freeze({name:'CC BY-NC', url:'https://www.nb.no/tilgang/lisens/#cc-by-nc-ikke-kommersiell'});
 const PUBLIC_PORTRAITS = Object.freeze({
   coscar: {src:'oscar-nordlander.png', name:'Oscar Nicolaus Sigfrid Nordlander', credit:'Svenskt porträttgalleri · Projekt Runeberg', source:'https://runeberg.org/spg/10-2/0013.html'},
+  cfred6: {src:'frans-emil-fredriksson.jpg', name:'Frans Emil Fredriksson', width:540, height:710, caption:'Frans Emil Fredriksson, hemmansägare på Flittorps Skattegård.', credit:'Porträttgalleri från Skaraborgs län (1933), s. 712 · Projekt Runeberg · fotograf ej angiven', source:'https://runeberg.org/pgskarab/0714.html'},
   s18: {src:'karl-alfred-vilhelmsson.jpg', name:'Karl Alfred Vilhelmsson', credit:'Äldre porträtt ur familjens släktutredning · fotograf ej angiven'},
   'coliver-sylthe': {src:'oliver-sylthe-easel.jpg', name:'Oliver Sylthe', width:1140, height:1006, caption:'Oliver Sylthe målar vid staffliet.', credit:'P. Fiskergårds reportage · Tidens Krav, 17 november 1962, s. 7 · Nasjonalbiblioteket', source:'https://www.nb.no/items/27fed720609e5c208c9139045bd0fafd?page=6'},
+  'oskar-foss': {src:'oskar-foss-portrait.jpg', name:'Oskar Foss', width:856, height:1655, caption:'Oskar Foss när Bødalen IF utsåg honom till hedersmedlem 1974. Beskuret ur ett gruppfoto.', credit:'Fremtiden, 29 april 1974, s. 6 · Nasjonalbiblioteket', source:'https://www.nb.no/items/6543115b6e04a48e33b7b96e89177b0f?page=5', license:NB_NONCOMMERCIAL_LICENSE},
+  n25: {src:'hilda-marie-woien-portrait.jpg', name:'Hilda Marie Wøien', width:423, height:684, caption:'Hilda Marie Wøien, född Nilsen, inför sin 75-årsdag den 1 januari 1957. Beskuret ur tidningssidan.', credit:'Fremtiden, 31 december 1956, s. 2 · Nasjonalbiblioteket', source:'https://www.nb.no/items/fae531bbdfd260514251480814ffeaef?page=1', license:NB_NONCOMMERCIAL_LICENSE},
   n24: {src:'edvard-woien-portrait.jpg', name:'Edvard Wøien', width:333, height:550, caption:'Edvard Wøien, född Edvard Halvorsen Fossum, vid sin 90-årsdag.', credit:'Fremtiden, 19 oktober 1965, s. 2 · Nasjonalbiblioteket', source:'https://www.nb.no/items/34a2e00f6794ead57d7e21c7040b2c03?page=1'}
 });
 const SNEFRID_ARCHIVE_PHOTO = Object.freeze({src:'snefrid-nicolaysen.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=23', alt:'Snefrid Nicolaysen står till höger i ljus sjömansklänning vid en motorcykel med sidovagn', label:'Öppna originalfotot', caption:'Snefrid Nicolaysen står till höger i ljus sjömansklänning. Oskar är inte identifierad i bilden.', credit:'Røyken Historielag · Bygdemagasinet nr 42, s. 23 · Foto utlånat av Einar Foss'});
@@ -485,10 +489,12 @@ const OSKAR_ARCHIVE_PHOTOS = Object.freeze([
   {src:'oskar-foss-lastbil.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=16', alt:'En grupp människor samlas vid en gammal lastbil. Oskar Foss och Snefrid finns med.', caption:'Oskar Foss och Snefrid finns med på bilden med den gamla lastbilen. Bildtexten anger inte var i gruppen de är.', credit:'Røyken Historielag · Bygdemagasinet nr 42 (2002), s. 16'}
 ]);
 function publicPortrait(p) {
-  const img = !p.private && Object.hasOwn(PUBLIC_PORTRAITS, p.id) ? PUBLIC_PORTRAITS[p.id] : null;
+  const img = !p.private && !p.living && Object.hasOwn(PUBLIC_PORTRAITS, p.id) ? PUBLIC_PORTRAITS[p.id] : null;
   if (!img) return '';
+  const src = PRIV ? `../${img.src}` : img.src;
   const credit = img.source ? `<a href="${esc(img.source)}" target="_blank" rel="noopener noreferrer">${esc(img.credit)}</a>` : esc(img.credit);
-  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(img.src)}" alt="Porträtt av ${esc(img.name)}" width="${img.width || (p.id === 'coscar' ? 275 : 300)}" height="${img.height || (p.id === 'coscar' ? 365 : 350)}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${img.caption ? `<span>${esc(img.caption)}</span><br>` : ''}${credit}</figcaption></figure>`;
+  const license = img.license ? ` · <a href="${esc(img.license.url)}" target="_blank" rel="noopener noreferrer">${esc(img.license.name)}</a>` : '';
+  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(src)}" alt="Porträtt av ${esc(img.name)}" width="${img.width || (p.id === 'coscar' ? 275 : 300)}" height="${img.height || (p.id === 'coscar' ? 365 : 350)}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${img.caption ? `<span>${esc(img.caption)}</span><br>` : ''}${credit}${license}</figcaption></figure>`;
 }
 function viewPerson(id) {
   const p = P[id];
