@@ -479,6 +479,10 @@ const PUBLIC_PORTRAITS = Object.freeze({
   n24: {src:'edvard-woien-portrait.jpg', name:'Edvard Wøien', width:333, height:550, caption:'Edvard Wøien, född Edvard Halvorsen Fossum, vid sin 90-årsdag.', credit:'Fremtiden, 19 oktober 1965, s. 2 · Nasjonalbiblioteket', source:'https://www.nb.no/items/34a2e00f6794ead57d7e21c7040b2c03?page=1'}
 });
 const SNEFRID_ARCHIVE_PHOTO = Object.freeze({src:'snefrid-nicolaysen.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=23', alt:'Snefrid Nicolaysen står till höger i ljus sjömansklänning vid en motorcykel med sidovagn', label:'Öppna originalfotot', caption:'Snefrid Nicolaysen står till höger i ljus sjömansklänning. Oskar är inte identifierad i bilden.', credit:'Røyken Historielag · Bygdemagasinet nr 42, s. 23 · Foto utlånat av Einar Foss'});
+const OSKAR_ARCHIVE_PHOTOS = Object.freeze([
+  {src:'oskar-foss-hastar.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=16', alt:'Fyra män står med varsin häst. Oskar Foss är en av männen.', caption:'Oskar Foss är en av de fyra männen. I artikeln berättas att han tjänstgjorde vid ett kompani med packhästar i Halden på 1920-talet. Bildtexten anger inte vem som är vem.', credit:'Røyken Historielag · Bygdemagasinet nr 42 (2002), s. 16'},
+  {src:'oskar-foss-lastbil.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=16', alt:'En grupp människor samlas vid en gammal lastbil. Oskar Foss och Snefrid finns med.', caption:'Oskar Foss och Snefrid finns med på bilden med den gamla lastbilen. Bildtexten anger inte var i gruppen de är.', credit:'Røyken Historielag · Bygdemagasinet nr 42 (2002), s. 16'}
+]);
 function publicPortrait(p) {
   const img = !p.private && Object.hasOwn(PUBLIC_PORTRAITS, p.id) ? PUBLIC_PORTRAITS[p.id] : null;
   if (!img) return '';
@@ -574,6 +578,7 @@ function viewPerson(id) {
         ${relLine(p) ? `<p class="focus-rel">${esc(relLine(p))}</p>` : ''}
         <h1 id="focus-name" class="focus-name" tabindex="-1">${esc(displayName(p))}</h1>
         ${publicPortrait(p)}
+        ${!p.private && p.id === 'oskar-foss' ? OSKAR_ARCHIVE_PHOTOS.map(storyPhoto).join('') : ''}
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
         <div class="status-box st-${st}">${ICON[st]}<p><b>${STATUS[st].label}.</b> ${STATUS[st].text}</p></div>
@@ -1059,8 +1064,7 @@ function storyGrid(stories) {
         <article class="story side-${storySide(s) || 'x'}">
           <p class="eyebrow">${esc(s.place)}${storySide(s) ? ` <span class="story-side">${esc(SIDE[storySide(s)])}</span>` : ''}</p>
           <h3>${esc(s.title)}</h3>
-          ${storyPhoto(s.photo)}
-          ${s.id === 'oskar-foss' ? storyPhoto(SNEFRID_ARCHIVE_PHOTO) : ''}
+          ${s.id === 'oskar-foss' ? [...OSKAR_ARCHIVE_PHOTOS, SNEFRID_ARCHIVE_PHOTO].map(storyPhoto).join('') : storyPhoto(s.photo)}
           ${s.people.includes('coliver-sylthe') ? publicPortrait(P['coliver-sylthe']) : ''}
           ${s.title === 'Från Fossum till Wøien' ? publicPortrait(P.n24) : ''}
           <p>${esc(s.text)}</p>

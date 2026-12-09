@@ -55,3 +55,15 @@ Reglerna nedan är Simons beslut. Ändra inte på dem utan att fråga honom för
 - Använd `caution` för motstridiga uppgifter och `tentative` för sannolika men
   obelagda föräldralänkar. Hellre "Okänd" än en gissning.
 - Sök inte upp levande personer på nätet om inte Simon uttryckligen ber om det.
+
+## Historiska bilder
+
+- Visa historiska släktbilder som får återpubliceras direkt i den publika utgåvan,
+  på personkortet eller i relevant berättelse. Lägg till en bildtext och ange
+  källa, sida och fotograf eller bildsamling när uppgifterna finns. Länka till
+  originalet när det är tillgängligt.
+- Om en person är belagd i ett gruppfoto men placeringen är okänd, visa gruppen
+  och skriv vad källan faktiskt bekräftar. Peka inte ut en enskild person på
+  chans. Ändra inte reglerna ovan om levande personers anonymitet.
+- Om rätten att återpublicera är oklar, länka till källan i stället för att
+  kopiera bilden till det publika repot.
