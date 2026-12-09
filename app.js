@@ -638,7 +638,10 @@ function partnerHeading(p, other) {
 
 /* ---- översikt: solfjäder */
 
-let fanGens = Number(store.get('fan') || 7);
+const fanMaxGen = ALL.reduce((max, p) => (p.ahnen || []).reduce(
+  (depth, n) => Math.max(depth, Math.floor(Math.log2(n))), max), 0);
+const savedFanGens = store.get('fan');
+let fanGens = ['all', '11'].includes(savedFanGens) ? 'all' : savedFanGens === '5' ? '5' : '7';
 const fanState = { vb: null, full: null };
 
 function viewFan() {
@@ -646,11 +649,11 @@ function viewFan() {
   <header class="page-head">
     <p class="eyebrow">Översikt</p>
     <h1>Hela släkten på en gång</h1>
-    <p class="lead">${viewer?.id === ROOT ? 'Du' : 'Simon'} står i mitten. Varje ring utåt är en generation längre bakåt i tiden. Pappas svenska släkt är till vänster och mammas norska till höger. Tryck på ett namn för att öppna personen.</p>
+    <p class="lead">${viewer?.id === ROOT ? 'Du' : 'Simon'} står i mitten. Varje ring utåt är en generation längre bakåt i tiden. Pappas svenska släkt är till vänster och mammas norska till höger. Tryck på ett fält för att öppna personkortet. I namnlistan ser du de fullständiga namnen.</p>
   </header>
   <div class="fan-tools" role="group" aria-label="Visa">
     <div class="seg" role="group" aria-label="Antal generationer">
-      ${[5, 7, 11].map(g => `<button type="button" data-gens="${g}" aria-pressed="${fanGens === g}">${g === 11 ? 'Alla generationer' : g + ' generationer'}</button>`).join('')}
+      ${['5', '7', 'all'].map(g => `<button type="button" data-gens="${g}" aria-pressed="${fanGens === g}">${g === 'all' ? 'Alla generationer' : g + ' generationer'}</button>`).join('')}
     </div>
     <div class="seg" role="group" aria-label="Zoom">
       <button type="button" data-zoom="out" aria-label="Zooma ut">−</button>
@@ -658,8 +661,12 @@ function viewFan() {
       <button type="button" data-zoom="in" aria-label="Zooma in">+</button>
     </div>
   </div>
+  <details class="fan-names">
+    <summary>Namnlista</summary>
+    <div id="fan-names"></div>
+  </details>
   <div class="fan-wrap" id="fan-wrap">
-    <svg id="fan" role="img" aria-label="Solfjäderdiagram över Simons anor"></svg>
+    <svg id="fan" role="group" aria-label="Solfjäderdiagram över Simons anor"></svg>
   </div>
   <p class="fan-hint">Dra för att flytta när du har zoomat in. Nypa eller håll Ctrl och scrolla för att zooma.</p>
   <ul class="legend">
@@ -677,14 +684,33 @@ function textW(t, size, serif) {
   return measureCtx.measureText(t).width;
 }
 
+function drawFanNames(segs) {
+  const generations = new Map();
+  for (const { id, g } of segs) {
+    if (P[id].unknown) continue;
+    if (!generations.has(g)) generations.set(g, new Set());
+    generations.get(g).add(id);
+  }
+  $('#fan-names').innerHTML = [...generations].sort(([a], [b]) => a - b).map(([g, ids]) => `
+    <section>
+      <h2>${g ? 'Generation ' + g : 'Utgångspunkt'}</h2>
+      <ul>${[...ids].map(id => {
+        const p = P[id];
+        const life = lifeShort(p);
+        return `<li><a href="#/person/${id}">${esc(displayName(p))}</a>${life && life !== 'Årtal saknas' ? ` <small>${esc(life)}</small>` : ''}</li>`;
+      }).join('')}</ul>
+    </section>
+  `).join('');
+}
+
 function drawFan() {
   const svg = $('#fan');
   if (!svg) return;
-  const G = fanGens;
+  const G = fanGens === 'all' ? fanMaxGen : Math.min(Number(fanGens), fanMaxGen);
   const R0 = 70;
-  const widths = [0, 62, 62, 66, 104, 104, 104, 104, 104, 104, 104, 104];
+  const widths = [0, 62, 62, 66];
   const radii = [R0];
-  for (let g = 1; g <= G; g++) radii.push(radii[g - 1] + widths[g]);
+  for (let g = 1; g <= G; g++) radii.push(radii[g - 1] + (widths[g] ?? 104));
   const R = radii[G];
   const pad = 14, cx = R + pad, cy = R + pad;
 
@@ -739,13 +765,16 @@ function drawFan() {
       const names = nameVariants(p, name);
       const tangential = s.g <= 3;
       if (tangential) {
-        const nm = names.find(n => textW(n, fs, true) < arc - 14);
-        if (nm && arc > 30) {
+        const preferred = names.find(n => textW(n, fs, true) < arc - 14);
+        const nm = preferred || names[names.length - 1];
+        const room = (rm - fs * 0.35) * span - 6;
+        const nameSize = preferred ? fs : Math.min(fs, fs * room / textW(nm, fs, true));
+        if (nameSize >= 7.5) {
           const pid = 'arc' + i;
-          const showLife = life && ring >= fs + sub + 16 && textW(life, sub) < arc - 14;
-          const rText = showLife ? rm + 3 : rm - fs * 0.35;
+          const showLife = preferred && life && ring >= fs + sub + 16 && textW(life, sub) < arc - 14;
+          const rText = showLife ? rm + 3 : rm - nameSize * 0.35;
           defs += `<path id="${pid}" d="M${pt(rText, s.a0)} A${rText} ${rText} 0 0 1 ${pt(rText, s.a1)}"/>`;
-          label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${fs}">${esc(nm)}</textPath></text>`;
+          label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${nameSize.toFixed(2)}">${esc(nm)}</textPath></text>`;
           if (showLife) {
             const pid2 = 'arcb' + i, r2 = rm - sub - 2;
             defs += `<path id="${pid2}" d="M${pt(r2, s.a0)} A${r2} ${r2} 0 0 1 ${pt(r2, s.a1)}"/>`;
@@ -754,18 +783,19 @@ function drawFan() {
         }
       } else {
         const room = ring - 14;
-        const nm = names.find(n => textW(n, fs, true) < room);
         const lines = arc >= fs * 2.6 ? 2 : arc >= fs * 1.25 ? 1 : 0;
-        if (nm && lines) {
+        const nameSize = lines ? fs : Math.min(fs, (r0 * span - 3) / 1.15);
+        const nm = nameSize >= 7.5 && names.find(n => textW(n, nameSize, true) < room);
+        if (nm) {
           const am = (s.a0 + s.a1) / 2;
           const deg = am * 180 / Math.PI;
           const left = Math.cos(am) < 0;
           const rot = left ? deg + 180 : deg;
           const [x, y] = pt(rm, am).split(' ');
           const showLife = lines === 2 && life && textW(life, sub) < room;
-          const dy = showLife ? -fs * 0.15 : fs * 0.35;
+          const dy = showLife ? -fs * 0.15 : nameSize * 0.35;
           label = `<g transform="translate(${x} ${y}) rotate(${rot.toFixed(2)})">
-            <text class="fl" text-anchor="middle" y="${dy}" font-size="${fs}">${esc(nm)}</text>
+            <text class="fl" text-anchor="middle" y="${dy}" font-size="${nameSize.toFixed(2)}">${esc(nm)}</text>
             ${showLife ? `<text class="fl fl-sub" text-anchor="middle" y="${dy + sub + 3}" font-size="${sub}">${esc(life)}</text>` : ''}
           </g>`;
         }
@@ -774,7 +804,7 @@ function drawFan() {
     const title = `${name}${life ? ', ' + life : ''}${relLine(p) ? ' – ' + relLine(p) : ''}`;
     const body = `<path class="${cls}" d="${d}"/>${label}<title>${esc(title)}</title>`;
     const fg = 'fseg fg' + Math.min(s.g, 8);
-    out += p.unknown ? `<g class="${fg}">${body}</g>` : `<a class="${fg}" href="#/person/${s.id}">${body}</a>`;
+    out += p.unknown ? `<g class="${fg}">${body}</g>` : `<a class="${fg}" href="#/person/${s.id}" aria-label="${esc(title)}">${body}</a>`;
   });
   if (G >= 1) {
     out += `<text class="fan-side" x="${cx - R * 0.5}" y="${cy + 32}" text-anchor="middle">← SVERIGE</text>`;
@@ -785,9 +815,11 @@ function drawFan() {
   fanState.vb = [...fanState.full];
   svg.setAttribute('viewBox', fanState.full.join(' '));
   svg.innerHTML = `<defs>${defs}</defs>${out}`;
+  drawFanNames(segs);
 }
 function nameVariants(p, name) {
-  if (p.private || p.unknown) return [name];
+  if (p.unknown) return [name];
+  if (p.private) return name.startsWith('Simons ') ? [name, cap(name.slice(7))] : [name];
   const w = name.split(' ');
   const v = [name];
   if (w.length > 2) {
@@ -819,7 +851,7 @@ function wireFan() {
     if (z === 'fit') setVB(fanState.full); else zoomAt(z === 'in' ? 1.5 : 1 / 1.5, 0.5, 0.6);
   }));
   document.querySelectorAll('[data-gens]').forEach(b => b.addEventListener('click', () => {
-    fanGens = Number(b.dataset.gens); store.set('fan', fanGens);
+    fanGens = b.dataset.gens; store.set('fan', fanGens);
     document.querySelectorAll('[data-gens]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     drawFan(); setVB(fanState.full);
   }));

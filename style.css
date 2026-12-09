@@ -295,6 +295,12 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 
 /* ---------- solfjädern ---------- */
 .fan-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
+.fan-names { margin-bottom: .8rem; padding: .55rem .85rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.fan-names summary { cursor: pointer; font-weight: 650; }
+.fan-names h2 { margin: .8rem 0 .25rem; font-size: 1rem; }
+.fan-names ul { columns: 15rem; margin: 0 0 .6rem; padding-left: 1.2rem; }
+.fan-names li { break-inside: avoid; margin-bottom: .3rem; overflow-wrap: anywhere; }
+.fan-names small { color: var(--muted); }
 .seg { display: inline-flex; flex-wrap: wrap; gap: .2rem; padding: .2rem; border: 1px solid var(--line-2); border-radius: 99px; background: var(--card); }
 .seg button { border: 0; background: none; border-radius: 99px; min-height: 2.5rem; min-width: 2.6rem; padding: .3rem .85rem; font-weight: 650; font-size: .9rem; }
 .seg button:hover { background: var(--paper-2); }
