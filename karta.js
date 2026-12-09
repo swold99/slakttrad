@@ -418,5 +418,9 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
   };
 }
 
-window.SLAKT_MAP = { mount };
+function ancestorPlaces(people, extra) {
+  return groupPlaces(collectEvents(people, extra)).map(({ name, x, y }) => ({ name, x, y }));
+}
+
+window.SLAKT_MAP = { mount, ancestorPlaces };
 })();

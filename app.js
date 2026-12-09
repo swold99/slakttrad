@@ -737,6 +737,13 @@ function viewFan() {
       <button type="button" class="linklike" data-open-viewer>Byt person</button>
     </p>
   </header>
+  <div class="fan-tools">
+    <div class="seg" role="group" aria-label="Ladda ner PDF">
+      <button type="button" data-ancestry-pdf="complete">Fullständig anlista (PDF)</button>
+      <button type="button" data-ancestry-pdf="summary">Min släktöversikt (PDF)</button>
+    </div>
+    <span class="muted" role="status" data-pdf-status></span>
+  </div>
   ${hasBranches ? `<div class="fan-tools" role="group" aria-label="Visa">
     <div class="seg" role="group" aria-label="Antal generationer">
       ${['5', '7', 'all'].map(g => `<button type="button" data-gens="${g}" aria-pressed="${fanGens === g}">${g === 'all' ? 'Alla generationer' : g + ' generationer'}</button>`).join('')}
@@ -1233,6 +1240,17 @@ function storyPersonLabel(p) {
   return [overviewName(p, overviewRelation(p)), lifeYears(p)].filter(Boolean).join(' · ');
 }
 
+function storyConnection(story, ancestors, confirmed) {
+  const ancestor = storyAncestor(story, ancestors);
+  if (!ancestor) return '';
+  const relative = P[ancestor];
+  return [
+    relative.private ? storyPersonLabel(relative) : shortName(relative),
+    relative.private ? '' : overviewRelation(relative),
+    confirmed.has(ancestor) ? '' : 'Sannolik släktlänk'
+  ].filter(Boolean).join(' · ');
+}
+
 function storyGrid(stories) {
   const ancestors = ups(anchor());
   const confirmed = confirmedAncestors(anchor());
@@ -1241,13 +1259,7 @@ function storyGrid(stories) {
       ${stories.map(s => {
         const side = storySide(s);
         const sideLabel = s.sideLabel ?? SIDE[side];
-        const ancestor = storyAncestor(s, ancestors);
-        const relative = ancestor && P[ancestor];
-        const connection = relative ? [
-          relative.private ? storyPersonLabel(relative) : shortName(relative),
-          relative.private ? '' : overviewRelation(relative),
-          confirmed.has(ancestor) ? '' : 'Sannolik släktlänk'
-        ].filter(Boolean).join(' · ') : '';
+        const connection = storyConnection(s, ancestors, confirmed);
         return `
         <article class="story side-${side || 'x'}">
           <p class="eyebrow">${esc(s.place)}${sideLabel ? ` <span class="story-side">${esc(sideLabel)}</span>` : ''}</p>
@@ -1351,6 +1363,36 @@ function confirmedAncestors(id) {
   return confirmed;
 }
 
+function ancestorPeople(id, ancestors = ups(id)) {
+  return Object.keys(ancestors).filter(ancestor => ancestor !== id).map(ancestor => P[ancestor]);
+}
+
+function wireAncestryPdfs(root) {
+  const buttons = [...root.querySelectorAll('[data-ancestry-pdf]')];
+  const status = $('[data-pdf-status]', root);
+  for (const button of buttons) button.addEventListener('click', async () => {
+    const id = anchor(), center = P[id], kind = button.dataset.ancestryPdf;
+    for (const b of buttons) b.disabled = true;
+    status.textContent = 'Skapar PDF …';
+    try {
+      const ancestors = ups(id), confirmed = confirmedAncestors(id);
+      const stories = kind === 'summary' ? viewerStories().slice(0, 2).map(story => ({
+        title: story.title, text: story.text, connection: storyConnection(story, ancestors, confirmed)
+      })) : [];
+      const places = kind === 'summary' ? window.SLAKT_MAP.ancestorPlaces(ancestorPeople(id, ancestors), SRC.mapEvents || {}) : [];
+      await window.SLAKT_PDF.download(kind, {
+        center, person: key => P[key], family: Boolean(PRIV), stories, places,
+        relation: path => path.length === 1 ? (path[0] === 'f' ? 'Mamma' : 'Pappa') : cap(upTerm(path))
+      });
+      status.textContent = 'PDF klar.';
+    } catch {
+      status.textContent = 'Det gick inte att skapa PDF-filen. Försök igen.';
+    } finally {
+      for (const b of buttons) b.disabled = false;
+    }
+  });
+}
+
 function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   const [name, arg] = h.split('/');
@@ -1381,9 +1423,8 @@ function render(opts = {}) {
     else if (r.name === 'register') m.innerHTML = viewRegister();
     else if (r.name === 'map') {
       const id = anchor();
-      const ancestors = Object.keys(ups(id)).filter(ancestor => ancestor !== id).map(ancestor => P[ancestor]);
       closeMap = window.SLAKT_MAP.mount(m, {
-        ancestors, confirmed: confirmedAncestors(id), esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
+        ancestors: ancestorPeople(id), confirmed: confirmedAncestors(id), esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
       });
     }
     else if (r.name === 'stories') {
@@ -1400,6 +1441,7 @@ function render(opts = {}) {
     wireFinders(m);
     if (r.name === 'fan') {
       drawFan();
+      wireAncestryPdfs(m);
       if ($('#fan-names')) wireFan();
     }
     if (r.name === 'register') wireRegister();
