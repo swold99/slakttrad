@@ -84,13 +84,20 @@ function shortName(p) {
   return w.length > 2 ? w[0] + ' ' + w[w.length - 1] : p.name;
 }
 
-function lifeShort(p) {
+function lifeYears(p) {
+  if (p.unknown) return '';
   if (p.private) return p.born ? 'Född ' + p.born : '';
+  const born = p.born || p.bornDate?.slice(0, 4);
+  const died = p.died || p.diedDate?.slice(0, 4);
+  if (born && died) return born === died ? 'Född och död ' + born : born + '–' + died;
+  if (born) return 'Född ' + born;
+  if (died) return 'Död ' + died;
+  return '';
+}
+
+function lifeShort(p) {
   if (p.unknown) return 'Inte hittad ännu';
-  if (p.born && p.died) return p.born === p.died ? 'Född och död ' + p.born : p.born + '–' + p.died;
-  if (p.born) return 'Född ' + p.born;
-  if (p.died) return 'Död ' + p.died;
-  return p.living ? '' : 'Årtal saknas';
+  return lifeYears(p) || (p.private || p.living ? '' : 'Årtal saknas');
 }
 
 const MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
@@ -713,7 +720,7 @@ function viewFan() {
     <p class="eyebrow">Översikt</p>
     <h1 id="overview-title" tabindex="-1">${p.id === ROOT ? 'Hela släkten på en gång' : 'Din släktöversikt'}</h1>
     <p class="lead"><b>${esc(label)}</b> står i mitten. ${hasBranches ?
-      'Varje ring utåt är en generation längre bakåt i tiden. Tryck på ett fält för att öppna personkortet.' : ''}
+      'Varje ring utåt är en generation längre bakåt i tiden. Tryck på ett fält för att öppna personkortet. Under diagrammet finns fullständiga namn och kända födelse- och dödsår.' : ''}
       <button type="button" class="linklike" data-open-viewer>Byt person</button>
     </p>
   </header>
@@ -726,11 +733,7 @@ function viewFan() {
       <button type="button" data-zoom="fit">Hela</button>
       <button type="button" data-zoom="in" aria-label="Zooma in">+</button>
     </div>
-  </div>
-  <details class="fan-names">
-    <summary>Namnlista</summary>
-    <div id="fan-names"></div>
-  </details>` : ''}
+  </div>` : ''}
   <div class="fan-wrap${hasBranches ? '' : ' fan-center-only'}" id="fan-wrap">
     <svg id="fan" role="group" aria-label="${esc(svgLabel)}"></svg>
   </div>
@@ -740,7 +743,11 @@ function viewFan() {
     ${fanBranches(p).map((branch, i) => `<li><span class="sw sw-${i === 0 ? 's' : 'n'}"></span>${branch}</li>`).join('')}
     <li><span class="sw sw-u"></span>Inte hittad ännu</li>
     <li><span class="sw sw-d"></span>Samma person i två linjer</li>
-  </ul>` : ''}
+  </ul>
+  <details class="fan-names" open>
+    <summary>Namn och årtal</summary>
+    <div id="fan-names"></div>
+  </details>` : ''}
   ${viewCloseFamily(p)}`;
 }
 
@@ -765,8 +772,8 @@ function drawFanNames(segs) {
       <h2>${g ? 'Generation ' + g : 'Utgångspunkt'}</h2>
       <ul>${[...ids].map(id => {
         const p = P[id];
-        const life = lifeShort(p);
-        return `<li><a href="#/person/${id}">${esc(overviewName(p))}</a>${life && life !== 'Årtal saknas' ? ` <small>${esc(life)}</small>` : ''}</li>`;
+        const life = lifeYears(p);
+        return `<li><a href="#/person/${id}">${esc(overviewName(p))}</a>${life ? ` <small>${esc(life)}</small>` : ''}</li>`;
       }).join('')}</ul>
     </section>
   `).join('');
@@ -822,7 +829,7 @@ function drawFan() {
   segs.forEach((s, i) => {
     const p = P[s.id];
     const name = overviewName(p);
-    const life = lifeShort(p) === 'Årtal saknas' ? '' : lifeShort(p);
+    const life = lifeYears(p);
     let cls = `fs side-${s.side} g${Math.min(s.g, 8)} st-${status(p)}`;
     if (counts.get(s.id) > 1) cls += ' dup';
     if (s.id === me) cls += ' me';
@@ -853,7 +860,8 @@ function drawFan() {
         const nameSize = preferred ? fs : Math.min(fs, fs * room / textW(nm, fs, true));
         if (nameSize >= 7.5) {
           const pid = 'arc' + i;
-          const showLife = preferred && life && ring >= fs + sub + 16 && textW(life, sub) < arc - 14;
+          const lifeRoom = (rm - sub - 2) * span - 10;
+          const showLife = life && textW(life, sub) < lifeRoom;
           const rText = showLife ? rm + 3 : rm - nameSize * 0.35;
           defs += `<path id="${pid}" d="M${pt(rText, s.a0)} A${rText} ${rText} 0 0 1 ${pt(rText, s.a1)}"/>`;
           label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${nameSize.toFixed(2)}">${esc(nm)}</textPath></text>`;
@@ -865,8 +873,7 @@ function drawFan() {
         }
       } else {
         const room = ring - 14;
-        const lines = arc >= fs * 2.6 ? 2 : arc >= fs * 1.25 ? 1 : 0;
-        const nameSize = lines ? fs : Math.min(fs, (r0 * span - 3) / 1.15);
+        const nameSize = arc >= fs * 1.25 ? fs : Math.min(fs, (r0 * span - 3) / 1.15);
         const nm = nameSize >= 7.5 && names.find(n => textW(n, nameSize, true) < room);
         if (nm) {
           const am = (s.a0 + s.a1) / 2;
@@ -874,16 +881,18 @@ function drawFan() {
           const left = Math.cos(am) < 0;
           const rot = left ? deg + 180 : deg;
           const [x, y] = pt(rm, am).split(' ');
-          const showLife = lines === 2 && life && textW(life, sub) < room;
-          const dy = showLife ? -fs * 0.15 : nameSize * 0.35;
+          const lifeSize = life ? Math.min(sub, sub * room / textW(life, sub)) : 0;
+          const showLife = lifeSize >= 7.5 && (r0 + 7) * span >= nameSize + lifeSize + 6;
+          const dy = showLife ? -2 : nameSize * 0.35;
           label = `<g transform="translate(${x} ${y}) rotate(${rot.toFixed(2)})">
             <text class="fl" text-anchor="middle" y="${dy}" font-size="${nameSize.toFixed(2)}">${esc(nm)}</text>
-            ${showLife ? `<text class="fl fl-sub" text-anchor="middle" y="${dy + sub + 3}" font-size="${sub}">${esc(life)}</text>` : ''}
+            ${showLife ? `<text class="fl fl-sub" text-anchor="middle" y="${dy + lifeSize + 3}" font-size="${lifeSize.toFixed(2)}">${esc(life)}</text>` : ''}
           </g>`;
         }
       }
     }
-    const title = `${name}${life ? ', ' + life : ''}${relLine(p) ? ' – ' + relLine(p) : ''}`;
+    const detail = p.unknown ? lifeShort(p) : life;
+    const title = `${name}${detail ? ', ' + detail : ''}${relLine(p) ? ' – ' + relLine(p) : ''}`;
     const body = `<path class="${cls}" d="${d}"/>${label}<title>${esc(title)}</title>`;
     const fg = 'fseg fg' + Math.min(s.g, 8);
     out += p.unknown ? `<g class="${fg}">${body}</g>` : `<a class="${fg}" href="#/person/${s.id}" aria-label="${esc(title)}">${body}</a>`;

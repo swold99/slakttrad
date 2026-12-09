@@ -295,7 +295,7 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 
 /* ---------- solfjädern ---------- */
 .fan-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
-.fan-names { margin-bottom: .8rem; padding: .55rem .85rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.fan-names { margin-top: 1rem; padding: .55rem .85rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .fan-names summary { cursor: pointer; font-weight: 650; }
 .fan-names h2 { margin: .8rem 0 .25rem; font-size: 1rem; }
 .fan-names ul { columns: 15rem; margin: 0 0 .6rem; padding-left: 1.2rem; }
