@@ -264,6 +264,89 @@ window.SLAKT = {
     {"id":"hagbart-halvorsen-foss","name":"Hagbart Marthinius Halvorsen Foss","sex":"m","born":"1860","place":"Asker och Bødalen","parents":["n48","n49"],"side":"n","collateral":true,"note":"Son till Halvor Hansen och Elen Marie Olsdatter enligt folkräkningen 1875, och bror till Gabriels far Edvard. Folkräkningen anger att Hagbart tillverkade tändsticksaskar. I folkräkningen 1910 står han som Hagbart Foss och som Oskars far.","sources":[["Folkräkningen i Røyken 1875","https://www.digitalarkivet.no/en/census/person/pf01052125002523"],["Folkräkningen i Røyken 1910","https://www.digitalarkivet.no/en/census/person/pf01036476002852"]]},
     {"id":"oskar-foss","name":"Oskar Foss","sex":"m","born":"1901","died":"1985","place":"Bødalen och Røyken","parents":["hagbart-halvorsen-foss"],"side":"n","collateral":true,"note":"Kusin till Gabriel Wøien. Røyken Historielag berättar att Oskar var med och grundade Bødalen IF 1917 och att han senare körde fotbollslagen till bortamatcher. Han utsågs till hedersmedlem 1974.","sources":[["Folkräkningen i Røyken 1910","https://www.digitalarkivet.no/en/census/person/pf01036476002852"],["Dödsregistret","https://www.digitalarkivet.no/en/view/387/pc00000003606988"],["Røyken Historielag: Oskar Foss transport","https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=15"],["Røyken Historielag: klubbens hedersmedlem","https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=17"],["Bild från Bødalen IF i Fremtiden, 29 april 1974, s. 6","https://www.nb.no/items/6543115b6e04a48e33b7b96e89177b0f?page=5"]]}
   ],
+  // Kartan läser också födelse- och dödsorter från personposterna ovan.
+  // Kompletterande notiser: [kartpunkt, år, händelse, uppgift, del av källans titel].
+  "mapEvents": {
+    "s10": [
+      ["ryda", 1920, "Inflyttning", "Från Erska till Måns Tubbesgården i Åsen", "Måns Tubbesgården"],
+      ["ryda", 1930, "Bostad", "Folkräkningen", "Folkräkningen 1930"],
+      ["ryda", 1944, "Flytt inom socknen", "Från Måns Tubbesgården till Hulta", "Hulta nr 1"]
+    ],
+    "s11": [
+      ["ryda", 1916, "Inflyttning", "Kom till familjen Frödén på Hulta", "Hulta nr 1"],
+      ["ryda", 1930, "Bostad", "Folkräkningen", "Folkräkningen 1930, Ryda (Riksarkivet)"]
+    ],
+    "s20": [["erska", 1910, "Bostad", "Hotellägare i folkräkningen", "Folkräkningen 1910"]],
+    "s21": [
+      ["erska", 1910, "Bostad", "Folkräkningen", "Folkräkningen 1910"],
+      ["ryda", 1920, "Inflyttning", "Flyttade från Erska med barnen", "Måns Tubbesgården"],
+      ["ryda", 1930, "Bostad", "Folkräkningen", "Folkräkningen 1930"]
+    ],
+    "s44": [["vara", 1880, "Bostad", "Elisgården i folkräkningen", "Folkräkningen 1880"]],
+    "s46": [["vara", 1880, "Bostad", "Tomten i folkräkningen", "Folkräkningen 1880"]],
+    "s70": [["ostra-gerum", 1856, "Bostad", "Liden vid dottern Klara Sofias födelse", "Östra Gerum födelse- och dopbok"]],
+    "s71": [["ostra-gerum", 1856, "Bostad", "Liden vid dottern Klara Sofias födelse", "Östra Gerum födelse- och dopbok"]],
+    "s128": [["tiarp", 1814, "Bostad", "Tiarp vid sonen Lars födelse", "Tiarp födelse- och dopbok"]],
+    "s129": [["tiarp", 1814, "Bostad", "Tiarp vid sonen Lars födelse", "Tiarp födelse- och dopbok"]],
+    "s130": [["asle", 1812, "Bostad", "Hofmansgården vid dottern Kerstins födelse", "Åsle födelse- och dopbok"]],
+    "s131": [["asle", 1812, "Bostad", "Hofmansgården vid dottern Kerstins födelse", "Åsle födelse- och dopbok"]],
+    "n14": [["oslo", 1948, "Vigsel", "Gamle Aker", "vigseln 1948"]],
+    "n15": [
+      ["arendal", 1920, "Bostad", "Havstad i folkräkningen", "Folkräkningen 1920"],
+      ["oslo", 1948, "Vigsel", "Gamle Aker", "vigseln 1948"],
+      ["baerum", 2004, "Bostadskommun", "Dödsregistret anger Bærum", "dödsregistret"],
+      ["baerum", null, "Bostad", "Sandvika enligt släktens anteckningar"]
+    ],
+    "arne-wold": [
+      ["krakstad", 1910, "Bostad", "Folkräkningen", "Folkräkningen 1910"],
+      ["krakstad", 1920, "Bostad", "Folkräkningen", "Folkräkningen 1920"]
+    ],
+    "julie-eriksen": [["krakstad", 1910, "Bostad", "Folkräkningen", "Folkräkningen 1910"]],
+    "gunder-gundersen": [
+      ["arendal", 1920, "Bostad", "Havstad i folkräkningen", "Folkräkningen 1920"],
+      ["hisoy", 1967, "Bostad", "Bodde på Hisøy vid sin död", "dödsregistret"]
+    ],
+    "maria-gundersen": [
+      ["arendal", 1920, "Bostad", "Havstad i folkräkningen", "Folkräkningen 1920"],
+      ["hisoy", 1975, "Bostad", "Bodde på Hisøy vid sin död", "dödsregistret"]
+    ],
+    "n12": [
+      ["royken", 1920, "Bostad", "Vøien i folkräkningen", "Folkräkningen 1920"],
+      ["oslo", 1975, "Död", "Dödsregistret anger Oslo som bostads- och dödskommun", "Dödsregistret"]
+    ],
+    "n13": [
+      ["alesund", 1917, "Dop", "Ålesunds dopbok", "Dopboken"],
+      ["oslo", 1992, "Död", "Dödsregistret anger Oslo som bostads- och dödskommun", "Dödsregistret"]
+    ],
+    "n25": [["kongsberg", 1882, "Dop", "Kongsbergs dopbok", "Hildas dopnotis"]],
+    "n49": [
+      ["royken", 1842, "Dop", "Røykens dopbok", "Elens dop i Røyken"],
+      ["fossum", 1842, "Familjens bostad", "Föräldrarna står på Fossum i dopnotisen", "Elens dop i Røyken"]
+    ],
+    "n52": [["aukra", 1861, "Födelse", "Oles dopnotis", "Oles dop i Aukra"]],
+    "n53": [["bolsoy", 1862, "Dop", "Annes dopnotis", "Annes dop i Bolsøy"]],
+    "n96": [["yggeset", 1825, "Bostad", "Yggesæt vid sonen Halvors dop", "Halvors dop i Asker"]],
+    "n97": [["yggeset", 1825, "Bostad", "Yggesæt vid sonen Halvors dop", "Halvors dop i Asker"]],
+    "n98": [["vang", 1810, "Familjens bostad", "Föräldrarna står på Wang i dopnotisen", "Oles ministerialbok"]],
+    "n99": [["royken", 1810, "Dop", "Martes dopnotis i Røyken", "Martes dop i Røyken 1810"]],
+    "n106": [["hollingen", 1875, "Bostad", "Folkräkningen", "Folkräkningen i Hollingen"]],
+    "n-overn-hans": [["overn", 1593, "Brukare", "Skattelängden för Overn", "Byggnadsskatten 1593"]],
+    "n-overn-even-hansen": [["overn", 1665, "Bostad", "Manntalet för Overn", "manntal för Overn 1665"]],
+    "n-grini-siver-aslesen": [["grini", 1708, "Gårdsköp", "Köpte gården Grini", "Sivers köp av Grini"]],
+    "nfossum-erik-olsen": [["vang", 1810, "Bostad", "Vang vid sonen Oles dop", "Oles ministerialbok"]],
+    "nfossum-ingebor-ingebretsdatter": [["vang", 1810, "Bostad", "Vang vid sonen Oles dop", "Oles ministerialbok"]],
+    "nfossum-erland-hansen": [
+      ["fossum", 1760, "Familjens bostad", "Fadern anges på Fossum i dopnotisen", "Erlands dop i Røyken"],
+      ["fossum", 1801, "Bostad", "Folkräkningen", "Folkräkningen 1801"]
+    ],
+    "nfossum-randi-aasmundsdatter": [["fossum", 1801, "Bostad", "Folkräkningen", "Folkräkningen 1801"]],
+    "nfossum-hans-erlandsen": [["fossum", 1760, "Bostad", "Anges på Fossum vid sonen Erlands dop"]],
+    "nfossum-hans-gundersen": [["auvi", 1707, "Familjens bostad", "Fadern anges på Auvi i dopnotisen", "Hans dop i Røyken"]],
+    "nfossum-gunder-tjostalsen": [["auvi", 1707, "Bostad", "Anges på Auvi vid sonen Hans dop", "Hans dop i Røyken"]],
+    "nfossum-gunder-gullichsen": [["askestad", 1713, "Dopnotis", "Askestad anges i dopnotisen", "Gunders dop i Røyken 1713"]],
+    "nfossum-johanna-einersdatter": [["muserud", 1792, "Bostad", "Anges som änka i Muserud"]],
+    "nfossum-boel-toresdatter": [["bolstad", 1733, "Bostadsort vid vigseln", "Kom från Bølstad vid vigseln", "Gunders och Boels vigsel"]]
+  },
   "stories": [
   {
     "id": "rut-fran-frostagarden",

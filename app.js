@@ -421,6 +421,11 @@ function viewHome() {
     </a>
     ${door('s8', 'Den svenska sidan', 'Västergötland', 'door-s')}
     ${door('n12', 'Den norska sidan', 'Røyken · Ålesund · Aukra', 'door-n')}
+    <a class="door door-map" href="#/karta">
+      <span class="door-kicker">Karta och tidslinje</span>
+      <strong>Släktens platser</strong>
+      <span>Se var anorna föddes, bodde och dog.</span>
+      <span class="door-go">Öppna →</span></a>
     <a class="door door-fan" href="#/oversikt">
       <span class="door-kicker">Översikt</span>
       <strong>Hela släkten på en gång</strong>
@@ -1154,6 +1159,19 @@ function syncDepth(first) {
   else { depth = first ? 0 : depth + 1; history.replaceState({ depth }, ''); }
 }
 let lastPerson = null;
+let closeMap;
+
+function confirmedAncestors() {
+  const confirmed = new Set();
+  const pending = [ROOT];
+  while (pending.length) {
+    const id = pending.pop();
+    if (confirmed.has(id)) continue;
+    confirmed.add(id);
+    pending.push(...P[id].parents.filter(parent => !P[id].tentative?.includes(parent)));
+  }
+  return confirmed;
+}
 
 function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
@@ -1163,13 +1181,14 @@ function route() {
     return { name: 'person', id };
   }
   if (name === 'oversikt') return { name: 'fan' };
+  if (name === 'karta') return { name: 'map' };
   if (name === 'register') return { name: 'register' };
   if (name === 'berattelser') return { name: 'stories', id: arg && SRC.stories.some(s => s.id === arg) ? arg : '' };
   if (name === 'om') return { name: 'about' };
   return { name: 'home' };
 }
 
-const TITLES = { home: 'Start', fan: 'Översikt', register: 'Alla personer', stories: 'Berättelser', about: 'Om källorna' };
+const TITLES = { home: 'Start', fan: 'Översikt', map: 'Karta', register: 'Alla personer', stories: 'Berättelser', about: 'Om källorna' };
 
 function render(opts = {}) {
   syncDepth(opts.first);
@@ -1177,9 +1196,12 @@ function render(opts = {}) {
   const m = main();
   const prevRoute = m.dataset.route, prevId = m.dataset.id;
   const paint = () => {
+    closeMap?.();
+    closeMap = null;
     if (r.name === 'person') { lastPerson = r.id; m.innerHTML = viewPerson(r.id); }
     else if (r.name === 'fan') m.innerHTML = viewFan();
     else if (r.name === 'register') m.innerHTML = viewRegister();
+    else if (r.name === 'map') closeMap = window.SLAKT_MAP.mount(m, ALL, confirmedAncestors(), esc, SRC.mapEvents || {});
     else if (r.name === 'stories') { m.innerHTML = viewStories(r.id); wireStoryFilter(m); }
     else if (r.name === 'about') m.innerHTML = viewAbout();
     else m.innerHTML = viewHome();

@@ -17,6 +17,7 @@ if (!existsSync(new URL(PRIV_FILE, import.meta.url))) {
 }
 
 const data = read('data.js'), priv = read(PRIV_FILE), app = read('app.js'), css = read('style.css');
+const mapData = read('karta-data.js'), map = read('karta.js');
 
 // kontrollera att alla id:n går ihop innan vi bygger
 const ctx = { window: {} };
@@ -34,11 +35,11 @@ if (problems.length) { console.error('Fel i ' + PRIV_FILE + ':\n  ' + problems.j
 const inline = s => s.replace(/<\/script/gi, '<\\/script');
 let html = read('index.html')
   .replace(/<link rel="stylesheet" href="style\.css(\?[^"]*)?">/, () => `<style>\n${css}\n</style>`)
-  .replace(/\s*<script src="(data|app)\.js(\?[^"]*)?" defer><\/script>/g, '')
+  .replace(/\s*<script src="(data|karta-data|karta|app)\.js(\?[^"]*)?" defer><\/script>/g, '')
   .replace(/<title>[^<]*<\/title>/, '<title>Simons släkt – privat familjeutgåva</title>\n<meta name="robots" content="noindex, nofollow">')
   .replace('<body>', '<body>\n<div class="priv-banner"><b>Privat familjeutgåva.</b> Innehåller namn på levande personer – dela bara inom familjen.</div>')
   .replace(/<p><b>Simons släkt\.<\/b>[^<]*<\/p>/, '<p><b>Simons släkt – privat familjeutgåva.</b> Innehåller namn och årtal för levande personer. Dela bara inom familjen.</p>')
-  .replace('</body>', () => `<script>\n${inline(data)}\n</script>\n<script>\n${inline(priv)}\n</script>\n<script>\n${inline(app)}\n</script>\n</body>`);
+  .replace('</body>', () => `<script>\n${inline(data)}\n</script>\n<script>\n${inline(priv)}\n</script>\n<script>\n${inline(mapData)}\n${inline(map)}\n</script>\n<script>\n${inline(app)}\n</script>\n</body>`);
 
 writeFileSync(new URL(OUT, import.meta.url), html);
 const named = Object.values(P.update || {}).filter(u => u.name).length + (P.add || []).length;

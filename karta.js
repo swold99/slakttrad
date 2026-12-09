@@ -1,0 +1,415 @@
+/* Simons släkt – karta över de raka anorna */
+(() => {
+'use strict';
+
+const places = Object.entries(window.SLAKT_MAP_PLACES).flatMap(([country, rows]) =>
+  rows.map(([id, name, lat, lon, registryId, aliases = []]) =>
+    ({ id, name, country, registryId, aliases, ...project(lon, lat) })));
+const byId = new Map(places.map(place => [place.id, place]));
+const aliases = new Map(places.flatMap(place =>
+  [place.name, ...place.aliases].map(name => [place.country + ':' + name, place.id])));
+const countries = { s: 'Sverige', n: 'Norge' };
+const regions = {
+  all: 'Hela kartan',
+  west: 'Västergötland',
+  oslo: 'Oslofjorden',
+  more: 'Møre og Romsdal'
+};
+const bounds = {
+  west: [12.4, 57.65, 14, 58.6],
+  oslo: [9.5, 59.35, 11.55, 60.15],
+  more: [5.9, 62.35, 7.5, 62.95]
+};
+const geography = window.SLAKT_MAP_GEOMETRY;
+const state = { period: 'all', region: 'all', selected: null, group: null, manual: null };
+
+function project(lon, lat) {
+  return { x: (lon - 12) * 50, y: (70 - lat) * 100 };
+}
+
+function yearNumber(str) {
+  const match = /^(?:(?:ca|uppgivet)\s+)?(\d{4})$/.exec(str);
+  return match ? Number(match[1]) : null;
+}
+
+function collectEvents(people, extra) {
+  return people.flatMap(person => {
+    const { id, side, private: isPrivate, living, unknown, ahnen } = person;
+    if (isPrivate || living || unknown || !ahnen || id === 'root') return [];
+    const rows = [];
+    function add(place, date, kind, detail, sourceTitle) {
+      if (!byId.has(place)) return;
+      rows.push({
+        person, place, date, kind, detail, year: yearNumber(date),
+        source: sourceTitle && person.sources.find(([title]) => title.toLowerCase().includes(sourceTitle.toLowerCase()))
+      });
+    }
+    const match = name => aliases.get(side + ':' + name) || aliases.get((side === 's' ? 'n:' : 's:') + name);
+    add(match(person.bornPlace), person.born || person.bornDate?.slice(0, 4), 'Födelse', person.bornPlace);
+    add(match(person.diedPlace), person.died || person.diedDate?.slice(0, 4), 'Död', person.diedPlace);
+    for (const [place, date, kind, detail, source] of extra[id] || []) add(place, date, kind, detail, source);
+
+    // Dela listor över orter, men behåll gårdsnamn och socken som en uppgift.
+    const placeText = person.place || '';
+    const names = match(placeText) ? [placeText] : placeText.split(' och ');
+    for (const name of names) {
+      const place = match(name) || (names.length > 1 && match(name + ', Røyken'));
+      if (place && !rows.some(row => row.place === place && (row.detail === name || name === byId.get(place).name || (row.kind !== 'Födelse' && row.kind !== 'Död')))) {
+        add(place, null, 'Plats i personkortet', name);
+      }
+    }
+    return rows;
+  });
+}
+
+function uniquePeople(rows) {
+  return new Set(rows.map(row => row.person.id)).size;
+}
+
+function groupPlaces(rows) {
+  const grouped = new Map();
+  for (const row of rows) {
+    if (!grouped.has(row.place)) grouped.set(row.place, []);
+    grouped.get(row.place).push(row);
+  }
+  return [...grouped].map(([id, events]) =>
+    ({ ...byId.get(id), events, count: uniquePeople(events) }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'sv'));
+}
+
+function periodLabel(period) {
+  if (period === 'all') return 'Alla år';
+  if (period === 'unknown') return 'År saknas';
+  return `${period}–${Number(period) + 49}`;
+}
+
+function inPeriod(row, period) {
+  if (period === 'all') return true;
+  if (period === 'unknown') return row.year === null;
+  return row.year !== null && row.year >= Number(period) && row.year < Number(period) + 50;
+}
+
+function limits(points) {
+  return {
+    left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
+    top: Math.min(...points.map(p => p.y)), bottom: Math.max(...points.map(p => p.y))
+  };
+}
+
+function fit(points, width, height, maxScale = 20) {
+  const { left, right, top, bottom } = limits(points);
+  return {
+    x: (left + right) / 2, y: (top + bottom) / 2,
+    scale: Math.min(maxScale, (width - 100) / Math.max(50, right - left), (height - 90) / Math.max(55, bottom - top))
+  };
+}
+
+function clusterPins(visible) {
+  const groups = [];
+  for (const place of visible) {
+    const nearby = groups.find(pin => pin.places[0].country === place.country &&
+      Math.hypot(pin.left - place.left, pin.top - place.top) < 49);
+    if (nearby) nearby.places.push(place);
+    else groups.push({ left: place.left, top: place.top, places: [place] });
+  }
+  return groups;
+}
+
+function scaleBar(scale, y) {
+  const lat = (70 - y / 100) * Math.PI / 180;
+  const km = 111.195 * Math.cos(lat) / 50 / scale;
+  const target = 74 * km;
+  const step = 10 ** Math.floor(Math.log10(target));
+  const length = ([5, 2, 1].find(n => n * step <= target) || 1) * step;
+  return { width: length / km, label: length < 1 ? `${Math.round(length * 1000)} m` : `${length} km` };
+}
+
+function mount(root, people, confirmed, esc, extra) {
+  const events = collectEvents(people, extra);
+  const allPlaces = groupPlaces(events);
+  if (!allPlaces.length) {
+    root.innerHTML = '<header class="page-head"><h1>Släktens karta</h1></header><p>Det finns inga platser att visa.</p>';
+    return;
+  }
+  const years = events.map(row => row.year).filter(year => year !== null);
+  const periods = [];
+  if (years.length) {
+    for (let year = Math.floor(Math.min(...years) / 50) * 50; year <= Math.max(...years); year += 50) {
+      periods.push({ year, count: events.filter(row => inPeriod(row, String(year))).length });
+    }
+  }
+  const maxCount = Math.max(1, ...periods.map(period => period.count));
+  root.innerHTML = `
+    <header class="page-head map-head">
+      <h1>Släktens karta</h1>
+      <p class="lead">Följ Simons anor genom Sverige och Norge. Välj en tidsperiod och öppna en plats för att se vem som är knuten till den.</p>
+    </header>
+    <div class="map-layout">
+      <section class="atlas" aria-label="Karta och tidslinje">
+        <div class="atlas-toolbar" role="group" aria-label="Kartutsnitt">
+          ${Object.entries(regions).map(([id, label]) => `<button type="button" data-map-region="${id}" aria-pressed="false">${label}</button>`).join('')}
+        </div>
+        <div class="atlas-stage">
+          <div class="atlas-pan" tabindex="0" role="group" aria-label="Karta. Använd piltangenterna för att flytta och plus eller minus för att zooma.">
+            <svg class="atlas-base" aria-hidden="true">
+              <g class="atlas-grid"></g>
+              <g class="atlas-geography">
+                ${Object.entries(geography).map(([key, paths]) => `<path class="atlas-${key}" d="${paths.join('')}"/>`).join('')}
+              </g>
+              <g class="atlas-labels"></g>
+            </svg>
+          </div>
+          <div class="atlas-pins" role="group" aria-label="Platser på kartan"></div>
+          <p class="atlas-no-pins" hidden>Inga platser i det här kartutsnittet.</p>
+          <div class="atlas-north" aria-hidden="true"><span>N</span><svg viewBox="0 0 24 28"><path d="M12 2 21 24 12 19 3 24Z"/><path d="M12 2v17l-9 5z"/></svg></div>
+          <div class="atlas-zoom" role="group" aria-label="Zoom">
+            <button type="button" data-map-zoom="in" aria-label="Zooma in">+</button>
+            <button type="button" data-map-zoom="out" aria-label="Zooma ut">−</button>
+          </div>
+          <div class="atlas-scale" aria-hidden="true"></div>
+          <div class="atlas-key"><span class="side-s">Sverige</span><span class="side-n">Norge</span></div>
+        </div>
+        <div class="atlas-time">
+          <div class="atlas-time-head">
+            <h2>Tidslinje</h2>
+            <div class="atlas-time-options" role="group" aria-label="Årtal">
+              <button type="button" data-map-period="all" aria-pressed="false">Alla år</button>
+              <button type="button" data-map-period="unknown" aria-pressed="false">År saknas</button>
+            </div>
+          </div>
+          <div class="atlas-periods" role="group" aria-label="Tidsperioder">
+            ${periods.map(({ year, count }) => `<button type="button" data-map-period="${year}" aria-pressed="false" aria-label="${periodLabel(year)}, ${count} uppgifter" title="${periodLabel(year)} · ${count} uppgifter">
+              <span class="atlas-bar-track" aria-hidden="true"><span class="atlas-bar" style="--volume:${Math.max(3, count / maxCount * 100)}%"></span></span>
+              <span aria-hidden="true">${year}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+      </section>
+      <aside class="atlas-details" aria-labelledby="map-details-title">
+        <div class="atlas-details-head">
+          <div class="atlas-details-period" role="status"></div>
+          <h2 id="map-details-title" tabindex="-1"></h2>
+          <p class="atlas-summary"></p>
+          <button type="button" class="linklike atlas-back" hidden>Visa alla platser</button>
+        </div>
+        <div class="atlas-records"></div>
+      </aside>
+    </div>
+    <div class="atlas-note">
+      <p>Årtalen gäller enskilda uppgifter, som en födelse eller en bostad i en folkräkning. Staplarna visar antalet daterade uppgifter per period. Siffran på en kartnål visar antalet personer. Äldre gårdar kan visas vid orten eller socknen.</p>
+      <p>Kartunderlag från <a href="https://www.naturalearthdata.com/">Natural Earth</a> · Svenska ortnamn från <a href="https://www.geonames.org/export/">GeoNames</a> · Norska ortnamn från <a href="https://www.kartverket.no/api-og-data/stedsnavndata">Kartverket</a>.</p>
+    </div>`;
+
+  const find = (selector) => root.querySelector(selector);
+  const stage = find('.atlas-stage');
+  const pan = find('.atlas-pan');
+  const pins = find('.atlas-pins');
+  const records = find('.atlas-records');
+  const detailsTitle = find('#map-details-title');
+  let activePlaces = [], viewport, groups, drag;
+
+  function drawMap() {
+    const { clientWidth: width, clientHeight: height } = stage;
+    if (!width || !height) return;
+    const dots = activePlaces.length ? activePlaces : allPlaces;
+    const region = bounds[state.region];
+    const fitted = region ? fit([project(region[0], region[1]), project(region[2], region[3])], width, height)
+      : fit(dots, width, height, 3.2);
+    viewport = state.manual || fitted;
+    const { x, y, scale } = viewport;
+    const offsetX = width / 2 - x * scale, offsetY = height / 2 - y * scale;
+    const screen = (point) => ({ left: point.x * scale + offsetX, top: point.y * scale + offsetY });
+    find('.atlas-geography').setAttribute('transform', `translate(${offsetX} ${offsetY}) scale(${scale})`);
+    pan.classList.toggle('is-zoomed', Boolean(region || state.manual));
+    for (const button of root.querySelectorAll('[data-map-region]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.mapRegion === state.region));
+    }
+
+    const gridStep = scale < 1 ? 2 : scale < 4 ? 1 : .25;
+    const grid = [];
+    for (let lat = 52; lat <= 72; lat += gridStep) {
+      const { top } = screen(project(12, lat));
+      if (top > 0 && top < height) grid.push(`M0,${top}H${width}`);
+    }
+    for (let lon = -6; lon <= 34; lon += gridStep) {
+      const { left } = screen(project(lon, 60));
+      if (left > 0 && left < width) grid.push(`M${left},0V${height}`);
+    }
+    find('.atlas-grid').innerHTML = `<path d="${grid.join('')}"/>`;
+
+    const selectedPlace = activePlaces.find(place => place.id === state.selected);
+    const ordered = selectedPlace ? [selectedPlace, ...activePlaces.filter(place => place !== selectedPlace)] : activePlaces;
+    const visible = ordered.map(place => ({ ...place, ...screen(place) }))
+      .filter(({ left, top }) => left >= 18 && left < width - 18 && top >= 18 && top < height - 19);
+    groups = clusterPins(visible);
+    find('.atlas-no-pins').hidden = groups.length > 0;
+    const occupied = groups.map(({ left, top }) => [left - 22, top - 22, left + 22, top + 22]);
+    occupied.push([width - 63, 0, width, 105], [width - 154, height - 36, width, height], [0, height - 36, 124, height]);
+    const fits = box => box[0] >= 5 && box[1] >= 5 && box[2] <= width - 5 && box[3] <= height - 5 &&
+      !occupied.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    const focused = document.activeElement?.dataset.mapMarkerKey;
+    pins.innerHTML = groups.map(({ left, top, places: cluster }, index) => {
+      const place = cluster[0];
+      const selected = cluster.some(p => p.id === state.selected) || cluster.every(p => state.group?.includes(p.id));
+      const label = cluster.length > 1 ? `${place.name} +${cluster.length - 1}` : place.name;
+      const nameWidth = label.length * 7.1 + 12;
+      const rightBox = [left + 22, top - 10, left + 22 + nameWidth, top + 10];
+      const leftBox = [left - 22 - nameWidth, top - 10, left - 22, top + 10];
+      const topBox = [left - nameWidth / 2, top - 43, left + nameWidth / 2, top - 22];
+      const bottomBox = [left - nameWidth / 2, top + 22, left + nameWidth / 2, top + 43];
+      const placement = [[rightBox, ''], [leftBox, 'label-left'], [topBox, 'label-top'], [bottomBox, 'label-bottom']]
+        .find(([box]) => fits(box));
+      if (placement) occupied.push(placement[0]);
+      const count = uniquePeople(cluster.flatMap(p => p.events));
+      const description = `${count} ${count === 1 ? 'person' : 'personer'} på ${cluster.length} ${cluster.length === 1 ? 'plats' : 'platser'}`;
+      return `<button type="button" class="atlas-pin side-${place.country}" data-map-marker="${index}" data-map-marker-key="${place.id}" style="left:${left}px;top:${top}px" aria-label="${count} ${esc(label)}" aria-description="${description}" aria-pressed="${selected}"><span>${count}</span> ${placement ? `<span class="atlas-pin-label ${placement[1]}" aria-hidden="true">${esc(label)}</span>` : ''}</button>`;
+    }).join('');
+    if (focused) pins.querySelector(`[data-map-marker-key="${focused}"]`)?.focus({ preventScroll: true });
+
+    const labels = [['NORGE', 9.4, 63.8], ['SVERIGE', 17.4, 61.6], ['FINLAND', 25.8, 65.3], ['DANMARK', 9.2, 56.15],
+      ['Nordsjön', 4.1, 58.7], ['Bottenviken', 22.2, 64.35], ['Vänern', 13.23, 58.85], ['Oslofjorden', 10.59, 59.49]];
+    find('.atlas-labels').innerHTML = labels.map(([label, lon, lat], index) => {
+      const { left, top } = screen(project(lon, lat));
+      const half = label.length * 5.7;
+      if (!fits([left - half, top - 10, left + half, top + 7])) return '';
+      return `<text class="${index >= 4 ? 'atlas-water-label' : ''}" x="${left}" y="${top}">${label}</text>`;
+    }).join('');
+    const bar = scaleBar(scale, y);
+    find('.atlas-scale').innerHTML = `<span style="width:${bar.width}px"></span>${bar.label}`;
+    find('[data-map-zoom="in"]').disabled = scale >= 20;
+    find('[data-map-zoom="out"]').disabled = scale <= .18;
+  }
+
+  function drawDetails() {
+    const place = activePlaces.find(p => p.id === state.selected);
+    const list = state.group ? activePlaces.filter(p => state.group.includes(p.id)) : activePlaces;
+    const personCount = place?.count ?? uniquePeople(list.flatMap(p => p.events));
+    const locationLabel = place ? countries[place.country] : `${list.length} ${list.length === 1 ? 'plats' : 'platser'}`;
+    find('.atlas-details-period').textContent = periodLabel(state.period);
+    detailsTitle.textContent = place?.name || (state.group ? 'Platser i området' : 'Platser');
+    find('.atlas-summary').textContent = `${locationLabel} · ${personCount} ${personCount === 1 ? 'person' : 'personer'}`;
+    find('.atlas-back').hidden = !place && !state.group;
+    records.scrollTop = 0;
+    if (!place) {
+      records.innerHTML = list.length ? `<ul class="atlas-place-list">${list.map(p => `
+        <li><button type="button" data-map-place="${p.id}" class="side-${p.country}">
+          <span><b>${esc(p.name)}</b><small>${countries[p.country]}</small></span><span class="atlas-place-count">${p.count}</span>
+        </button></li>`).join('')}</ul>` : '<p class="atlas-empty">Det finns inga uppgifter för den här perioden.</p>';
+      return;
+    }
+
+    const sorted = [...place.events].sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity)
+      || a.person.name.localeCompare(b.person.name, 'sv'));
+    const geodata = place.country === 's'
+      ? `https://www.geonames.org/${place.registryId}`
+      : `https://stadnamn.kartverket.no/fakta/${place.registryId}`;
+    records.innerHTML = `<ol class="atlas-event-list">${sorted.map(({ person, date, kind, detail, source }) => `
+      <li class="side-${place.country}">
+        <span class="atlas-event-date">${esc(date ?? 'År saknas')} <span>·</span> ${esc(kind)}</span>
+        <a class="atlas-person" href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
+        ${!confirmed.has(person.id) ? '<small class="atlas-uncertain">Osäker släktlänk</small>' : ''}
+        ${person.caution ? '<small class="atlas-uncertain">Osäker personuppgift</small>' : ''}
+        ${detail ? `<small>${esc(detail)}</small>` : ''}
+        ${source ? `<small><a href="${esc(source[1])}" target="_blank" rel="noopener">Arkivkälla</a></small>` : ''}
+      </li>`).join('')}</ol>
+      <p class="atlas-place-source"><a href="${geodata}" target="_blank" rel="noopener">Kartpunkt i ${place.country === 's' ? 'GeoNames' : 'Kartverkets ortnamnsregister'}</a></p>`;
+  }
+
+  function refresh() {
+    activePlaces = groupPlaces(events.filter(row => inPeriod(row, state.period)));
+    if (!activePlaces.some(p => p.id === state.selected)) state.selected = null;
+    if (state.group && !activePlaces.some(p => state.group.includes(p.id))) state.group = null;
+    for (const button of root.querySelectorAll('[data-map-period]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.mapPeriod === state.period));
+    }
+    drawMap();
+    drawDetails();
+  }
+
+  function setView(next) {
+    state.manual = { ...next, x: Math.max(-570, Math.min(970, next.x)), y: Math.max(75, Math.min(1400, next.y)) };
+    state.region = null;
+    drawMap();
+  }
+
+  function zoom(factor) {
+    setView({ ...viewport, scale: Math.max(.18, Math.min(20, viewport.scale * factor)) });
+  }
+
+  root.onclick = e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const { mapRegion, mapPeriod, mapZoom, mapMarker, mapPlace } = button.dataset;
+    if (mapRegion) {
+      Object.assign(state, { region: mapRegion, manual: null, selected: null, group: null });
+      drawMap();
+      drawDetails();
+    } else if (mapPeriod) {
+      state.period = mapPeriod;
+      refresh();
+    } else if (mapZoom) {
+      zoom(mapZoom === 'in' ? 1.65 : 1 / 1.65);
+    } else if (mapMarker !== undefined) {
+      const cluster = groups[Number(mapMarker)].places;
+      state.selected = cluster.length === 1 ? cluster[0].id : null;
+      state.group = cluster.length > 1 ? cluster.map(p => p.id) : null;
+      drawMap();
+      drawDetails();
+      detailsTitle.focus({ preventScroll: true });
+      if (matchMedia('(max-width: 760px)').matches) detailsTitle.scrollIntoView({ block: 'nearest' });
+    } else if (mapPlace) {
+      const place = byId.get(mapPlace);
+      state.selected = mapPlace;
+      setView({ x: place.x, y: place.y, scale: Math.max(3.2, viewport.scale) });
+      drawDetails();
+      detailsTitle.focus();
+    } else if (button.classList.contains('atlas-back')) {
+      state.selected = null;
+      state.group = null;
+      drawMap();
+      drawDetails();
+      detailsTitle.focus();
+    }
+  };
+
+  pan.addEventListener('keydown', e => {
+    if (e.key === '+' || e.key === '=') zoom(1.65);
+    else if (e.key === '-') zoom(1 / 1.65);
+    else {
+      const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (!steps[e.key]) return;
+      const [dx, dy] = steps[e.key];
+      setView({ ...viewport, x: viewport.x + dx * 48 / viewport.scale, y: viewport.y + dy * 48 / viewport.scale });
+    }
+    e.preventDefault();
+  });
+
+  pan.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    drag = { view: viewport, x: e.clientX, y: e.clientY };
+    pan.setPointerCapture(e.pointerId);
+  });
+  pan.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) < 4 && !pan.classList.contains('is-dragging')) return;
+    pan.classList.add('is-dragging');
+    const { x, y, scale } = drag.view;
+    setView({ x: x - dx / scale, y: y - dy / scale, scale });
+  });
+  pan.addEventListener('lostpointercapture', () => {
+    drag = null;
+    pan.classList.remove('is-dragging');
+  });
+
+  const resize = new ResizeObserver(drawMap);
+  resize.observe(stage);
+  refresh();
+  return () => {
+    root.onclick = null;
+    resize.disconnect();
+  };
+}
+
+window.SLAKT_MAP = { mount };
+})();
