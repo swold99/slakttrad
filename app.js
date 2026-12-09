@@ -125,14 +125,24 @@ function domainLabel(url) {
 /* ---------------------------------------------------------------- viewer */
 
 const VIEWERS = [
-  { key: 'simon', id: 'root', label: 'Simon', greet: 'Hej Simon!' },
-  { key: 'mamma', id: 'n3', label: 'Simons mamma', greet: 'Hej mamma!' },
-  { key: 'pappa', id: 's2', label: 'Simons pappa', greet: 'Hej pappa!' },
-  { key: 'mormor', id: 'n7', label: 'Simons mormor', greet: 'Hej mormor!' },
-  { key: 'farmor', id: 's5', label: 'Simons farmor', greet: 'Hej farmor!' },
-  { key: 'annan', id: null, label: 'Någon annan', greet: 'Välkommen till släktträdet' }
-];
+  { key: 'simon', id: ROOT, greet: 'Hej Simon!' },
+  { key: 'mamma', id: 'n3', greet: 'Hej mamma!' },
+  { key: 'pappa', id: 's2', greet: 'Hej pappa!' },
+  ...siblingsOf(P[ROOT]).filter(id => P[id].sex === 'm').map(id => ({ key: id, id })),
+  { key: 'r18', id: 'r18' },
+  { key: 'r19', id: 'r19' },
+  { key: 'mormor', id: 'n7', greet: 'Hej mormor!' },
+  { key: 'farmor', id: 's5', greet: 'Hej farmor!' },
+  { key: 'annan', id: null }
+].filter(v => !v.id || (P[v.id] && !P[v.id].unknown));
 let viewer = null;
+function viewerLabel(v) {
+  if (!v.id) return 'Någon annan';
+  const p = P[v.id];
+  const year = yearOf(p);
+  return year ? `${p.name} (${year})` : p.name;
+}
+
 function setViewer(key, persist = true) {
   viewer = VIEWERS.find(v => v.key === key) || null;
   if (viewer && persist) store.set('jag', viewer.key);
@@ -327,11 +337,11 @@ function card(id, opts = {}) {
   const p = P[id], st = status(p);
   const linked = !p.unknown;
   const tag = linked ? 'a' : 'div';
-  const rl = relLine(p);
+  const rl = opts.rel ?? relLine(p);
   return `<${tag} class="pcard side-${p.side || 'x'} st-${st} ${opts.cls || ''}" ${linked ? `href="#/person/${id}"` : ''} ${vt(id)}>
     ${opts.flag ? `<span class="pc-flag">${opts.flag}</span>` : ''}
     ${rl ? `<span class="pc-rel">${esc(rl)}</span>` : ''}
-    <strong class="pc-name">${esc(displayName(p))}</strong>
+    <strong class="pc-name">${esc(opts.name ?? displayName(p))}</strong>
     <span class="pc-foot"><span class="pc-life">${esc(lifeShort(p))}</span>${p.private ? '' : statusChip(st, false)}</span>
   </${tag}>`;
 }
@@ -388,7 +398,7 @@ function viewHome() {
   const oldest = Math.min(...historicPeople.map(yearOf).filter(Boolean));
   const gens = Math.max(...ALL.filter(p => p.ahnen && !p.unknown).map(p => p.gen));
   const me = anchor();
-  const greet = viewer ? viewer.greet : 'Välkommen till släktträdet';
+  const greet = viewer?.greet || 'Välkommen till släktträdet';
   const startLabel = viewer?.id ? 'Börja med dig själv' : 'Börja med Simon';
   const startText = viewer?.id
     ? 'Se dina föräldrar och gå vidare bakåt i tiden, ett steg i taget.'
@@ -407,7 +417,7 @@ function viewHome() {
       <p class="eyebrow">Anor i Sverige och Norge</p>
       <h1>${esc(greet)}</h1>
       <p class="lead">Här finns ${historicPeople.length} personer ur släkten, från Västergötland till Ålesund. Den äldsta är född omkring ${oldest}, och den längsta linjen går ${gens} generationer bakåt.</p>
-      ${viewer ? `<p class="viewer-note">Du tittar som <b>${esc(viewer.label.toLowerCase() === 'simon' ? 'Simon' : viewer.label)}</b>. <button class="linklike" data-open-viewer>Byt</button></p>` : ''}
+      ${viewer?.id ? `<p class="viewer-note">Du tittar som <b>${esc(viewerLabel(viewer))}</b>. <button class="linklike" data-open-viewer>Byt</button></p>` : ''}
     </div>
     <svg class="hero-art" viewBox="0 0 300 220" aria-hidden="true">${heroArt()}</svg>
   </section>
@@ -428,8 +438,8 @@ function viewHome() {
       <span class="door-go">Öppna →</span></a>
     <a class="door door-fan" href="#/oversikt">
       <span class="door-kicker">Översikt</span>
-      <strong>Hela släkten på en gång</strong>
-      <span>Ett solfjäderträd där varje ring är en generation längre bakåt.</span>
+      <strong>${me === ROOT ? 'Hela släkten på en gång' : 'Din släktöversikt'}</strong>
+      <span>Se anor och nära släkt med den du har valt i mitten.</span>
       <span class="door-go">Öppna →</span>
     </a>
   </section>
@@ -533,8 +543,7 @@ function viewPerson(id) {
   // partner, syskon, barn
   const relatedStories = SRC.stories.filter(s => s.id && s.people[0] === id);
   const partners = p.partners.filter(x => !P[x].unknown);
-  const siblings = [...new Set(p.parents.flatMap(par => P[par].unknown ? [] : P[par].children))].filter(x => x !== id)
-    .sort((x, y) => (yearOf(P[x]) ?? 9999) - (yearOf(P[y]) ?? 9999));
+  const siblings = siblingsOf(p);
   const children = p.children;
 
   const facts = [];
@@ -617,6 +626,12 @@ function viewPerson(id) {
     ${childrenBlock}
   </div>`;
 }
+function siblingsOf(p) {
+  const shared = new Set(p.parents.flatMap(par => P[par].unknown ? [] : P[par].children));
+  shared.delete(p.id);
+  return [...shared].sort((a, b) => (yearOf(P[a]) ?? 9999) - (yearOf(P[b]) ?? 9999));
+}
+
 function sibNote(p, s) {
   const life = lifeShort(s);
   if (isFullSibling(p.id, s.id)) return life;
@@ -638,20 +653,71 @@ function partnerHeading(p, other) {
 
 /* ---- översikt: solfjäder */
 
-const fanMaxGen = ALL.reduce((max, p) => (p.ahnen || []).reduce(
-  (depth, n) => Math.max(depth, Math.floor(Math.log2(n))), max), 0);
 const savedFanGens = store.get('fan');
 let fanGens = ['all', '11'].includes(savedFanGens) ? 'all' : savedFanGens === '5' ? '5' : '7';
 const fanState = { vb: null, full: null };
 
+function overviewName(p) {
+  if (p.private && p.id === ROOT && anchor() !== ROOT) {
+    const relation = rel(p.id, anchor())?.t;
+    return relation ? cap(relation) : 'Trädets utgångspunkt';
+  }
+  return displayName(p);
+}
+
+function fanBranches(p) {
+  if (p.id === ROOT) return ['Svenska sidan', 'Norska sidan'];
+  return p.parents.map((id, i) => {
+    const sex = P[id].sex;
+    return sex === 'm' ? 'Fars sida' : sex === 'f' ? 'Mors sida' : `Föräldragren ${i + 1}`;
+  });
+}
+
+function viewCloseFamily(p) {
+  const partners = [], coParents = [];
+  for (const id of p.partners) {
+    const other = P[id];
+    if (other.unknown) continue;
+    const recorded = p.partner === id || other.partner === p.id ||
+      (p.partnerWord && p.partners.length === 1) || (other.partnerWord && other.partners.length === 1);
+    (recorded ? partners : coParents).push(id);
+  }
+  const groups = [
+    { title: 'Barn', ids: p.children },
+    { title: 'Syskon', ids: siblingsOf(p) },
+    { title: 'Partner', ids: partners },
+    { title: 'Medföräldrar', ids: coParents }
+  ].filter(group => group.ids.length);
+  return `
+  <section class="overview-family" aria-labelledby="overview-family-h">
+    <h2 id="overview-family-h">Nära släkt</h2>
+    ${groups.length ? groups.map(({ title, ids }) => `
+      <section class="tier">
+        <h3 class="tier-label"><span>${title}</span></h3>
+        <div class="tier-cards kids">${ids.map(id => card(id, {
+          name: overviewName(P[id]), rel: '', flag: P[id].tentative?.includes(p.id) ? 'Sannolikt barn' : ''
+        })).join('')}</div>
+      </section>`).join('') : '<p class="tier-empty">Ingen nära släkt finns med i trädet ännu.</p>'}
+  </section>`;
+}
+
 function viewFan() {
+  const p = P[anchor()];
+  const hasBranches = p.parents.length > 0;
+  const hasAncestors = p.parents.some(id => !P[id].unknown);
+  const label = viewer?.id ? viewerLabel(viewer) : p.name;
+  const svgLabel = `Solfjäderdiagram med ${label} i mitten`;
+  vtUsed = new Set();
   return `
   <header class="page-head">
     <p class="eyebrow">Översikt</p>
-    <h1>Hela släkten på en gång</h1>
-    <p class="lead">${viewer?.id === ROOT ? 'Du' : 'Simon'} står i mitten. Varje ring utåt är en generation längre bakåt i tiden. Pappas svenska släkt är till vänster och mammas norska till höger. Tryck på ett fält för att öppna personkortet. I namnlistan ser du de fullständiga namnen.</p>
+    <h1 id="overview-title" tabindex="-1">${p.id === ROOT ? 'Hela släkten på en gång' : 'Din släktöversikt'}</h1>
+    <p class="lead"><b>${esc(label)}</b> står i mitten. ${hasBranches ?
+      'Varje ring utåt är en generation längre bakåt i tiden. Tryck på ett fält för att öppna personkortet.' : ''}
+      <button type="button" class="linklike" data-open-viewer>Byt person</button>
+    </p>
   </header>
-  <div class="fan-tools" role="group" aria-label="Visa">
+  ${hasBranches ? `<div class="fan-tools" role="group" aria-label="Visa">
     <div class="seg" role="group" aria-label="Antal generationer">
       ${['5', '7', 'all'].map(g => `<button type="button" data-gens="${g}" aria-pressed="${fanGens === g}">${g === 'all' ? 'Alla generationer' : g + ' generationer'}</button>`).join('')}
     </div>
@@ -664,17 +730,18 @@ function viewFan() {
   <details class="fan-names">
     <summary>Namnlista</summary>
     <div id="fan-names"></div>
-  </details>
-  <div class="fan-wrap" id="fan-wrap">
-    <svg id="fan" role="group" aria-label="Solfjäderdiagram över Simons anor"></svg>
+  </details>` : ''}
+  <div class="fan-wrap${hasBranches ? '' : ' fan-center-only'}" id="fan-wrap">
+    <svg id="fan" role="group" aria-label="${esc(svgLabel)}"></svg>
   </div>
-  <p class="fan-hint">Dra för att flytta när du har zoomat in. Nypa eller håll Ctrl och scrolla för att zooma.</p>
+  ${hasAncestors ? '' : '<p class="tier-empty">Inga anor finns med i trädet ännu.</p>'}
+  ${hasBranches ? `<p class="fan-hint">Dra för att flytta när du har zoomat in. Nypa eller håll Ctrl och scrolla för att zooma.</p>
   <ul class="legend">
-    <li><span class="sw sw-s"></span>Svenska sidan</li>
-    <li><span class="sw sw-n"></span>Norska sidan</li>
+    ${fanBranches(p).map((branch, i) => `<li><span class="sw sw-${i === 0 ? 's' : 'n'}"></span>${branch}</li>`).join('')}
     <li><span class="sw sw-u"></span>Inte hittad ännu</li>
     <li><span class="sw sw-d"></span>Samma person i två linjer</li>
-  </ul>`;
+  </ul>` : ''}
+  ${viewCloseFamily(p)}`;
 }
 
 let measureCtx;
@@ -685,19 +752,21 @@ function textW(t, size, serif) {
 }
 
 function drawFanNames(segs) {
+  const list = $('#fan-names');
+  if (!list) return;
   const generations = new Map();
   for (const { id, g } of segs) {
     if (P[id].unknown) continue;
     if (!generations.has(g)) generations.set(g, new Set());
     generations.get(g).add(id);
   }
-  $('#fan-names').innerHTML = [...generations].sort(([a], [b]) => a - b).map(([g, ids]) => `
+  list.innerHTML = [...generations].sort(([a], [b]) => a - b).map(([g, ids]) => `
     <section>
       <h2>${g ? 'Generation ' + g : 'Utgångspunkt'}</h2>
       <ul>${[...ids].map(id => {
         const p = P[id];
         const life = lifeShort(p);
-        return `<li><a href="#/person/${id}">${esc(displayName(p))}</a>${life && life !== 'Årtal saknas' ? ` <small>${esc(life)}</small>` : ''}</li>`;
+        return `<li><a href="#/person/${id}">${esc(overviewName(p))}</a>${life && life !== 'Årtal saknas' ? ` <small>${esc(life)}</small>` : ''}</li>`;
       }).join('')}</ul>
     </section>
   `).join('');
@@ -706,6 +775,15 @@ function drawFanNames(segs) {
 function drawFan() {
   const svg = $('#fan');
   if (!svg) return;
+  const me = anchor();
+  const counts = new Map();
+  let fanMaxGen = 0;
+  const countAncestors = (id, g) => {
+    counts.set(id, (counts.get(id) || 0) + 1);
+    fanMaxGen = Math.max(fanMaxGen, g);
+    P[id].parents.forEach(par => countAncestors(par, g + 1));
+  };
+  countAncestors(me, 0);
   const G = fanGens === 'all' ? fanMaxGen : Math.min(Number(fanGens), fanMaxGen);
   const R0 = 70;
   const widths = [0, 62, 62, 66];
@@ -721,10 +799,9 @@ function drawFan() {
     if (g >= G || !p.parents.length) return 1;
     return p.parents.reduce((s, par) => s + weight(par, g + 1), 0);
   };
-  const dup = new Set(ALL.filter(p => p.ahnen?.length > 1).map(p => p.id));
   const segs = [];
-  const place = (id, g, a0, a1) => {
-    segs.push({ id, g, a0, a1 });
+  const place = (id, g, a0, a1, side) => {
+    segs.push({ id, g, a0, a1, side });
     if (g >= G) return;
     const p = P[id];
     // ingen förälder får mindre än en fjärdedel, så att även tomma grenar syns
@@ -732,19 +809,22 @@ function drawFan() {
     if (ws.length === 2) { const t0 = ws[0] + ws[1]; ws = ws.map(w => Math.max(0.25, w / t0)); }
     const tot = ws.reduce((s, x) => s + x, 0);
     let a = a0;
-    p.parents.forEach((par, i) => { const b = a + (a1 - a0) * ws[i] / tot; place(par, g + 1, a, b); a = b; });
+    p.parents.forEach((par, i) => {
+      const b = a + (a1 - a0) * ws[i] / tot;
+      place(par, g + 1, a, b, g === 0 ? (i === 0 ? 's' : 'n') : side);
+      a = b;
+    });
   };
-  place(ROOT, 0, Math.PI, 2 * Math.PI);
+  place(me, 0, Math.PI, 2 * Math.PI, 'x');
 
   const pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
-  const me = anchor();
   let out = '', defs = '';
   segs.forEach((s, i) => {
     const p = P[s.id];
-    const name = displayName(p);
+    const name = overviewName(p);
     const life = lifeShort(p) === 'Årtal saknas' ? '' : lifeShort(p);
-    let cls = `fs side-${p.side || 'x'} g${Math.min(s.g, 8)} st-${status(p)}`;
-    if (dup.has(s.id)) cls += ' dup';
+    let cls = `fs side-${s.side} g${Math.min(s.g, 8)} st-${status(p)}`;
+    if (counts.get(s.id) > 1) cls += ' dup';
     if (s.id === me) cls += ' me';
     let d;
     if (s.g === 0) {
@@ -757,7 +837,9 @@ function drawFan() {
     // etikett
     let label = '';
     if (s.g === 0) {
-      label = `<text class="fl fl-c" x="${cx}" y="${cy - 26}" text-anchor="middle">${esc(name)}</text>`;
+      const centerName = viewer?.id === me ? 'Du' : name;
+      label = `<text class="fl fl-c" x="${cx}" y="${cy - (life ? 32 : 26)}" text-anchor="middle">${esc(centerName)}</text>`;
+      if (life) label += `<text class="fl fl-sub" x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12">${esc(life)}</text>`;
     } else {
       const r0 = radii[s.g - 1], r1 = radii[s.g], rm = (r0 + r1) / 2, span = s.a1 - s.a0;
       const arc = rm * span, ring = r1 - r0;
@@ -806,11 +888,11 @@ function drawFan() {
     const fg = 'fseg fg' + Math.min(s.g, 8);
     out += p.unknown ? `<g class="${fg}">${body}</g>` : `<a class="${fg}" href="#/person/${s.id}" aria-label="${esc(title)}">${body}</a>`;
   });
-  if (G >= 1) {
+  if (G >= 1 && me === ROOT) {
     out += `<text class="fan-side" x="${cx - R * 0.5}" y="${cy + 32}" text-anchor="middle">← SVERIGE</text>`;
     out += `<text class="fan-side" x="${cx + R * 0.5}" y="${cy + 32}" text-anchor="middle">NORGE →</text>`;
   }
-  const W = 2 * (R + pad), H = R + pad + 46;
+  const W = 2 * (R + pad), H = R + pad + (G >= 1 && me === ROOT ? 46 : pad);
   fanState.full = [0, 0, W, H];
   fanState.vb = [...fanState.full];
   svg.setAttribute('viewBox', fanState.full.join(' '));
@@ -1242,7 +1324,10 @@ function render(opts = {}) {
     document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.route === r.name));
     const tabPerson = $('.tabs a[data-route="person"]'); if (tabPerson) tabPerson.href = '#/person/' + (lastPerson || anchor());
     wireFinders(m);
-    if (r.name === 'fan') { drawFan(); wireFan(); }
+    if (r.name === 'fan') {
+      drawFan();
+      if ($('#fan-names')) wireFan();
+    }
     if (r.name === 'register') wireRegister();
     m.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => history.back()));
     m.querySelectorAll('[data-open-viewer]').forEach(b => b.addEventListener('click', openViewer));
@@ -1265,6 +1350,7 @@ function afterNav(r, opts) {
     if (!opts.first) $('#focus-name')?.focus({ preventScroll: true });
   } else {
     scrollTo({ top: 0, behavior: 'instant' });
+    if (r.name === 'fan' && !opts.first) $('#overview-title')?.focus({ preventScroll: true });
   }
 }
 
@@ -1277,7 +1363,8 @@ function openViewer() {
 }
 function updateViewerButton() {
   const b = $('#viewer-btn');
-  b.innerHTML = `${ICON.private}<span>${viewer ? (viewer.key === 'annan' ? 'Vem tittar?' : 'Du är ' + (viewer.key === 'simon' ? 'Simon' : viewer.key)) : 'Vem tittar?'}</span>`;
+  b.innerHTML = `${ICON.private}<span>Vem tittar?</span>`;
+  b.setAttribute('aria-label', viewer?.id ? `Vem tittar? Vald person: ${viewerLabel(viewer)}` : 'Vem tittar?');
 }
 
 function init() {
@@ -1288,7 +1375,7 @@ function init() {
     if (route().name === 'fan') drawFan();
   });
   const d = $('#viewer-dialog');
-  $('#viewer-choices').innerHTML = VIEWERS.map(v => `<button type="button" class="choice" data-viewer="${v.key}"><b>${v.key === 'annan' ? 'Någon annan' : 'Jag är ' + v.label.replace('Simons ', 'Simons ')}</b>${v.key === 'annan' ? '<span>Släkt, vän eller nyfiken</span>' : ''}</button>`).join('');
+  $('#viewer-choices').innerHTML = VIEWERS.map(v => `<button type="button" class="choice" data-viewer="${v.key}"><b>${esc(viewerLabel(v))}</b>${v.id ? '' : '<span>Visa trädet från Simon</span>'}</button>`).join('');
   d.addEventListener('click', e => {
     const b = e.target.closest('[data-viewer]');
     if (b) {
@@ -1296,7 +1383,14 @@ function init() {
       d.close();
       updateViewerButton();
       if (location.search.includes('jag=')) history.replaceState(null, '', location.pathname + location.hash);
-      render({ instant: true, keepScroll: true });
+      if (viewer?.id) {
+        lastPerson = null;
+        if (location.hash !== '#/oversikt') {
+          location.hash = '#/oversikt';
+          return;
+        }
+      }
+      render({ instant: true, keepScroll: !viewer?.id });
     }
     if (e.target === d) d.close();
   });
@@ -1309,7 +1403,9 @@ function init() {
 
   addEventListener('hashchange', () => render());
   render({ first: true });
-  if (!viewer && route().name === 'home') setTimeout(openViewer, 400);
+  if (!viewer && route().name === 'home') setTimeout(() => {
+    if (!viewer && route().name === 'home') openViewer();
+  }, 400);
 }
 
 init();

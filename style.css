@@ -306,6 +306,7 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 .seg button:hover { background: var(--paper-2); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .fan-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: .6rem; overflow: hidden; touch-action: pan-y; }
+.fan-center-only { max-width: 20rem; margin-inline: auto; }
 .fan-wrap.zoomed { touch-action: none; cursor: grab; }
 .fan-wrap.zoomed:active { cursor: grabbing; }
 #fan { display: block; width: 100%; height: auto; max-height: 78vh; user-select: none; -webkit-user-select: none; }
@@ -331,6 +332,8 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 .fseg .st-unknown ~ .fl, .fseg .st-unknown ~ g .fl { fill: var(--muted); font-weight: 400; font-style: italic; }
 .fan-side { fill: var(--muted); font: 700 15px var(--sans); letter-spacing: .2em; }
 .fan-hint { font-size: .85rem; color: var(--muted); margin: .6rem 0 0; }
+.overview-family { margin-top: 1.8rem; }
+.overview-family .tier + .tier { margin-top: 1rem; }
 .legend { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; }
 .legend li { display: flex; align-items: center; gap: .45rem; }
 .sw { width: 1.1rem; height: 1.1rem; border-radius: 4px; display: inline-block; }
