@@ -28,7 +28,7 @@ window.SLAKT = {
     {"id":"r18","name":"Mammas partner","sex":"m","private":true,"partnerWord":"partner","born":"1970"},
     {"id":"r19","name":"Pappas partner","sex":"f","private":true,"partnerWord":"partner","born":"1973"},
     {"id":"s10","name":"Tage Bertil Rygell","sex":"m","note":"Farmors far. Föräldralänken är belagd i ett kyrkoboksutdrag.","side":"s"},
-    {"id":"s11","name":"Rut Alfhild Ingeborg Frödén","sex":"f","note":"Farmors mor. Föräldralänken är belagd i ett kyrkoboksutdrag.","side":"s"},
+    {"id":"s11","name":"Rut Alfhild Ingeborg Frödén","sex":"f","born":"1911","bornPlace":"Vara, Skaraborgs län","place":"Vara och Ryda","note":"Farmors mor. Född Andersson 1911 i Vara. Hon växte upp som fosterdotter hos hemmansägaren Viktor Samuel Frödén (född 1870) och Emma Josefina Johansdotter (född 1872) på Hulta nr 1 i Ryda, dit hon flyttade 1916. Därav efternamnet Frödén. Vid folkräkningen 1930 var hon ogift och biträde i hushållet. Hennes biologiska föräldrar är ännu inte kända.","side":"s","sources":[["Folkräkningen 1930, Ryda (Riksarkivet)","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_131685093"]]},
     {"id":"s72","name":"Okänd","sex":"m","unknown":true,"side":"s"},
     {"id":"s73","name":"Okänd","sex":"f","unknown":true,"side":"s"},
     {"id":"s610","name":"Okänd","sex":"m","unknown":true,"side":"s"},
