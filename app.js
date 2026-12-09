@@ -474,13 +474,16 @@ function heroArt() {
 
 const PUBLIC_PORTRAITS = Object.freeze({
   coscar: {src:'oscar-nordlander.png', name:'Oscar Nicolaus Sigfrid Nordlander', credit:'Svenskt porträttgalleri · Projekt Runeberg', source:'https://runeberg.org/spg/10-2/0013.html'},
-  s18: {src:'karl-alfred-vilhelmsson.jpg', name:'Karl Alfred Vilhelmsson', credit:'Äldre porträtt ur familjens släktutredning · fotograf ej angiven'}
+  s18: {src:'karl-alfred-vilhelmsson.jpg', name:'Karl Alfred Vilhelmsson', credit:'Äldre porträtt ur familjens släktutredning · fotograf ej angiven'},
+  'coliver-sylthe': {src:'oliver-sylthe-easel.jpg', name:'Oliver Sylthe', width:1140, height:1006, caption:'Oliver Sylthe målar vid staffliet.', credit:'P. Fiskergårds reportage · Tidens Krav, 17 november 1962, s. 7 · Nasjonalbiblioteket', source:'https://www.nb.no/items/27fed720609e5c208c9139045bd0fafd?page=6'},
+  n24: {src:'edvard-woien-portrait.jpg', name:'Edvard Wøien', width:333, height:550, caption:'Edvard Wøien, född Edvard Halvorsen Fossum, vid sin 90-årsdag.', credit:'Fremtiden, 19 oktober 1965, s. 2 · Nasjonalbiblioteket', source:'https://www.nb.no/items/34a2e00f6794ead57d7e21c7040b2c03?page=1'}
 });
+const SNEFRID_ARCHIVE_PHOTO = Object.freeze({src:'snefrid-nicolaysen.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=23', alt:'Snefrid Nicolaysen står till höger i ljus sjömansklänning vid en motorcykel med sidovagn', label:'Öppna originalfotot', caption:'Snefrid Nicolaysen står till höger i ljus sjömansklänning. Oskar är inte identifierad i bilden.', credit:'Røyken Historielag · Bygdemagasinet nr 42, s. 23 · Foto utlånat av Einar Foss'});
 function publicPortrait(p) {
   const img = !p.private && Object.hasOwn(PUBLIC_PORTRAITS, p.id) ? PUBLIC_PORTRAITS[p.id] : null;
   if (!img) return '';
   const credit = img.source ? `<a href="${esc(img.source)}" target="_blank" rel="noopener noreferrer">${esc(img.credit)}</a>` : esc(img.credit);
-  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(img.src)}" alt="Porträtt av ${esc(img.name)}" width="${p.id === 'coscar' ? 275 : 300}" height="${p.id === 'coscar' ? 365 : 350}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${credit}</figcaption></figure>`;
+  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(img.src)}" alt="Porträtt av ${esc(img.name)}" width="${img.width || (p.id === 'coscar' ? 275 : 300)}" height="${img.height || (p.id === 'coscar' ? 365 : 350)}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${img.caption ? `<span>${esc(img.caption)}</span><br>` : ''}${credit}</figcaption></figure>`;
 }
 function viewPerson(id) {
   const p = P[id];
@@ -1036,7 +1039,7 @@ function storyPhoto(photo) {
       ${safeLocal ? `<img src="${esc(photo.src)}" alt="${esc(photo.alt || '')}" decoding="async" loading="lazy">` : ''}
       <span class="story-photo-action">${PHOTO_ICON}<span>${esc(photo.label || 'Se originalfotot')}</span>${ICON.ext}</span>
     </a>
-    ${photo.credit ? `<figcaption>${esc(photo.credit)}</figcaption>` : ''}
+    ${photo.credit || photo.caption ? `<figcaption>${photo.caption ? `<span>${esc(photo.caption)}</span><br>` : ''}${esc(photo.credit || '')}</figcaption>` : ''}
   </figure>`;
 }
 
@@ -1048,10 +1051,13 @@ function storyGrid(stories) {
           <p class="eyebrow">${esc(s.place)}</p>
           <h3>${esc(s.title)}</h3>
           ${storyPhoto(s.photo)}
+          ${s.id === 'oskar-foss' ? storyPhoto(SNEFRID_ARCHIVE_PHOTO) : ''}
+          ${s.people.includes('coliver-sylthe') ? publicPortrait(P['coliver-sylthe']) : ''}
+          ${s.title === 'Från Fossum till Wøien' ? publicPortrait(P.n24) : ''}
           <p>${esc(s.text)}</p>
           <p class="story-links">
             ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(shortName(P[id]).split(' ')[0])} i trädet</a>`).join(' ')}
-            ${s.links.map(([t, u]) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ICON.ext}</a>`).join(' ')}
+            ${s.links.filter(([,u]) => s.id !== 'oskar-foss' || u !== SNEFRID_ARCHIVE_PHOTO.href).map(([t, u]) => `<a class="ext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ICON.ext}</a>`).join(' ')}
           </p>
         </article>`).join('')}
     </div>
