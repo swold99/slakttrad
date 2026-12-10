@@ -310,7 +310,7 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 .fan-center-only { max-width: 20rem; margin-inline: auto; }
 .fan-wrap.zoomed { touch-action: none; cursor: grab; }
 .fan-wrap.zoomed:active { cursor: grabbing; }
-#fan { display: block; width: 100%; height: auto; max-height: 78vh; user-select: none; -webkit-user-select: none; }
+#fan { display: block; margin-inline: auto; width: 100%; height: auto; max-height: 78vh; user-select: none; -webkit-user-select: none; }
 .fs { stroke: var(--card); stroke-width: 1.5; transition: filter .12s; }
 .fseg:hover .fs, .fseg:focus-visible .fs { filter: brightness(1.1) saturate(1.1); }
 .fseg:focus-visible { outline: none; }
@@ -332,6 +332,20 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 .fseg .st-unknown ~ .fl, .fseg .st-unknown ~ g .fl { fill: var(--muted); font-weight: 400; font-style: italic; }
 .fan-side { fill: var(--muted); font: 700 15px var(--sans); letter-spacing: .2em; }
 .fan-hint { font-size: .85rem; color: var(--muted); margin: .6rem 0 0; }
+.fan-more { cursor: pointer; }
+.fan-more .fm-tab { stroke: var(--card); stroke-width: 1; transition: filter .12s; }
+.fan-more.side-s .fm-tab { fill: hsl(210 42% 43%); } .fan-more.side-n .fm-tab { fill: hsl(9 48% 48%); }
+.fan-more .fm-chev { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.fan-more:hover .fm-tab, .fan-more:focus-visible .fm-tab { filter: brightness(1.2); }
+.fan-more:focus-visible { outline: none; }
+.fan-more:focus-visible .fm-tab { stroke: var(--ink); stroke-width: 2.5; }
+.fan-trail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 .8rem; padding: .55rem .85rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.fan-trail ol { display: flex; flex-wrap: wrap; gap: .2rem .45rem; list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.fan-trail li + li::before { content: "›"; color: var(--muted); margin-right: .45rem; }
+.fan-trail [aria-current] { font-weight: 650; }
+.fan-onward { font-size: .82rem; white-space: nowrap; }
+.sw-more { background: hsl(210 42% 43%); color: #fff; font: 700 .8rem/1.1rem var(--sans); text-align: center; }
+
 .overview-family { margin-top: 1.8rem; }
 .overview-family .tier + .tier { margin-top: 1rem; }
 .legend { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; }
