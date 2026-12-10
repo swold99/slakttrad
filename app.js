@@ -444,7 +444,7 @@ function viewHome() {
     <a class="door door-map" href="#/karta">
       <span class="door-kicker">Karta och tidslinje</span>
       <strong>Släktens platser</strong>
-      <span>Se var anorna föddes, bodde och dog.</span>
+      <span>Se var släktingarna föddes, bodde och dog.</span>
       <span class="door-go">Öppna →</span></a>
     <a class="door door-fan" href="#/oversikt">
       <span class="door-kicker">Översikt</span>
@@ -1421,8 +1421,11 @@ function render(opts = {}) {
     else if (r.name === 'register') m.innerHTML = viewRegister();
     else if (r.name === 'map') {
       const id = anchor();
+      const rootAncestors = ups(ROOT), rootConfirmed = confirmedAncestors(ROOT);
       closeMap = window.SLAKT_MAP.mount(m, {
-        ancestors: ancestorPeople(id), confirmed: confirmedAncestors(id), esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
+        people: ALL, ancestors: new Set(ancestorPeople(id).map(p => p.id)), confirmed: confirmedAncestors(id),
+        uncertainFamilyLink: p => p.id in rootAncestors ? !rootConfirmed.has(p.id) : Boolean(p.tentative?.length),
+        esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
       });
     }
     else if (r.name === 'stories') {

@@ -1,4 +1,4 @@
-/* Simons släkt – karta över de raka anorna */
+/* Simons släkt – karta över släktens historiska platser */
 (() => {
 'use strict';
 
@@ -6,9 +6,13 @@ const places = Object.entries(window.SLAKT_MAP_PLACES).flatMap(([country, rows])
   rows.map(([id, name, lat, lon, registryId, aliases = []]) =>
     ({ id, name, country, registryId, aliases, ...project(lon, lat) })));
 const byId = new Map(places.map(place => [place.id, place]));
-const aliases = new Map(places.flatMap(place =>
-  [place.name, ...place.aliases].map(name => [place.country + ':' + name, place.id])));
-const countries = { s: 'Sverige', n: 'Norge' };
+const countries = { s: 'Sverige', n: 'Norge', d: 'Danmark', x: 'Tyskland' };
+const aliases = new Map();
+for (const place of places) for (const name of [place.name, ...place.aliases]) {
+  if (!aliases.has(name)) aliases.set(name, []);
+  aliases.get(name).push(place);
+}
+const placeLists = window.SLAKT_MAP_PLACE_LISTS;
 const regions = {
   all: 'Hela kartan',
   west: 'Västergötland',
@@ -21,7 +25,7 @@ const bounds = {
   more: [5.9, 62.35, 7.5, 62.95]
 };
 const geography = window.SLAKT_MAP_GEOMETRY;
-const state = { viewerId: null, period: 'all', region: 'all', selected: null, group: null, manual: null };
+const state = { viewerId: null, scope: 'family', period: 'all', region: 'all', selected: null, group: null, manual: null };
 
 function project(lon, lat) {
   return { x: (lon - 12) * 50, y: (70 - lat) * 100 };
@@ -38,15 +42,15 @@ function collectEvents(people, extra) {
     if (isPrivate || living || unknown) return [];
     const rows = [];
     function add(place, date, kind, detail, sourceTitle) {
-      if (!byId.has(place)) return;
+      if (!place && !detail) return;
       rows.push({
         person, place, date, kind, detail, year: yearNumber(date),
         source: sourceTitle && person.sources.find(([title]) => title.toLowerCase().includes(sourceTitle.toLowerCase()))
       });
     }
     const match = name => {
-      const s = aliases.get('s:' + name), n = aliases.get('n:' + name);
-      return aliases.get(side + ':' + name) || (s && n ? undefined : s || n);
+      const candidates = aliases.get(name) || [];
+      return (candidates.length === 1 ? candidates[0] : candidates.find(place => place.country === side))?.id;
     };
     add(match(person.bornPlace), person.born || person.bornDate?.slice(0, 4), 'Födelse', person.bornPlace);
     add(match(person.diedPlace), person.died || person.diedDate?.slice(0, 4), 'Död', person.diedPlace);
@@ -54,10 +58,11 @@ function collectEvents(people, extra) {
 
     // Dela listor över orter, men behåll gårdsnamn och socken som en uppgift.
     const placeText = person.place || '';
-    const names = match(placeText) ? [placeText] : placeText.split(' och ');
+    const names = Object.hasOwn(placeLists, placeText) ? placeLists[placeText] :
+      (match(placeText) ? [placeText] : placeText.split(' och '));
     for (const name of names) {
-      const place = match(name) || (names.length > 1 && match(name + ', Røyken'));
-      if (place && !rows.some(row => row.place === place && (row.detail === name || name === byId.get(place).name || (row.kind !== 'Födelse' && row.kind !== 'Död')))) {
+      const place = match(name);
+      if (!rows.some(row => row.place === place && (row.detail === name || (place && name === byId.get(place).name)))) {
         add(place, null, 'Plats i personkortet', name);
       }
     }
@@ -72,6 +77,7 @@ function uniquePeople(rows) {
 function groupPlaces(rows) {
   const grouped = new Map();
   for (const row of rows) {
+    if (!row.place) continue;
     if (!grouped.has(row.place)) grouped.set(row.place, []);
     grouped.get(row.place).push(row);
   }
@@ -127,29 +133,27 @@ function scaleBar(scale, y) {
   return { width: length / km, label: length < 1 ? `${Math.round(length * 1000)} m` : `${length} km` };
 }
 
-function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
+function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, extra, id, personal }) {
   if (state.viewerId !== id) {
-    Object.assign(state, { viewerId: id, period: 'all', region: 'all', selected: null, group: null, manual: null });
+    Object.assign(state, { viewerId: id, scope: 'family', period: 'all', region: 'all', selected: null, group: null, manual: null });
   }
-  const title = personal ? 'Dina anor på kartan' : 'Släktens karta';
-  const events = collectEvents(ancestors, extra);
-  const allPlaces = groupPlaces(events);
-  if (!allPlaces.length) {
-    root.innerHTML = `<header class="page-head"><h1>${title}</h1></header><p>Inga platser finns registrerade för de här anorna ännu.</p>`;
+  const familyEvents = collectEvents(people, extra);
+  if (!familyEvents.length) {
+    root.innerHTML = '<header class="page-head"><h1>Släktens karta</h1></header><p>Inga platser finns registrerade ännu.</p>';
     return;
   }
-  const years = events.map(row => row.year).filter(year => year !== null);
-  const periods = [];
-  if (years.length) {
-    for (let year = Math.floor(Math.min(...years) / 50) * 50; year <= Math.max(...years); year += 50) {
-      periods.push({ year, count: events.filter(row => inPeriod(row, String(year))).length });
-    }
-  }
-  const maxCount = Math.max(1, ...periods.map(period => period.count));
+  const ancestorEvents = familyEvents.filter(row => ancestors.has(row.person.id));
+  const homePlaces = groupPlaces(familyEvents);
+  const extent = limits(homePlaces.length ? homePlaces : [project(15, 62)]);
+  let events, allPlaces, unmapped, uncertainLink;
   root.innerHTML = `
     <header class="page-head map-head">
-      <h1>${title}</h1>
-      <p class="lead">Kartan visar kända platser för ${personal ? 'dina' : 'Simons'} anor. Välj en tidsperiod och öppna en plats för att se vem som är knuten till den.</p>
+      <h1>Släktens karta</h1>
+      <p class="lead">Välj en tidsperiod och öppna en plats för att se vem som är knuten till den.</p>
+      <div class="seg" role="group" aria-label="Vilka personer kartan visar">
+        <button type="button" data-map-scope="family">Hela släkten</button>
+        <button type="button" data-map-scope="ancestors">${personal ? 'Dina anor' : 'Simons anor'}</button>
+      </div>
     </header>
     <div class="map-layout">
       <section class="atlas" aria-label="Karta och tidslinje">
@@ -174,7 +178,7 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
             <button type="button" data-map-zoom="out" aria-label="Zooma ut">−</button>
           </div>
           <div class="atlas-scale" aria-hidden="true"></div>
-          <div class="atlas-key"><span class="side-s">Sverige</span><span class="side-n">Norge</span></div>
+          <div class="atlas-key"></div>
         </div>
         <div class="atlas-time">
           <div class="atlas-time-head">
@@ -184,12 +188,7 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
               <button type="button" data-map-period="unknown" aria-pressed="false">År saknas</button>
             </div>
           </div>
-          <div class="atlas-periods" role="group" aria-label="Tidsperioder">
-            ${periods.map(({ year, count }) => `<button type="button" data-map-period="${year}" aria-pressed="false" aria-label="${periodLabel(year)}, ${count} uppgifter" title="${periodLabel(year)} · ${count} uppgifter">
-              <span class="atlas-bar-track" aria-hidden="true"><span class="atlas-bar" style="--volume:${Math.max(3, count / maxCount * 100)}%"></span></span>
-              <span aria-hidden="true">${year}</span>
-            </button>`).join('')}
-          </div>
+          <div class="atlas-periods" role="group" aria-label="Tidsperioder"></div>
         </div>
       </section>
       <aside class="atlas-details" aria-labelledby="map-details-title">
@@ -202,13 +201,18 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
         <div class="atlas-records"></div>
       </aside>
     </div>
+    <details class="atlas-unmapped" hidden>
+      <summary></summary>
+      <ul></ul>
+    </details>
     <div class="atlas-note">
       <p>Årtalen gäller enskilda uppgifter, som en födelse eller en bostad i en folkräkning. Staplarna visar antalet daterade uppgifter per period. Siffran på en kartnål visar antalet personer. Äldre gårdar kan visas vid orten eller socknen.</p>
-      <p>Kartunderlag från <a href="https://www.naturalearthdata.com/">Natural Earth</a> · Svenska ortnamn från <a href="https://www.geonames.org/export/">GeoNames</a> · Norska ortnamn från <a href="https://www.kartverket.no/api-og-data/stedsnavndata">Kartverket</a>.</p>
+      <p>Kartunderlag från <a href="https://www.naturalearthdata.com/">Natural Earth</a> · Kartpunkter från <a href="https://www.geonames.org/export/">GeoNames</a> och <a href="https://www.kartverket.no/api-og-data/stedsnavndata">Kartverket</a>.</p>
     </div>`;
 
   const find = (selector) => root.querySelector(selector);
   const stage = find('.atlas-stage');
+  const key = find('.atlas-key');
   const pan = find('.atlas-pan');
   const pins = find('.atlas-pins');
   const records = find('.atlas-records');
@@ -218,10 +222,10 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
   function drawMap() {
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
-    const dots = activePlaces.length ? activePlaces : allPlaces;
+    const dots = activePlaces.length ? activePlaces : allPlaces.length ? allPlaces : homePlaces;
     const region = bounds[state.region];
     const fitted = region ? fit([project(region[0], region[1]), project(region[2], region[3])], width, height)
-      : fit(dots, width, height, 3.2);
+      : fit(dots.length ? dots : [project(15, 62)], width, height, 3.2);
     viewport = state.manual || fitted;
     const { x, y, scale } = viewport;
     const offsetX = width / 2 - x * scale, offsetY = height / 2 - y * scale;
@@ -251,7 +255,8 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
     groups = clusterPins(visible);
     find('.atlas-no-pins').hidden = groups.length > 0;
     const occupied = groups.map(({ left, top }) => [left - 22, top - 22, left + 22, top + 22]);
-    occupied.push([width - 63, 0, width, 105], [width - 154, height - 36, width, height], [0, height - 36, 124, height]);
+    occupied.push([width - 63, 0, width, 105],
+      [width - key.offsetWidth - 14, height - key.offsetHeight - 14, width, height], [0, height - 36, 124, height]);
     const fits = box => box[0] >= 5 && box[1] >= 5 && box[2] <= width - 5 && box[3] <= height - 5 &&
       !occupied.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
     const focused = document.activeElement?.dataset.mapMarkerKey;
@@ -307,19 +312,57 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
 
     const sorted = [...place.events].sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity)
       || a.person.name.localeCompare(b.person.name, 'sv'));
-    const geodata = place.country === 's'
-      ? `https://www.geonames.org/${place.registryId}`
-      : `https://stadnamn.kartverket.no/fakta/${place.registryId}`;
+    const norwegian = place.country === 'n';
+    const geodata = norwegian ? `https://stadnamn.kartverket.no/fakta/${place.registryId}`
+      : `https://www.geonames.org/${place.registryId}`;
     records.innerHTML = `<ol class="atlas-event-list">${sorted.map(({ person, date, kind, detail, source }) => `
       <li class="side-${place.country}">
         <span class="atlas-event-date">${esc(date ?? 'År saknas')} <span>·</span> ${esc(kind)}</span>
         <a class="atlas-person" href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
-        ${!confirmed.has(person.id) ? '<small class="atlas-uncertain">Osäker släktlänk</small>' : ''}
+        ${uncertainLink(person) ? '<small class="atlas-uncertain">Osäker släktlänk</small>' : ''}
         ${person.caution ? '<small class="atlas-uncertain">Osäker personuppgift</small>' : ''}
         ${detail ? `<small>${esc(detail)}</small>` : ''}
-        ${source ? `<small><a href="${esc(source[1])}" target="_blank" rel="noopener">Arkivkälla</a></small>` : ''}
+        ${source ? `<small><a href="${esc(source[1])}" target="_blank" rel="noopener">Källa</a></small>` : ''}
       </li>`).join('')}</ol>
-      <p class="atlas-place-source"><a href="${geodata}" target="_blank" rel="noopener">Kartpunkt i ${place.country === 's' ? 'GeoNames' : 'Kartverkets ortnamnsregister'}</a></p>`;
+      <p class="atlas-place-source"><a href="${geodata}" target="_blank" rel="noopener">Kartpunkt i ${norwegian ? 'Kartverkets ortnamnsregister' : 'GeoNames'}</a></p>`;
+  }
+
+  function setScope() {
+    const direct = state.scope === 'ancestors';
+    const rows = direct ? ancestorEvents : familyEvents;
+    events = rows.filter(row => row.place);
+    unmapped = rows.filter(row => !row.place);
+    allPlaces = groupPlaces(events);
+    const shownCountries = Object.entries(countries).filter(([id]) => allPlaces.some(place => place.country === id));
+    key.innerHTML = shownCountries.map(([id, name]) => `<span class="side-${id}">${name}</span>`).join('');
+    key.hidden = !shownCountries.length;
+    uncertainLink = direct ? person => !confirmed.has(person.id) : uncertainFamilyLink;
+    for (const b of root.querySelectorAll('[data-map-scope]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.mapScope === state.scope));
+    }
+
+    const years = events.map(row => row.year).filter(year => year !== null);
+    const periods = [];
+    for (let year = Math.floor(Math.min(...years) / 50) * 50; year <= Math.max(...years); year += 50) {
+      periods.push({ year, count: events.filter(row => inPeriod(row, String(year))).length });
+    }
+    const maxCount = Math.max(1, ...periods.map(period => period.count));
+    find('.atlas-periods').innerHTML = periods.map(({ year, count }) =>
+      `<button type="button" data-map-period="${year}" aria-label="${periodLabel(year)}, ${count} uppgifter" title="${periodLabel(year)} · ${count} uppgifter">
+        <span class="atlas-bar-track" aria-hidden="true"><span class="atlas-bar" style="--volume:${Math.max(3, count / maxCount * 100)}%"></span></span>
+        <span aria-hidden="true">${year}</span>
+      </button>`).join('');
+    refresh();
+  }
+
+  function drawUnmapped() {
+    const rows = unmapped.filter(row => inPeriod(row, state.period))
+      .sort((a, b) => a.detail.localeCompare(b.detail, 'sv') || a.person.name.localeCompare(b.person.name, 'sv'));
+    const list = find('.atlas-unmapped');
+    list.hidden = !rows.length;
+    list.querySelector('summary').textContent = `Platsuppgifter utan kartpunkt (${rows.length})`;
+    list.querySelector('ul').innerHTML = rows.map(({ person, date, detail, kind }) =>
+      `<li><b>${esc(detail)}</b> · <a href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a> · ${esc([kind, date].filter(Boolean).join(' '))}</li>`).join('');
   }
 
   function refresh() {
@@ -331,10 +374,15 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
     }
     drawMap();
     drawDetails();
+    drawUnmapped();
   }
 
   function setView(next) {
-    state.manual = { ...next, x: Math.max(-570, Math.min(970, next.x)), y: Math.max(75, Math.min(1400, next.y)) };
+    state.manual = {
+      ...next,
+      x: Math.max(Math.min(-570, extent.left), Math.min(Math.max(970, extent.right), next.x)),
+      y: Math.max(Math.min(75, extent.top), Math.min(Math.max(1400, extent.bottom), next.y))
+    };
     state.region = null;
     drawMap();
   }
@@ -346,8 +394,11 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
   root.onclick = e => {
     const button = e.target.closest('button');
     if (!button) return;
-    const { mapRegion, mapPeriod, mapZoom, mapMarker, mapPlace } = button.dataset;
-    if (mapRegion) {
+    const { mapScope, mapRegion, mapPeriod, mapZoom, mapMarker, mapPlace } = button.dataset;
+    if (mapScope && mapScope !== state.scope) {
+      Object.assign(state, { scope: mapScope, period: 'all', region: 'all', manual: null, selected: null, group: null });
+      setScope();
+    } else if (mapRegion) {
       Object.assign(state, { region: mapRegion, manual: null, selected: null, group: null });
       drawMap();
       drawDetails();
@@ -411,7 +462,7 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
 
   const resize = new ResizeObserver(drawMap);
   resize.observe(stage);
-  refresh();
+  setScope();
   return () => {
     root.onclick = null;
     resize.disconnect();

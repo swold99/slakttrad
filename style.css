@@ -568,9 +568,15 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 }
 .atlas-scale { left: .65rem; display: flex; align-items: center; gap: .4rem; }
 .atlas-scale span { height: 5px; border: solid currentColor; border-width: 0 1px 1px; }
-.atlas-key { right: .65rem; display: flex; gap: .75rem; }
+.atlas-key { right: .65rem; display: flex; flex-wrap: wrap; gap: .2rem .65rem; max-width: 62%; }
+.side-d { --side: #5e6e3d; --side-soft: #e7ebd8; --side-ink: #46532d; }
+.atlas-key[hidden] { display: none; }
 .atlas-key span { display: inline-flex; gap: .25rem; align-items: center; }
 .atlas-key span::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--side); }
+.atlas-unmapped { margin-top: 1rem; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.atlas-unmapped summary { cursor: pointer; font-weight: 650; }
+.atlas-unmapped ul { margin: .45rem 0 0; padding-left: 1.15rem; }
+.atlas-unmapped li + li { margin-top: .25rem; }
 .atlas-time { padding: .65rem .85rem .75rem; border-top: 1px solid var(--line); }
 .atlas-time-head { display: flex; flex-wrap: wrap; gap: .3rem .6rem; justify-content: space-between; align-items: center; }
 .atlas-time-head h2, .atlas-details-head h2 { margin: 0; font: 600 1.25rem/1.1 var(--serif); }

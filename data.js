@@ -450,6 +450,56 @@ window.SLAKT = {
   // Kartan läser också födelse- och dödsorter från personposterna ovan.
   // Kompletterande notiser: [kartpunkt, år, händelse, uppgift, del av källans titel].
   "mapEvents": {
+    "vara-bengt-andersson": [
+      ["naum", 1830, "Bostad före flytt", "Kom från Naum till Hälleberg", "Hällum AI:4, Bengt"],
+      ["hallum", 1833, "Familjens bostad", "Hälleberg vid sonen Svantes födelse", "Svantes födelse och dop"],
+      ["vara", 1835, "Inflyttning", "Flyttade från Hällum till Tomten", "familjens inflyttning från Hällum"]
+    ],
+    "vara-katrina-svensdotter": [
+      ["larv", 1830, "Bostad före flytt", "Kom från Larv till Hälleberg", "Hällum AI:4, Catharina"],
+      ["hallum", 1833, "Familjens bostad", "Hälleberg vid sonen Svantes födelse", "Svantes födelse och dop"],
+      ["vara", 1835, "Inflyttning", "Flyttade från Hällum till Tomten", "familjens inflyttning från Hällum"]
+    ],
+    "halvas-maria-pettersdotter": [
+      ["levene", 1834, "Bostad före flytt", "Flyttade från Hagen i Levene till Tengene pastorat", "flyttar från Hagen till Tengene"],
+      ["hyringa", 1834, "Inflyttning", "Flyttade till Stommen i Hyringa", "Maria flyttar till Stommen"],
+      ["hyringa", 1836, "Inflyttning", "Flyttade till Örlanda", "Maria och Johannes i Örlanda"],
+      ["ryda", 1842, "Inflyttning", "Flyttade till Åsen Kronogården i Halvås", "änkan Maria flyttar in"],
+      ["ryda", 1860, "Bostad", "Åsen Kronogården i folkräkningen", "Folkräkningen 1860"]
+    ],
+    "hyringa-petter-larsson-hurtig": [["hyringa", 1815, "Familjens bostad", "Örlanda i Majas födelsenotis", "Majas födelse 1 juli 1815"]],
+    "hyringa-annika-jonsdotter-hurtig": [["hyringa", 1815, "Familjens bostad", "Örlanda i Majas födelsenotis", "Majas födelse 1 juli 1815"]],
+    "eling-johannes-olofsson-stommen": [["eling", 1819, "Inflyttning", "Flyttade till Stommen i Eling", "Eling AI:5, Stommen"]],
+    "s40": [
+      ["eling", 1854, "Inflyttning", "Flyttade från Galmetorp till Eling", "Eling AI:6, Stommen"],
+      ["remmene", 1876, "Familjens bostad", "Remmene vid dottern Hilda Marias födelse", "Remmene födelsebok 1876"],
+      ["malma", 1880, "Inflyttning", "Flyttade från Remmene till Gerboda", "Malma husförhörslängd 1872–1880"]
+    ],
+    "s41": [
+      ["remmene", 1876, "Familjens bostad", "Remmene vid dottern Hilda Marias födelse", "Remmene födelsebok 1876"],
+      ["malma", 1880, "Inflyttning", "Flyttade från Remmene till Gerboda", "Malma husförhörslängd 1872–1880"]
+    ],
+    "ryda-britta-andersdotter-attorp": [["ryda", 1824, "Bostad", "Nosegården vid vigseln med Johannes Larsson", "Johannes och Britas vigsel"]],
+    "n100": [
+      ["eda", 1837, "Bostad före flytt", "Flyttade med familjen från Eda till Ullern", "inflyttning från Eda till Ullern"],
+      ["ullern-sor-odal", 1837, "Inflyttning", "Kom från Eda med familjen", "inflyttning från Eda till Ullern"],
+      ["ullermoen", 1865, "Bostad", "Familjen i folkräkningen", "Folkräkningen 1865, Ullermoen"]
+    ],
+    "n101": [
+      ["ullermoen", 1865, "Bostad", "Familjen i folkräkningen", "Folkräkningen 1865, Ullermoen"],
+      ["sor-odal", 1875, "Bostad", "Änka i Delbæk enligt folkräkningen", "Folkräkningen 1875, Delbæk"]
+    ],
+    "ole-severin-gundersen": [
+      ["ugland-fjaere", 1865, "Bostad", "Østre Ugland i folkräkningen", "Folkräkningen 1865"],
+      ["hisoy", 1920, "Bostad", "Verkstadsarbetare i folkräkningen", "Folkräkningen 1920: Ole på Hisøy"]
+    ],
+    "salthammer-hans-georg-dahl": [["vadsoe", 1875, "Bostad", "Familjen i folkräkningen", "Folkräkningen 1875, Vadsø"]],
+    "coliver-sylthe": [
+      ["molde", 1920, "Bostad", "Hotellbud i folkräkningen", "Oliver i folkräkningen 1920"],
+      ["kopenhamn", 1928, "Studier", "Konstakademien 1928–1929", "Norsk kunstnerleksikon"],
+      ["kristiansund", "ca 1944", "Yrke", "Gesällbrev som fotograf", "Norsk kunstnerleksikon"],
+      ["stockholm", 1955, "Vistelse", "Uppges ha vistats i Stockholm", "Norsk kunstnerleksikon"]
+    ],
     "s10": [
       ["ryda", 1920, "Inflyttning", "Från Erska till Måns Tubbesgården i Åsen", "Måns Tubbesgården"],
       ["ryda", 1930, "Bostad", "Folkräkningen", "Folkräkningen 1930"],
@@ -473,10 +523,10 @@ window.SLAKT = {
     "s129": [["tiarp", 1814, "Bostad", "Tiarp vid sonen Lars födelse", "Tiarp födelse- och dopbok"]],
     "s130": [["asle", 1812, "Bostad", "Hofmansgården vid dottern Kerstins födelse", "Åsle födelse- och dopbok"]],
     "s131": [["asle", 1812, "Bostad", "Hofmansgården vid dottern Kerstins födelse", "Åsle födelse- och dopbok"]],
-    "n14": [["oslo", 1948, "Vigsel", "Gamle Aker", "vigseln 1948"]],
+    "n14": [["gamle-aker", 1948, "Vigsel", "Gamle Aker i Oslo", "vigseln 1948"]],
     "n15": [
       ["arendal", 1920, "Bostad", "Havstad i folkräkningen", "Folkräkningen 1920"],
-      ["oslo", 1948, "Vigsel", "Gamle Aker", "vigseln 1948"],
+      ["gamle-aker", 1948, "Vigsel", "Gamle Aker i Oslo", "vigseln 1948"],
       ["baerum", 2004, "Bostadskommun", "Dödsregistret anger Bærum", "dödsregistret"],
       ["baerum", null, "Bostad", "Sandvika enligt släktens anteckningar"]
     ],
