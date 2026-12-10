@@ -39,6 +39,26 @@ en privat utgåva med allt ifyllt:
 
 Bygg om efter varje ändring i `data.js` eller `privat/familj.js`.
 
+### Arbeta på flera datorer
+
+`familj/kallmaterial.age` innehåller `familj.js`, `losenord.txt` och `salt.txt`
+krypterade med en separat [age-nyckel](https://github.com/FiloSottile/age).
+Samma Git-repo innehåller både det krypterade källmaterialet och den publika sidan.
+
+1. Installera age 1.3 eller senare. På macOS med Homebrew kan du köra
+   `brew install age`.
+2. Kopiera originalnyckeln via en säker kanal till
+   `~/.config/slakttrad/age-key.txt` på datorn. Förvara nyckeln utanför repot.
+3. Hämta senaste versionen med `git pull --rebase`.
+4. Kör `node synka-privat.mjs import` för att återställa filerna i `privat/`.
+   Om lokala filer skiljer sig från arkivet, spara dina ändringar innan du kör
+   `node synka-privat.mjs import --replace`.
+
+Efter ändringar i de privata källfilerna kör du `node synka-privat.mjs export`.
+Committa `familj/kallmaterial.age` tillsammans med övriga ändringar enligt
+arbetsflödet i [AGENTS.md](AGENTS.md). Kör `node bygg-privat.mjs` för att återskapa den lokala
+HTML-filen och bygga om den lösenordsskyddade sidan.
+
 ### Lösenordsskyddad version på nätet
 
 1. Skriv lösenordet i `privat/losenord.txt` (pushas aldrig). Stora/små bokstäver
