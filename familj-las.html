@@ -15,6 +15,9 @@
     background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { width: min(100%, 27rem); background: var(--card); border: 1px solid #ddd3c1; border-radius: 22px; padding: clamp(1.4rem, 5vw, 2.2rem);
     box-shadow: 0 28px 60px -34px rgb(60 40 20 / .55); }
+  .edition-language { display: flex; justify-content: flex-end; margin-bottom: .35rem; }
+  .edition-language select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 2.75rem; padding: 0 .6rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   svg { width: 3.2rem; height: 3.2rem; display: block; margin-bottom: .8rem; }
   h1 { margin: 0 0 .4rem; font: 600 2rem/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
   p { margin: 0 0 1.2rem; color: #4a4138; }
@@ -37,22 +40,30 @@
 </head>
 <body>
 <main>
+  <div class="edition-language">
+    <label class="sr-only" for="language" data-i18n>Språk</label>
+    <select id="language" data-language-select>
+      <option value="sv" lang="sv">Svenska</option>
+      <option value="nb" lang="nb">Norsk bokmål</option>
+    </select>
+  </div>
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 28A14 14 0 0 1 30 28Z" fill="#ebe3d3"/><path d="M16 28 4.2 20.4A14 14 0 0 1 16 14Z" fill="#305e8a"/><path d="M16 28 27.8 20.4A14 14 0 0 0 16 14Z" fill="#a3402f"/><circle cx="16" cy="28" r="5" fill="#2b241e"/></svg>
-  <h1>Familjens version</h1>
-  <p>Här finns hela släktträdet, även de som lever i dag. Skriv lösenordet som du har fått av Simon.</p>
+  <h1 data-i18n>Familjens version</h1>
+  <p data-i18n>Här finns hela släktträdet, även de som lever i dag. Skriv lösenordet som du har fått av Simon.</p>
   <form id="f" autocomplete="on">
     <input type="text" name="username" value="familjen" autocomplete="username" hidden>
-    <label for="pw">Lösenord</label>
+    <label for="pw" data-i18n>Lösenord</label>
     <div class="row">
       <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
       <button type="button" class="show" id="show">Visa</button>
     </div>
-    <label class="remember"><input type="checkbox" id="remember" checked> Kom ihåg mig på den här enheten</label>
-    <button type="submit" id="go">Öppna släktträdet</button>
+    <label class="remember"><input type="checkbox" id="remember" checked> <span data-i18n>Kom ihåg mig på den här enheten</span></label>
+    <button type="submit" id="go" data-i18n>Öppna släktträdet</button>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </form>
-  <p class="foot">Utan lösenord kan du se <a href="../">den publika versionen</a>, där nu levande personer visas utan namn.</p>
+  <p class="foot"><span data-i18n>Utan lösenord kan du se</span> <a href="../" data-i18n>den publika versionen</a><span data-i18n>, där nu levande personer visas utan namn.</span></p>
 </main>
+<script src="../sprak.js?v=1"></script>
 <script>
 'use strict';
 const PAYLOAD = /*PAYLOAD*/null;
@@ -74,12 +85,27 @@ async function derive(pw) {
 }
 
 const msg = document.getElementById('msg'), go = document.getElementById('go'), pw = document.getElementById('pw');
-document.getElementById('show').addEventListener('click', e => {
-  const shown = pw.type === 'text'; pw.type = shown ? 'password' : 'text'; e.target.textContent = shown ? 'Visa' : 'Dölj'; pw.focus();
+// Mallen kan också öppnas direkt, före bygget.
+const tr = window.SLAKT_LANG?.tr || (value => value);
+const show = document.getElementById('show');
+let message = '';
+function setMessage(value) {
+  message = value;
+  msg.textContent = tr(message);
+}
+function updateShow() {
+  show.textContent = tr(pw.type === 'text' ? 'Dölj' : 'Visa');
+}
+window.SLAKT_LANG?.bind(() => { updateShow(); setMessage(message); });
+updateShow();
+show.addEventListener('click', () => {
+  pw.type = pw.type === 'text' ? 'password' : 'text';
+  updateShow();
+  pw.focus();
 });
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
-  go.disabled = true; msg.className = 'msg'; msg.textContent = 'Låser upp …';
+  go.disabled = true; msg.className = 'msg'; setMessage('Låser upp …');
   try {
     const key = await derive(pw.value);
     if (document.getElementById('remember').checked) {
@@ -89,24 +115,24 @@ document.getElementById('f').addEventListener('submit', async e => {
   } catch {
     go.disabled = false;
     msg.className = 'msg err';
-    msg.textContent = 'Lösenordet stämmer inte. Kontrollera stavningen och försök igen. Stora och små bokstäver spelar ingen roll.';
+    setMessage('Lösenordet stämmer inte. Kontrollera stavningen och försök igen. Stora och små bokstäver spelar ingen roll.');
     pw.select();
   }
 });
 
 // redan upplåst tidigare på den här enheten?
 (async () => {
-  if (!PAYLOAD) { msg.textContent = 'Det här är en mall. Sidan byggs med node bygg-privat.mjs.'; go.disabled = true; return; }
-  if (!window.crypto?.subtle) { msg.className = 'msg err'; msg.textContent = 'Den här webbläsaren är för gammal för att öppna sidan.'; go.disabled = true; return; }
+  if (!PAYLOAD) { setMessage('Det här är en mall. Sidan byggs med node bygg-privat.mjs.'); go.disabled = true; return; }
+  if (!window.crypto?.subtle) { msg.className = 'msg err'; setMessage('Den här webbläsaren är för gammal för att öppna sidan.'); go.disabled = true; return; }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY_STORE) || 'null');
     if (saved && saved.salt === PAYLOAD.salt) {
-      msg.textContent = 'Öppnar …';
+      setMessage('Öppnar …');
       const key = await crypto.subtle.importKey('raw', b64(saved.key), 'AES-GCM', false, ['decrypt']);
       await open(key);
       return;
     }
-  } catch { try { localStorage.removeItem(KEY_STORE); } catch {} msg.textContent = ''; }
+  } catch { try { localStorage.removeItem(KEY_STORE); } catch {} setMessage(''); }
   pw.focus();
 })();
 </script>

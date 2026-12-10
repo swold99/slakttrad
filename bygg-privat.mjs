@@ -18,6 +18,7 @@ if (!existsSync(new URL(PRIV_FILE, import.meta.url))) {
 }
 
 const data = read('data.js'), priv = read(PRIV_FILE), app = read('app.js'), css = read('style.css');
+const language = read('sprak.js');
 const mapData = read('karta-data.js'), map = read('karta.js');
 
 const pdfFonts = ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf'].map(name =>
@@ -42,14 +43,14 @@ for (const r of P.add || []) for (const par of r.parents || []) if (!ids.has(par
 if (problems.length) { console.error('Fel i ' + PRIV_FILE + ':\n  ' + problems.join('\n  ')); process.exit(1); }
 
 const inline = s => s.replace(/<\/script/gi, '<\\/script');
-const scripts = [data, priv, mapData + map, ...pdfAssets, app]
+const scripts = [language, data, priv, mapData + map, ...pdfAssets, app]
   .map(source => `<script>\n${inline(source)}\n</script>`).join('\n');
 let html = read('index.html')
   .replace(/<link rel="stylesheet" href="style\.css(\?[^"]*)?">/, () => `<style>\n${css}\n</style>`)
-  .replace(/\s*<script src="(data|karta-data|karta|skriv-ut|app)\.js(\?[^"]*)?" defer><\/script>/g, '')
+  .replace(/\s*<script src="(sprak|data|karta-data|karta|skriv-ut|app)\.js(\?[^"]*)?" defer><\/script>/g, '')
   .replace(/<title>[^<]*<\/title>/, '<title>Simons släkt – privat familjeutgåva</title>\n<meta name="robots" content="noindex, nofollow">')
-  .replace('<body>', '<body>\n<div class="priv-banner"><b>Privat familjeutgåva.</b> Innehåller namn på levande personer – dela bara inom familjen.</div>')
-  .replace(/<p><b>Simons släkt\.<\/b>[^<]*<\/p>/, '<p><b>Simons släkt – privat familjeutgåva.</b> Innehåller namn och årtal för levande personer. Dela bara inom familjen.</p>')
+  .replace('<body>', '<body>\n<div class="priv-banner"><b data-i18n>Privat familjeutgåva.</b> <span data-i18n>Innehåller namn på levande personer – dela bara inom familjen.</span></div>')
+  .replace(/<p id="edition-footer">.*?<\/p>/, '<p id="edition-footer"><b data-i18n>Simons släkt – privat familjeutgåva.</b> <span data-i18n>Innehåller namn och årtal för levande personer. Dela bara inom familjen.</span></p>')
   .replace('</body>', () => scripts + '\n</body>');
 
 writeFileSync(new URL(OUT, import.meta.url), html);

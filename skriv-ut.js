@@ -2,6 +2,9 @@
 (() => {
 'use strict';
 
+const language = window.SLAKT_LANG;
+const { tr } = language;
+
 const assetRoot = new URL('vendor/pdf/', document.currentScript.src || location.href);
 const fontFiles = ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf'];
 let resources;
@@ -117,13 +120,13 @@ function facts(positions, person) {
     .sort((a, b) => a.year - b.year);
   const earliest = dated[0]?.entry;
   const out = [{
-    title: 'Längst bak i trädet',
-    value: 'Generation ' + deepest.generation,
-    detail: label(deepest.p, deepest.role) + (deepest.certain ? '' : ' (osäker länk)')
+    title: tr('Längst bak i trädet'),
+    value: tr('Generation ') + deepest.generation,
+    detail: label(deepest.p, deepest.role) + (deepest.certain ? '' : tr(' (osäker länk)'))
   }];
   if (earliest) out.push({
-    title: 'Tidigast född enligt uppgifterna', value: years(earliest.p)[0],
-    detail: label(earliest.p, earliest.role) + (earliest.certain ? '' : ' (osäker länk)')
+    title: tr('Tidigast född enligt uppgifterna'), value: years(earliest.p)[0],
+    detail: label(earliest.p, earliest.role) + (earliest.certain ? '' : tr(' (osäker länk)'))
   });
 
   // Åldrar gäller registrerade förälder-barn-länkar med kända födelseår.
@@ -141,16 +144,16 @@ function facts(positions, person) {
   if (ages.length) {
     const youngestMax = Math.min(...ages.map(a => a.max));
     const oldestMin = Math.max(...ages.map(a => a.min));
-    for (const [heading, candidates, sort] of [
-      ['Yngst när ett barn föddes', ages.filter(a => a.min <= youngestMax), (a, b) => a.min - b.min || a.max - b.max],
-      ['Äldst när ett barn föddes', ages.filter(a => a.max >= oldestMin), (a, b) => b.max - a.max || b.min - a.min]
+    for (const [heading, tiedHeading, candidates, sort] of [
+      [tr('Yngst när ett barn föddes'), tr('Bland de yngsta vid ett barns födelse'), ages.filter(a => a.min <= youngestMax), (a, b) => a.min - b.min || a.max - b.max],
+      [tr('Äldst när ett barn föddes'), tr('Bland de äldsta vid ett barns födelse'), ages.filter(a => a.max >= oldestMin), (a, b) => b.max - a.max || b.min - a.min]
     ]) {
       const first = candidates.sort(sort)[0];
       const childLabel = first.child.generation ? label(first.child.p, first.child.role) : 'du';
       out.push({
-        title: candidates.length > 1 ? 'Bland de ' + (heading.startsWith('Yngst') ? 'yngsta' : 'äldsta') + ' vid ett barns födelse' : heading,
+        title: candidates.length > 1 ? tiedHeading : heading,
         value: first.min === first.max ? first.min + ' år' : first.min + '-' + first.max + ' år',
-        detail: label(first.entry.p, first.entry.role) + ' · när ' + childLabel + ' föddes',
+        detail: tr('{0} · när {1} föddes', label(first.entry.p, first.entry.role), childLabel),
         age: true
       });
     }
@@ -207,17 +210,17 @@ function footer(doc, draw, edition) {
   for (let page = 1; page <= count; page++) {
     doc.setPage(page);
     draw.rule(margin, 282, 194, 282);
-    draw.write('Simons släkt  /  ' + edition, margin, 287, 8, 'normal', muted);
+    draw.write(tr('Simons släkt  /  ') + edition, margin, 287, 8, 'normal', muted);
     draw.font(8, 'normal', muted);
     doc.text(page + ' / ' + count, 194, 287, { align: 'right' });
   }
 }
 
 function heading(draw, title, { p, life }, extra, continuation = false) {
-  draw.write('SIMONS SLÄKT', margin, 20, 9, 'bold', teal);
+  draw.write(tr('SIMONS SLÄKT'), margin, 20, 9, 'bold', teal);
   const titleY = 33;
   draw.write(title, margin, titleY, continuation ? 23 : 29, 'bold');
-  const name = draw.wrap([p.name, life].filter(Boolean).join(' · '), width, 15, 'bold');
+  const name = draw.wrap([p.private ? tr(p.name) : p.name, life].filter(Boolean).join(' · '), width, 15, 'bold');
   draw.write(name, margin, 44, 15, 'bold', rust);
   const noteY = 44 + (name.length - 1) * 6.6;
   if (extra) draw.write(extra, margin, noteY + 8, 10, 'normal', muted);
@@ -226,7 +229,7 @@ function heading(draw, title, { p, life }, extra, continuation = false) {
 
 function fullList(doc, draw, positions) {
   const [start] = positions;
-  let y = heading(draw, 'Fullständig anlista', start, 'Utgångspunkt nr 1  /  Far 2, mor 3');
+  let y = heading(draw, tr('Fullständig anlista'), start, tr('Utgångspunkt nr 1  /  Far 2, mor 3'));
   const groups = new Map();
   for (const entry of positions.slice(1)) {
     if (!groups.has(entry.generation)) groups.set(entry.generation, new Map());
@@ -236,29 +239,29 @@ function fullList(doc, draw, positions) {
     group.set(entry.p.id, entries);
   }
   if (!groups.size) {
-    draw.write('Inga anor finns registrerade för den här personen ännu.', margin, y, 12);
+    draw.write(tr('Inga anor finns registrerade för den här personen ännu.'), margin, y, 12);
     return;
   }
   const containsUncertain = positions.some(entry => !entry.certain);
-  const explanation = 'En fars nummer är dubbelt barnets nummer. En mors nummer är dubbelt plus ett.'
-    + (containsUncertain ? ' * markerar en osäker länk på vägen.' : '');
+  const explanation = tr('En fars nummer är dubbelt barnets nummer. En mors nummer är dubbelt plus ett.')
+    + (containsUncertain ? tr(' * markerar en osäker länk på vägen.') : '');
   const lines = draw.wrap(explanation, width, 9);
   draw.write(lines, margin, y, 9, 'normal', muted);
   y += lines.length * 4 + 8;
 
   const startGeneration = (generation, continued = false) => {
-    draw.write('Generation ' + generation + (continued ? ' (forts.)' : ''), margin, y, 15, 'bold', teal);
+    draw.write(tr('Generation ') + generation + (continued ? ' (forts.)' : ''), margin, y, 15, 'bold', teal);
     y += 7;
-    draw.write('NR OCH SLÄKTSKAP', margin, y, 8, 'bold', muted);
-    draw.write('NAMN', 91, y, 8, 'bold', muted);
-    draw.write('FÖDD', 154, y, 8, 'bold', muted);
-    draw.write('DÖD', 174, y, 8, 'bold', muted);
+    draw.write(tr('NR OCH SLÄKTSKAP'), margin, y, 8, 'bold', muted);
+    draw.write(tr('NAMN'), 91, y, 8, 'bold', muted);
+    draw.write(tr('FÖDD'), 154, y, 8, 'bold', muted);
+    draw.write(tr('DÖD'), 174, y, 8, 'bold', muted);
     draw.rule(margin, y + 2.5, 194, y + 2.5);
     y += 9;
   };
   const next = () => {
     doc.addPage();
-    y = heading(draw, 'Fullständig anlista', start, '', true);
+    y = heading(draw, tr('Fullständig anlista'), start, '', true);
   };
   for (const [generation, group] of groups) {
     if (y + 29 > bottom) next();
@@ -285,7 +288,7 @@ function fullList(doc, draw, positions) {
 }
 
 function miniTree(draw, positions, y) {
-  draw.write('Närmast i trädet', margin, y, 15, 'bold', teal);
+  draw.write(tr('Närmast i trädet'), margin, y, 15, 'bold', teal);
   y += 5;
   const byNumber = new Map(positions.map(entry => [Number(entry.number), entry]));
   const nodes = [];
@@ -296,9 +299,9 @@ function miniTree(draw, positions, y) {
       const entry = byNumber.get(number);
       if (!entry) continue;
       const x = margin + (i + 0.5) * width / count;
-      const name = number === 1 ? entry.p.name : label(entry.p, entry.role);
+      const name = number === 1 ? (entry.p.private ? tr(entry.p.name) : entry.p.name) : label(entry.p, entry.role);
       const lines = draw.wrap(name, w - 6, 9, 'bold');
-      const detail = [number === 1 || entry.p.private ? '' : entry.role, entry.life, entry.certain ? '' : 'Osäker länk'].filter(Boolean).join(' · ');
+      const detail = [number === 1 || entry.p.private ? '' : entry.role, entry.life, entry.certain ? '' : tr('Osäker länk')].filter(Boolean).join(' · ');
       const below = draw.wrap(detail, w - 6, 8);
       row.push({ number, x, y: rowY, w, lines, below });
     }
@@ -329,7 +332,7 @@ function miniTree(draw, positions, y) {
 
 function factCards(draw, items, y) {
   if (!items.length) return y;
-  draw.write('Upptäckter i din släkt', margin, y, 15, 'bold', teal);
+  draw.write(tr('Upptäckter i din släkt'), margin, y, 15, 'bold', teal);
   y += 5;
   for (let i = 0; i < items.length; i += 2) {
     const row = items.slice(i, i + 2).map(item => ({
@@ -347,7 +350,7 @@ function factCards(draw, items, y) {
     y += h + 4;
   }
   if (items.some(item => item.age)) {
-    draw.write('Åldrar gäller kända födelseår. Intervall visar att ett exakt datum saknas.', margin, y + 1.5, 8, 'normal', muted);
+    draw.write(tr('Åldrar gäller kända födelseår. Intervall visar att ett exakt datum saknas.'), margin, y + 1.5, 8, 'normal', muted);
     y += 8;
   }
   return y + 5;
@@ -378,7 +381,7 @@ function placeMap(doc, draw, places, y) {
   ctx.lineWidth = 0.23 / scale;
   ctx.stroke(new Path2D(geometry.borders.join('')));
 
-  draw.write('Platser i din släkt', margin, y, 15, 'bold', teal);
+  draw.write(tr('Platser i din släkt'), margin, y, 15, 'bold', teal);
   doc.addImage(canvas.toDataURL('image/png'), 'PNG', margin, top, mapWidth, mapHeight);
   const dots = places.map(p => ({ ...p, x: margin + offsetX + p.x * scale, y: top + offsetY + p.y * scale }));
   const numbered = [];
@@ -396,7 +399,7 @@ function placeMap(doc, draw, places, y) {
     draw.write(text, margin + mapWidth + 5, keyY, 9);
     keyY += Math.max(text.length * 3.9 + 2, 8);
   });
-  draw.write('Kartpunkter: GeoNames och Kartverket. Kartunderlag: Natural Earth.', margin, top + mapHeight + 5, 8, 'normal', muted);
+  draw.write(tr('Kartpunkter: GeoNames och Kartverket. Kartunderlag: Natural Earth.'), margin, top + mapHeight + 5, 8, 'normal', muted);
   return top + mapHeight + 15;
 }
 
@@ -404,11 +407,11 @@ function summary(doc, draw, positions, person, places, stories) {
   const [start] = positions;
   const unique = new Set(positions.slice(1).map(entry => entry.p.id)).size;
   const generations = positions.at(-1).generation;
-  const count = unique ? unique + (unique === 1 ? ' registrerad ana' : ' registrerade anor')
-    + '  /  ' + generations + (generations === 1 ? ' generation' : ' generationer') : '';
-  let y = heading(draw, 'Din släktöversikt', start, count);
+  const count = unique ? unique + (unique === 1 ? tr(' registrerad ana') : tr(' registrerade anor'))
+    + '  /  ' + generations + (generations === 1 ? tr(' generation') : tr(' generationer')) : '';
+  let y = heading(draw, tr('Din släktöversikt'), start, count);
   if (!unique) {
-    draw.write('Inga anor finns registrerade för den här personen ännu.', margin, y, 12);
+    draw.write(tr('Inga anor finns registrerade för den här personen ännu.'), margin, y, 12);
     return;
   }
   const next = title => {
@@ -418,7 +421,7 @@ function summary(doc, draw, positions, person, places, stories) {
   y = miniTree(draw, positions, y);
   y = factCards(draw, facts(positions, person), y);
   if (places.length) {
-    if (y + 79 > bottom) next(stories.length ? 'Platser och berättelser' : 'Din släktöversikt');
+    if (y + 79 > bottom) next(stories.length ? tr('Platser och berättelser') : tr('Din släktöversikt'));
     y = placeMap(doc, draw, places, y);
   }
 
@@ -435,9 +438,9 @@ function summary(doc, draw, positions, person, places, stories) {
     const height = 14 + title.length * 6 + connection.length * 4.4 + body.length * 4.9;
     if (y + height + (i === 0 ? 9 : 0) > bottom) {
       if (doc.getNumberOfPages() >= 2) break;
-      next('Berättelser ur arkiven');
+      next(tr('Berättelser ur arkiven'));
     } else if (i === 0) {
-      draw.write('Berättelser ur arkiven', margin, y, 15, 'bold', teal);
+      draw.write(tr('Berättelser ur arkiven'), margin, y, 15, 'bold', teal);
       y += 9;
     }
     draw.write(title, margin, y, 14, 'bold');
@@ -463,11 +466,11 @@ async function download(kind, { center, person, relation, places, stories, famil
   const positions = ancestry(center, person, relation);
   for (const entry of positions) entry.life = lifeYears(entry.p);
   const full = kind === 'complete';
-  doc.setProperties({ title: full ? 'Fullständig anlista' : 'Din släktöversikt', author: 'Simons släkt' });
-  doc.setLanguage('sv');
+  doc.setProperties({ title: full ? tr('Fullständig anlista') : tr('Din släktöversikt'), author: tr('Simons släkt') });
+  doc.setLanguage(language.lang);
   if (full) fullList(doc, draw, positions);
   else summary(doc, draw, positions, person, places, stories);
-  footer(doc, draw, family ? 'Familjeutgåva' : 'Publik utgåva');
+  footer(doc, draw, family ? tr('Familjeutgåva') : tr('Publik utgåva'));
   doc.save(full ? 'anlista.pdf' : 'slaktoversikt.pdf');
 }
 

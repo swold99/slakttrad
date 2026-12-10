@@ -4,39 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simons släkt – anor i Sverige och Norge</title>
-<meta name="description" content="Ett källbelagt släktträd med historiska grenar i Sverige och Norge.">
+<meta data-i18n-attr="content" name="description" content="Ett källbelagt släktträd med historiska grenar i Sverige och Norge.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f4eee2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 28A14 14 0 0 1 30 28Z' fill='%23f4eee2'/%3E%3Cpath d='M16 28 4.2 20.4A14 14 0 0 1 16 14Z' fill='%23305e8a'/%3E%3Cpath d='M16 28 27.8 20.4A14 14 0 0 0 16 14Z' fill='%23a3402f'/%3E%3Ccircle cx='16' cy='28' r='5' fill='%232b241e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=slaktkarta-2">
+<link rel="stylesheet" href="style.css?v=sprak-1">
+<script src="sprak.js?v=1" defer></script>
 <script src="data.js?v=sjatte-led-dodsdatum-2" defer></script>
 <script src="karta-data.js?v=slaktkarta-2" defer></script>
-<script src="karta.js?v=slaktkarta-2" defer></script>
-<script src="skriv-ut.js?v=oversikt-namn-artal-1" defer></script>
-<script src="app.js?v=slaktkarta-2" defer></script>
+<script src="karta.js?v=sprak-1" defer></script>
+<script src="skriv-ut.js?v=sprak-1" defer></script>
+<script src="app.js?v=sprak-1" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Hoppa till innehållet</a>
+<a data-i18n class="skip" href="#main">Hoppa till innehållet</a>
 
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#/">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 28A14 14 0 0 1 30 28Z" class="b-bg"/><path d="M16 28 4.2 20.4A14 14 0 0 1 16 14Z" class="b-s"/><path d="M16 28 27.8 20.4A14 14 0 0 0 16 14Z" class="b-n"/><circle cx="16" cy="28" r="5" class="b-c"/></svg>
-      <span><b>Simons släkt</b><small>Sverige · Norge</small></span>
+      <span><b data-i18n>Simons släkt</b><small>Sverige · Norge</small></span>
     </a>
     <div class="header-tools">
+      <label class="sr-only" for="language" data-i18n>Språk</label>
+      <select class="pill pill-language" id="language" data-language-select>
+        <option value="sv" lang="sv">Svenska</option>
+        <option value="nb" lang="nb">Norsk bokmål</option>
+      </select>
       <button type="button" id="viewer-btn" class="pill">Vem tittar?</button>
-      <button type="button" id="text-btn" class="pill" aria-pressed="false"><span aria-hidden="true" class="aa">A<b>A</b></span><span>Större text</span></button>
+      <button type="button" id="text-btn" class="pill" aria-pressed="false"><span aria-hidden="true" class="aa">A<b>A</b></span><span data-i18n>Större text</span></button>
     </div>
   </div>
-  <nav class="wrap tabs" aria-label="Huvudmeny">
-    <a href="#/" data-route="home">Start</a>
-    <a href="#/person" data-route="person">Släktträdet</a>
-    <a href="#/oversikt" data-route="fan">Översikt</a>
-    <a href="#/karta" data-route="map">Karta</a>
-    <a href="#/register" data-route="register">Alla personer</a>
-    <a href="#/berattelser" data-route="stories">Berättelser</a>
-    <a href="#/om" data-route="about">Om källorna</a>
+  <nav class="wrap tabs" data-i18n-attr="aria-label" aria-label="Huvudmeny">
+    <a data-i18n href="#/" data-route="home">Start</a>
+    <a data-i18n href="#/person" data-route="person">Släktträdet</a>
+    <a data-i18n href="#/oversikt" data-route="fan">Översikt</a>
+    <a data-i18n href="#/karta" data-route="map">Karta</a>
+    <a data-i18n href="#/register" data-route="register">Alla personer</a>
+    <a data-i18n href="#/berattelser" data-route="stories">Berättelser</a>
+    <a data-i18n href="#/om" data-route="about">Om källorna</a>
   </nav>
 </header>
 
@@ -49,17 +55,24 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p><b>Simons släkt.</b> En publik historisk utgåva. Nyare generationer visas utan namn. Källorna öppnas på arkivens egna webbplatser.</p>
-    <p>Hittar du ett fel eller vet du mer? Säg till Simon.</p>
+    <p id="edition-footer"><b data-i18n>Simons släkt.</b> <span data-i18n>En publik historisk utgåva. Nyare generationer visas utan namn. Källorna öppnas på arkivens egna webbplatser.</span></p>
+    <p data-i18n>Hittar du ett fel eller vet du mer? Säg till Simon.</p>
   </div>
 </footer>
 
 <dialog id="viewer-dialog" aria-labelledby="viewer-h">
   <form method="dialog" class="dialog-inner">
-    <h2 id="viewer-h">Vem tittar?</h2>
-    <p>Välj vem du är för att öppna din släktöversikt. Släktskapsorden i listan utgår från Simon.</p>
+    <div class="dialog-head">
+      <h2 id="viewer-h" data-i18n>Vem tittar?</h2>
+      <label class="sr-only" for="viewer-language" data-i18n>Språk</label>
+      <select class="pill pill-language" id="viewer-language" data-language-select>
+        <option value="sv" lang="sv">Svenska</option>
+        <option value="nb" lang="nb">Norsk bokmål</option>
+      </select>
+    </div>
+    <p data-i18n>Välj vem du är för att öppna din släktöversikt. Släktskapsorden i listan utgår från Simon.</p>
     <div id="viewer-choices" class="choices"></div>
-    <button type="button" class="linklike" data-close-dialog>Hoppa över</button>
+    <button type="button" class="linklike" data-close-dialog data-i18n>Hoppa över</button>
   </form>
 </dialog>
 </body>

@@ -6,6 +6,7 @@
 /* ------------------------------------------------------------------ data */
 
 const SRC = window.SLAKT;
+const { tr, bind: bindLanguage } = window.SLAKT_LANG;
 
 // Privat familjeutgåva: privat/familj.js (som aldrig pushas) fyller i namn och
 // årtal för nutida personer. Finns den inte, är allt som på den publika siten.
@@ -77,6 +78,8 @@ const store = {
   get(k) { try { return localStorage.getItem('slakt.' + k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem('slakt.' + k, v); } catch { /* privat läge */ } }
 };
+// Översätt bara de publika släktskapsetiketterna, inte de riktiga namnen.
+const personName = p => p.private ? tr(p.name) : p.name;
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function shortName(p) {
@@ -86,22 +89,22 @@ function shortName(p) {
 
 function lifeYears(p) {
   if (p.unknown) return '';
-  if (p.private) return p.born ? 'Född ' + p.born : '';
+  if (p.private) return p.born ? tr('Född ') + p.born : '';
   const born = p.born || p.bornDate?.slice(0, 4);
   const died = p.died || p.diedDate?.slice(0, 4);
-  if (born && died) return born === died ? 'Född och död ' + born : born + '–' + died;
-  if (born) return 'Född ' + born;
-  if (died) return 'Död ' + died;
+  if (born && died) return born === died ? tr('Född och död ') + born : born + '–' + died;
+  if (born) return tr('Född ') + born;
+  if (died) return tr('Död ') + died;
   return '';
 }
 
 function lifeShort(p) {
-  if (p.unknown) return 'Inte hittad ännu';
-  return lifeYears(p) || (p.private || p.living ? '' : 'Årtal saknas');
+  if (p.unknown) return tr('Inte hittad ännu');
+  return lifeYears(p) || (p.private || p.living ? '' : tr('Årtal saknas'));
 }
 
 const MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
-const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return tr('{0} {1} {2}', d, tr(MONTHS[m - 1]), y); };
 
 function ageText(p) {
   if (p.caution) return '';
@@ -109,14 +112,14 @@ function ageText(p) {
     const b = new Date(p.bornDate), d = new Date(p.diedDate);
     let years = d.getFullYear() - b.getFullYear();
     if (d.getMonth() < b.getMonth() || (d.getMonth() === b.getMonth() && d.getDate() < b.getDate())) years--;
-    if (years >= 1) return `blev ${years} år`;
+    if (years >= 1) return tr('blev {0} år', years);
     const days = Math.round((d - b) / 864e5);
-    return days < 45 ? `levde ${days} ${days === 1 ? 'dag' : 'dagar'}` : `levde ${Math.round(days / 30.4)} månader`;
+    return days < 45 ? `levde ${days} ${days === 1 ? 'dag' : tr('dagar')}` : tr('levde {0} månader', Math.round(days / 30.4));
   }
   if (!/^\d{4}$/.test(p.born || '') || !/^\d{4}$/.test(p.died || '')) return '';
   const a = +p.died - +p.born;
-  if (a <= 0) return 'dog före ett års ålder';
-  return `blev ${a - 1}–${a} år`;
+  if (a <= 0) return tr('dog före ett års ålder');
+  return tr('blev {0}–{1} år', a - 1, a);
 }
 
 function domainLabel(url) {
@@ -145,11 +148,13 @@ const VIEWERS = [
   { key: 'annan', id: null }
 ].filter(v => !v.id || (P[v.id] && !P[v.id].unknown));
 let viewer = null;
+
 function viewerLabel(v) {
-  if (!v.id) return 'Någon annan';
+  if (!v.id) return tr('Någon annan');
   const p = P[v.id];
   const year = yearOf(p);
-  return year ? `${p.name} (${year})` : p.name;
+  const name = personName(p);
+  return year ? `${name} (${year})` : name;
 }
 
 function setViewer(key, persist = true) {
@@ -163,6 +168,7 @@ const anchor = () => viewer?.id || ROOT;
 
 const pw = s => s === 'f' ? 'mor' : 'far';
 const gen = t => /[sxz]$/.test(t) ? t : t + 's';
+const partnerTerm = p => p.partnerWord ? tr(p.partnerWord) : p.sex === 'f' ? 'fru' : tr('man');
 
 function upTerm(steps) {
   const w = [];
@@ -170,7 +176,7 @@ function upTerm(steps) {
   return w.join('s ');
 }
 function downTerm(sexes) {
-  const c = s => s === 'f' ? 'dotter' : 'son';
+  const c = s => s === 'f' ? tr('dotter') : tr('son');
   if (sexes.length === 1) return c(sexes[0]);
   if (sexes.length === 2) return c(sexes[0]) + c(sexes[1]);
   return 'barnbarns' + 'barns'.repeat(sexes.length - 3) + 'barn';
@@ -211,13 +217,13 @@ function computeRel(id, a) {
   if (id in up) return { t: upTerm(up[id]) };
   if (id in dn) return { t: downTerm(dn[id]) };
   const me = P[a];
-  if (me.partners.includes(id)) return { t: p.partnerWord || (p.sex === 'f' ? 'fru' : 'man') };
+  if (me.partners.includes(id)) return { t: partnerTerm(p) };
   for (const sp of me.partners) {
     if (P[sp].unknown) continue;
     const u = ups(sp);
     if (id in u && id !== sp) {
       const st = u[id];
-      return { t: st.length === 1 ? 'svär' + pw(st[0]) : (P[sp].sex === 'f' ? 'frus ' : 'mans ') + upTerm(st) };
+      return { t: st.length === 1 ? tr('svär') + pw(st[0]) : (P[sp].sex === 'f' ? 'frus ' : tr('mans ')) + upTerm(st) };
     }
   }
   // syskon till en ana (egen eller partnerns)
@@ -226,7 +232,7 @@ function computeRel(id, a) {
     for (const sp of me.partners) {
       if (P[sp].unknown) continue;
       const u = ups(sp);
-      if (x in u) return { pre: P[sp].sex === 'f' ? 'frus ' : 'mans ', st: u[x], self: x === sp };
+      if (x in u) return { pre: P[sp].sex === 'f' ? 'frus ' : tr('mans '), st: u[x], self: x === sp };
     }
     return null;
   };
@@ -237,16 +243,16 @@ function computeRel(id, a) {
     const { pre, st } = info, f = p.sex === 'f';
     const parentsKnown = [p, P[sib]].every(person => person.parents.length === 2 && person.parents.every(parent => !P[parent].unknown));
     const half = parentsKnown && !isFullSibling(id, sib) ? 'halv' : '';
-    if (info.self) return { t: f ? 'svägerska' : 'svåger' };
-    if (!st.length) return { t: half + (f ? 'syster' : 'bror') };
+    if (info.self) return { t: f ? tr('svägerska') : tr('svåger') };
+    if (!st.length) return { t: half + (f ? tr('syster') : 'bror') };
     if (st.length === 1) return { t: pre + half + (st[0] === 'f' ? (f ? 'moster' : 'morbror') : (f ? 'faster' : 'farbror')) };
-    return { t: pre + upTerm(st) + 's ' + half + (f ? 'syster' : 'bror') };
+    return { t: pre + upTerm(st) + 's ' + half + (f ? tr('syster') : 'bror') };
   }
-  for (const par of p.parents) { const r = rel(par, a); if (r?.t) return { t: gen(r.t) + ' ' + (p.sex === 'f' ? 'dotter' : 'son') }; }
+  for (const par of p.parents) { const r = rel(par, a); if (r?.t) return { t: gen(r.t) + ' ' + (p.sex === 'f' ? tr('dotter') : tr('son')) }; }
   for (const pa of p.partners) {
     if (P[pa].unknown) continue;
     const r = rel(pa, a);
-    if (r?.t) return { t: gen(r.t) + ' ' + (p.partnerWord || (p.sex === 'f' ? 'fru' : 'man')) };
+    if (r?.t) return { t: gen(r.t) + ' ' + (partnerTerm(p)) };
   }
   return null;
 }
@@ -260,23 +266,26 @@ function relPhrase(id) {
   if (viewer?.id) {
     const r = rel(id, viewer.id);
     if (r?.self) return 'Du';
-    if (r?.t) return 'Din ' + r.t;
+    if (r?.t) {
+      const possessive = window.SLAKT_LANG.lang === 'nb' && /^barn(?:barns)+barn$/.test(r.t) ? 'Ditt ' : 'Din ';
+      return possessive + r.t;
+    }
   }
   const r = rel(id, ROOT);
-  if (r?.self) return viewer?.key === 'simon' ? 'Du' : 'Trädets utgångspunkt';
+  if (r?.self) return viewer?.key === 'simon' ? 'Du' : tr('Trädets utgångspunkt');
   return r?.t ? 'Simons ' + r.t : '';
 }
 
 function displayName(p) {
-  if (!p.private) return p.unknown ? 'Okänd' : p.name;
+  if (!p.private) return p.unknown ? tr('Okänd') : p.name;
   if (viewer?.id === p.id) return 'Du';
   if (p.id === ROOT) return 'Simon';
-  return viewer?.key === 'simon' ? p.name : 'Simons ' + p.name.toLowerCase();
+  return viewer?.key === 'simon' ? personName(p) : 'Simons ' + personName(p).toLowerCase();
 }
 
 function relLine(p) {
   if (p.private) {
-    if (viewer?.id === p.id) return p.id === ROOT ? 'Simon' : 'Simons ' + p.name.toLowerCase();
+    if (viewer?.id === p.id) return p.id === ROOT ? 'Simon' : 'Simons ' + personName(p).toLowerCase();
     if (!viewer?.id || viewer.key === 'simon') return '';
   }
   return relPhrase(p.id);
@@ -331,7 +340,7 @@ const ICON = {
   search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
 ICON.living = ICON.private;
-const statusChip = (st, withText = true) => `<span class="chip st-${st}">${ICON[st]}${withText ? `<span>${STATUS[st].label}</span>` : `<span class="sr-only">${STATUS[st].label}</span>`}</span>`;
+const statusChip = (st, withText = true) => `<span class="chip st-${st}">${ICON[st]}${withText ? `<span>${tr(STATUS[st].label)}</span>` : `<span class="sr-only">${tr(STATUS[st].label)}</span>`}</span>`;
 
 /* ----------------------------------------------------------------- cards */
 
@@ -357,11 +366,11 @@ function card(id, opts = {}) {
 
 /* ---------------------------------------------------------------- search */
 
-function searchBox(id, placeholder = 'Skriv ett namn eller en ort') {
+function searchBox(id, placeholder = tr('Skriv ett namn eller en ort')) {
   return `<div class="finder" data-finder>
-    <label for="${id}" class="finder-label">${ICON.search}<span>Hitta en person</span></label>
+    <label for="${id}" class="finder-label">${ICON.search}<span>${tr('Hitta en person')}</span></label>
     <input id="${id}" type="search" autocomplete="off" spellcheck="false" placeholder="${placeholder}" aria-describedby="${id}-hint">
-    <span id="${id}-hint" class="sr-only">Resultaten visas under rutan.</span>
+    <span id="${id}-hint" class="sr-only">${tr('Resultaten visas under rutan.')}</span>
     <div class="finder-results" role="list" hidden></div>
   </div>`;
 }
@@ -381,7 +390,7 @@ function wireFinders(root) {
       out.hidden = !input.value.trim();
       out.innerHTML = res.length
         ? res.map(p => `<a role="listitem" href="#/person/${p.id}"><strong>${esc(p.name)}</strong><span>${esc(lifeShort(p))}${p.place ? ' · ' + esc(p.place) : ''}</span><em>${esc(relPhrase(p.id))}</em></a>`).join('')
-        : `<p class="finder-empty">Ingen träff på ”${esc(input.value.trim())}”. Prova en annan stavning, till exempel bara förnamnet.</p>`;
+        : `<p class="finder-empty">${tr('Ingen träff på ”{0}”. Prova en annan stavning, till exempel bara förnamnet.', esc(input.value.trim()))}</p>`;
     };
     input.addEventListener('input', update);
     input.addEventListener('keydown', e => {
@@ -407,74 +416,74 @@ function viewHome() {
   const oldest = Math.min(...historicPeople.map(yearOf).filter(Boolean));
   const gens = Math.max(...ALL.filter(p => p.ahnen && !p.unknown).map(p => p.gen));
   const me = anchor();
-  const greet = viewer?.greet || 'Välkommen till släktträdet';
+  const greet = tr(viewer?.greet || 'Välkommen till släktträdet');
   const stories = viewerStories().slice(0, 3);
-  const startLabel = viewer?.id ? 'Börja med dig själv' : 'Börja med Simon';
+  const startLabel = viewer?.id ? tr('Börja med dig själv') : tr('Börja med Simon');
   const startText = viewer?.id
-    ? 'Se dina föräldrar och gå vidare bakåt i tiden, ett steg i taget.'
-    : 'Simon står i mitten. Därifrån går du bakåt i tiden, ett steg i taget.';
+    ? tr('Se dina föräldrar och gå vidare bakåt i tiden, ett steg i taget.')
+    : tr('Simon står i mitten. Därifrån går du bakåt i tiden, ett steg i taget.');
   const door = (id, title, region, cls) => {
     const p = P[id];
     return `<a class="door ${cls}" href="#/person/${id}">
       <span class="door-kicker">${esc(region)}</span>
       <strong>${title}</strong>
-      <span>Börja hos ${esc(p.name)}, ${esc(relPhrase(id).replace(/^Din /, 'din ').replace(/^Simons /, 'Simons '))}.</span>
-      <span class="door-go">Öppna →</span></a>`;
+      <span>${tr('Börja hos {0}, {1}.', esc(p.name), esc(relPhrase(id).replace(/^Di(n|tt) /, match => match.toLowerCase())))}</span>
+      <span class="door-go">${tr('Öppna →')}</span></a>`;
   };
   return `
   <section class="hero">
     <div class="hero-text">
-      <p class="eyebrow">Anor i Sverige och Norge</p>
+      <p class="eyebrow">${tr('Anor i Sverige och Norge')}</p>
       <h1>${esc(greet)}</h1>
-      <p class="lead">Här finns ${historicPeople.length} personer ur släkten, från Västergötland till Ålesund. Den äldsta är född omkring ${oldest}, och den längsta linjen går ${gens} generationer bakåt.</p>
-      ${viewer?.id ? `<p class="viewer-note">Du tittar som <b>${esc(viewerLabel(viewer))}</b>. <button class="linklike" data-open-viewer>Byt</button></p>` : ''}
+      <p class="lead">${tr('Här finns {0} personer ur släkten, från Västergötland till Ålesund. Den äldsta är född omkring {1}, och den längsta linjen går {2} generationer bakåt.', historicPeople.length, oldest, gens)}</p>
+      ${viewer?.id ? `<p class="viewer-note">${tr('Du tittar som')} <b>${esc(viewerLabel(viewer))}</b>. <button class="linklike" data-open-viewer>${tr('Byt')}</button></p>` : ''}
     </div>
     <svg class="hero-art" viewBox="0 0 300 220" aria-hidden="true">${heroArt()}</svg>
   </section>
 
-  <section class="doors" aria-label="Var vill du börja?">
+  <section class="doors" aria-label="${tr('Var vill du börja?')}">
     <a class="door door-main" href="#/person/${me}">
-      <span class="door-kicker">Enklast att börja här</span>
+      <span class="door-kicker">${tr('Enklast att börja här')}</span>
       <strong>${startLabel}</strong>
       <span>${startText}</span>
-      <span class="door-go">Öppna →</span>
+      <span class="door-go">${tr('Öppna →')}</span>
     </a>
-    ${door('s8', 'Den svenska sidan', 'Västergötland', 'door-s')}
-    ${door('n12', 'Den norska sidan', 'Røyken · Ålesund · Aukra', 'door-n')}
+    ${door('s8', tr('Den svenska sidan'), 'Västergötland', 'door-s')}
+    ${door('n12', tr('Den norska sidan'), 'Røyken · Ålesund · Aukra', 'door-n')}
     <a class="door door-map" href="#/karta">
-      <span class="door-kicker">Karta och tidslinje</span>
-      <strong>Släktens platser</strong>
-      <span>Se var släktingarna föddes, bodde och dog.</span>
-      <span class="door-go">Öppna →</span></a>
+      <span class="door-kicker">${tr('Karta och tidslinje')}</span>
+      <strong>${tr('Släktens platser')}</strong>
+      <span>${tr('Se var släktingarna föddes, bodde och dog.')}</span>
+      <span class="door-go">${tr('Öppna →')}</span></a>
     <a class="door door-fan" href="#/oversikt">
-      <span class="door-kicker">Översikt</span>
-      <strong>${me === ROOT ? 'Hela släkten på en gång' : 'Din släktöversikt'}</strong>
-      <span>Se anor och nära släkt med den du har valt i mitten.</span>
-      <span class="door-go">Öppna →</span>
+      <span class="door-kicker">${tr('Översikt')}</span>
+      <strong>${me === ROOT ? tr('Hela släkten på en gång') : tr('Din släktöversikt')}</strong>
+      <span>${tr('Se anor och nära släkt med den du har valt i mitten.')}</span>
+      <span class="door-go">${tr('Öppna →')}</span>
     </a>
   </section>
 
   <section class="howto" aria-labelledby="howto-h">
-    <h2 id="howto-h">Så fungerar släktträdet</h2>
+    <h2 id="howto-h">${tr('Så fungerar släktträdet')}</h2>
     <ol>
-      <li><b>Tryck på ett namn</b> för att gå till den personen.</li>
-      <li><b>Föräldrarna står ovanför</b> och barnen nedanför. Uppåt är längre bakåt i tiden.</li>
-      <li><b>Knappen Tillbaka</b> tar dig ett steg tillbaka, precis som webbläsarens bakåtknapp.</li>
+      <li><b>${tr('Tryck på ett namn')}</b> ${tr('för att gå till den personen.')}</li>
+      <li><b>${tr('Föräldrarna står ovanför')}</b> ${tr('och barnen nedanför. Uppåt är längre bakåt i tiden.')}</li>
+      <li><b>${tr('Knappen Tillbaka')}</b> ${tr('tar dig ett steg tillbaka, precis som webbläsarens bakåtknapp.')}</li>
     </ol>
     ${searchBox('find-home')}
   </section>
 
   ${stories.length ? `<section class="stories" aria-labelledby="stories-h">
-    <h2 id="stories-h">Berättelser ur arkiven</h2>
+    <h2 id="stories-h">${tr('Berättelser ur arkiven')}</h2>
     ${storyGrid(stories)}
-    <p><a class="btn btn-ghost" href="#/berattelser">Till berättelserna</a></p>
+    <p><a class="btn btn-ghost" href="#/berattelser">${tr('Till berättelserna')}</a></p>
   </section>` : ''}
 
-  <section class="facts-strip" aria-label="Släkten i siffror">
-    <div><b>${historicPeople.length}</b><span>${PRIV ? 'personer' : 'historiska personer'}</span></div>
-    <div><b>${direct.length}</b><span>raka anor</span></div>
-    <div><b>${historicPeople.filter(p => p.sources.length).length}</b><span>med arkivkälla</span></div>
-    <div><b>${oldest}</b><span>äldsta födelseår</span></div>
+  <section class="facts-strip" aria-label="${tr('Släkten i siffror')}">
+    <div><b>${historicPeople.length}</b><span>${PRIV ? 'personer' : tr('historiska personer')}</span></div>
+    <div><b>${direct.length}</b><span>${tr('raka anor')}</span></div>
+    <div><b>${historicPeople.filter(p => p.sources.length).length}</b><span>${tr('med arkivkälla')}</span></div>
+    <div><b>${oldest}</b><span>${tr('äldsta födelseår')}</span></div>
   </section>`;
 }
 
@@ -519,7 +528,7 @@ function publicPortrait(p) {
   const src = PRIV ? `../${img.src}` : img.src;
   const credit = img.source ? `<a href="${esc(img.source)}" target="_blank" rel="noopener noreferrer">${esc(img.credit)}</a>` : esc(img.credit);
   const license = img.license ? ` · <a href="${esc(img.license.url)}" target="_blank" rel="noopener noreferrer">${esc(img.license.name)}</a>` : '';
-  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(src)}" alt="Porträtt av ${esc(img.name)}" width="${img.width || (p.id === 'coscar' ? 275 : 300)}" height="${img.height || (p.id === 'coscar' ? 365 : 350)}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${img.caption ? `<span>${esc(img.caption)}</span><br>` : ''}${credit}${license}</figcaption></figure>`;
+  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(src)}" alt="${tr('Porträtt av {0}', esc(img.name))}" width="${img.width || (p.id === 'coscar' ? 275 : 300)}" height="${img.height || (p.id === 'coscar' ? 365 : 350)}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${img.caption ? `<span>${esc(tr(img.caption))}</span><br>` : ''}${credit}${license}</figcaption></figure>`;
 }
 function viewPerson(id) {
   const p = P[id];
@@ -535,18 +544,18 @@ function viewPerson(id) {
   let trail = '';
   if (path.length > 1) {
     let items = path.map(trailItem);
-    if (items.length > 6) items = [...items.slice(0, 2), `<li class="trail-more"><button type="button" data-expand-trail aria-label="Visa hela kedjan">…</button></li>`, ...items.slice(-3)];
-    trail = `<nav class="trail" aria-label="Släktkedja"><span class="trail-label">${viewer?.id ? 'Så hänger ni ihop' : 'Från Simon'}:</span><ol data-full="${esc(JSON.stringify(path.map(trailItem)))}">${items.join('')}</ol></nav>`;
+    if (items.length > 6) items = [...items.slice(0, 2), `<li class="trail-more"><button type="button" data-expand-trail aria-label="${tr('Visa hela kedjan')}">…</button></li>`, ...items.slice(-3)];
+    trail = `<nav class="trail" aria-label="${tr('Släktkedja')}"><span class="trail-label">${viewer?.id ? tr('Så hänger ni ihop') : tr('Från Simon')}:</span><ol data-full="${esc(JSON.stringify(path.map(trailItem)))}">${items.join('')}</ol></nav>`;
   }
 
   // föräldrar
   const known = p.parents;
   let parents;
   if (!known.length) {
-    parents = `<div class="tier-empty">${p.private || p.unknown ? '' : 'Föräldrarna finns inte med i trädet ännu.'}</div>`;
+    parents = `<div class="tier-empty">${p.private || p.unknown ? '' : tr('Föräldrarna finns inte med i trädet ännu.')}</div>`;
   } else {
     parents = `<div class="tier-cards parents-${known.length}">${known.map(pid => card(pid, {
-      flag: p.tentative?.includes(pid) ? 'Sannolik förälder' : ''
+      flag: p.tentative?.includes(pid) ? tr('Sannolik förälder') : ''
     })).join('')}</div>`;
   }
 
@@ -557,50 +566,50 @@ function viewPerson(id) {
   const children = p.children;
 
   const facts = [];
-  if (p.private && p.born) facts.push(['Född', esc(p.born)]);
+  if (p.private && p.born) facts.push([tr('Född'), esc(p.born)]);
   if (!p.private && !p.unknown) {
     const when = (date, year, place) => esc(date ? fmtDate(date) : year) + (place ? ` <span class="muted">i ${esc(place)}</span>` : '');
-    facts.push(['Född', p.born || p.bornDate ? when(p.bornDate, p.born, p.bornPlace) : 'Okänt år']);
-    if (p.died || p.diedDate) facts.push(['Död', when(p.diedDate, p.died, p.diedPlace) + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
+    facts.push([tr('Född'), p.born || p.bornDate ? when(p.bornDate, p.born, p.bornPlace) : tr('Okänt år')]);
+    if (p.died || p.diedDate) facts.push([tr('Död'), when(p.diedDate, p.died, p.diedPlace) + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
     if (p.occupation) facts.push(['Yrke', esc(p.occupation)]);
-    if (p.cause) facts.push(['Dödsorsak', esc(p.cause)]);
-    if (p.place && !p.bornPlace && !p.diedPlace) facts.push(['Orter', esc(p.place)]);
-    if (p.side) facts.push(['Släktgren', SIDE[p.side]]);
+    if (p.cause) facts.push([tr('Dödsorsak'), esc(p.cause)]);
+    if (p.place && !p.bornPlace && !p.diedPlace) facts.push([tr('Orter'), esc(p.place)]);
+    if (p.side) facts.push([tr('Släktgren'), SIDE[p.side]]);
   }
 
   const sources = p.sources.length ? `
     <section class="sources" aria-labelledby="src-h">
-      <h2 id="src-h">Källor <span class="muted">· öppnas på arkivets webbplats</span></h2>
+      <h2 id="src-h">${tr('Källor')} <span class="muted">${tr('· öppnas på arkivets webbplats')}</span></h2>
       <ul>${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(t)}</span><small>${esc(domainLabel(u))} ${ICON.ext}</small></a></li>`).join('')}</ul>
     </section>` : '';
 
   const multi = p.ahnen && p.ahnen.length > 1;
   const meta = p.ahnen && id !== ROOT ? `
     <details class="meta">
-      <summary>Generation ${p.gen} bakåt från Simon · anenummer ${p.ahnen.join(' och ')}</summary>
-      <p>Anenummer är släktforskarnas sätt att numrera anor. Simon har nummer 1, hans far 2 och mor 3. En persons far har dubbla numret och mor dubbla numret plus ett.${multi ? ' Den här personen har flera nummer eftersom hon eller han är ana i mer än en linje: två av barnen finns båda i Simons släkt.' : ''}</p>
+      <summary>${tr('Generation {0} bakåt från Simon · anenummer {1}', p.gen, p.ahnen.join(tr(' och ')))}</summary>
+      <p>${tr('Anenummer är släktforskarnas sätt att numrera anor. Simon har nummer 1, hans far 2 och mor 3. En persons far har dubbla numret och mor dubbla numret plus ett.')}${multi ? tr(' Den här personen har flera nummer eftersom hon eller han är ana i mer än en linje: två av barnen finns båda i Simons släkt.') : ''}</p>
     </details>` : '';
 
   const childrenBlock = `
     <section class="tier tier-children" aria-labelledby="ch-h">
-      <h2 class="tier-label" id="ch-h">${ICON.down}<span>${children.length <= 1 ? 'Barn' : `Barn <span class="muted">(${children.length})</span>`}</span><small>närmare vår tid</small></h2>
+      <h2 class="tier-label" id="ch-h">${ICON.down}<span>${children.length <= 1 ? 'Barn' : `Barn <span class="muted">(${children.length})</span>`}</span><small>${tr('närmare vår tid')}</small></h2>
       ${children.length ? `<div class="tier-cards kids">${children.map(c => card(c, {
         cls: leadsTo(c) ? 'on-line' : '',
-        flag: leadsTo(c) ? (viewer?.id ? (c === a ? 'Det är du' : 'Leder till dig') : (c === ROOT ? 'Simon' : 'Leder till Simon')) : (P[c].tentative?.includes(id) ? 'Sannolikt barn' : '')
-      })).join('')}</div>` : `<p class="tier-empty">${PRIV ? 'Inga barn finns med i trädet.' : 'Inga barn visas för den här personen i den publika utgåvan.'}</p>`}
+        flag: leadsTo(c) ? (viewer?.id ? (c === a ? tr('Det är du') : tr('Leder till dig')) : (c === ROOT ? 'Simon' : tr('Leder till Simon'))) : (P[c].tentative?.includes(id) ? tr('Sannolikt barn') : '')
+      })).join('')}</div>` : `<p class="tier-empty">${PRIV ? tr('Inga barn finns med i trädet.') : tr('Inga barn visas för den här personen i den publika utgåvan.')}</p>`}
     </section>`;
 
   return `
   <div class="walk">
     <div class="walk-bar">
-      <button type="button" class="btn btn-back" data-back ${depth > 0 ? '' : 'hidden'}>${ICON.back}<span>Tillbaka</span></button>
-      ${id !== a ? `<a class="btn btn-ghost" href="#/person/${a}">${ICON.home}<span>${viewer?.id ? 'Till dig' : 'Till Simon'}</span></a>` : ''}
+      <button type="button" class="btn btn-back" data-back ${depth > 0 ? '' : 'hidden'}>${ICON.back}<span>${tr('Tillbaka')}</span></button>
+      ${id !== a ? `<a class="btn btn-ghost" href="#/person/${a}">${ICON.home}<span>${viewer?.id ? tr('Till dig') : tr('Till Simon')}</span></a>` : ''}
       ${searchBox('find-walk')}
     </div>
     ${trail}
 
     <section class="tier tier-parents" aria-labelledby="pa-h">
-      <h2 class="tier-label" id="pa-h">${ICON.up}<span>Föräldrar</span><small>längre bakåt i tiden</small></h2>
+      <h2 class="tier-label" id="pa-h">${ICON.up}<span>${tr('Föräldrar')}</span><small>${tr('längre bakåt i tiden')}</small></h2>
       ${parents}
     </section>
 
@@ -612,9 +621,9 @@ function viewPerson(id) {
         ${!p.private && p.id === 'oskar-foss' ? OSKAR_ARCHIVE_PHOTOS.map(storyPhoto).join('') : ''}
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-        <div class="status-box st-${st}">${ICON[st]}<p><b>${STATUS[st].label}.</b> ${STATUS[st].text}</p></div>
-        ${multi ? `<p class="callout">Den här personen är ana till Simon på ${p.ahnen.length} olika sätt, eftersom två av barnen båda finns i släkten.</p>` : ''}
-        ${relatedStories.map(s => `<p><a class="btn btn-ghost btn-small" href="#/berattelser/${esc(s.id)}">Läs berättelsen</a></p>`).join('')}
+        <div class="status-box st-${st}">${ICON[st]}<p><b>${tr(STATUS[st].label)}.</b> ${tr(STATUS[st].text)}</p></div>
+        ${multi ? `<p class="callout">${tr('Den här personen är ana till Simon på {0} olika sätt, eftersom två av barnen båda finns i släkten.', p.ahnen.length)}</p>` : ''}
+        ${relatedStories.map(s => `<p><a class="btn btn-ghost btn-small" href="#/berattelser/${esc(s.id)}">${tr('Läs berättelsen')}</a></p>`).join('')}
         ${sources}
         ${meta}
       </article>
@@ -622,12 +631,12 @@ function viewPerson(id) {
       <aside class="focus-side">
         ${partners.length ? `
           <section class="tier tier-side" aria-labelledby="pt-h">
-            <h2 class="tier-label" id="pt-h"><span>${partners.length > 1 ? 'Partners' : partnerHeading(p, partners[0])}</span></h2>
+            <h2 class="tier-label" id="pt-h"><span>${partners.length > 1 ? tr('Partners') : partnerHeading(p, partners[0])}</span></h2>
             <div class="tier-cards">${partners.map(x => card(x)).join('')}</div>
           </section>` : ''}
         ${siblings.length ? `
           <section class="tier tier-side" aria-labelledby="sb-h">
-            <h2 class="tier-label" id="sb-h"><span>Syskon <span class="muted">(${siblings.length})</span></span></h2>
+            <h2 class="tier-label" id="sb-h"><span>${tr('Syskon')} <span class="muted">(${siblings.length})</span></span></h2>
             <ul class="sib-list">${siblings.map(s => `<li><a href="#/person/${s}" ${vt(s)}><span>${esc(displayName(P[s]))}</span><small>${esc(sibNote(p, P[s]))}</small></a></li>`).join('')}</ul>
           </section>` : ''}
       </aside>
@@ -646,7 +655,7 @@ function sibNote(p, s) {
   const life = lifeShort(s);
   if (isFullSibling(p.id, s.id)) return life;
   const shared = s.parents.find(x => p.parents.includes(x));
-  const half = shared && (p.parents.length === 2 || s.parents.length === 2) ? 'samma ' + (P[shared].sex === 'f' ? 'mamma' : 'pappa') : '';
+  const half = shared && (p.parents.length === 2 || s.parents.length === 2) ? tr('samma ') + (P[shared].sex === 'f' ? 'mamma' : 'pappa') : '';
   return [life, half].filter(Boolean).join(' · ');
 }
 function trailName(pid) {
@@ -656,9 +665,9 @@ function trailName(pid) {
 }
 function partnerHeading(p, other) {
   const o = P[other];
-  if (o.partnerWord === 'sambo' || p.partnerWord === 'sambo') return 'Sambo enligt sammanställningen';
+  if (o.partnerWord === 'sambo' || p.partnerWord === 'sambo') return tr('Sambo enligt sammanställningen');
   if (o.partnerWord === 'hustru') return 'Hustru';
-  return 'Tillsammans med';
+  return tr('Tillsammans med');
 }
 
 /* ---- översikt: solfjäder */
@@ -672,22 +681,22 @@ function overviewRelation(p) {
   if (p.unknown) return '';
   if (p.id === center) return viewer?.id ? 'Du' : '';
   if (P[center].parents.includes(p.id)) {
-    return p.sex === 'f' ? 'Mamma' : p.sex === 'm' ? 'Pappa' : 'Förälder';
+    return p.sex === 'f' ? 'Mamma' : p.sex === 'm' ? 'Pappa' : tr('Förälder');
   }
   return cap(rel(p.id, center)?.t) || '';
 }
 
 function overviewName(p, relation) {
   if (!p.private) return displayName(p);
-  if (p.id === ROOT || p.id === anchor()) return p.name;
-  return relation || 'Släkting';
+  if (p.id === ROOT || p.id === anchor()) return personName(p);
+  return relation || tr('Släkting');
 }
 
 function fanBranches(p) {
-  if (p.id === ROOT) return ['Svenska sidan', 'Norska sidan'];
+  if (p.id === ROOT) return [tr('Svenska sidan'), tr('Norska sidan')];
   return p.parents.map((id, i) => {
     const sex = P[id].sex;
-    return sex === 'm' ? 'Fars sida' : sex === 'f' ? 'Mors sida' : `Föräldragren ${i + 1}`;
+    return sex === 'm' ? tr('Fars sida') : sex === 'f' ? tr('Mors sida') : tr('Föräldragren {0}', i + 1);
   });
 }
 
@@ -702,13 +711,13 @@ function viewCloseFamily(p) {
   }
   const groups = [
     { title: 'Barn', ids: p.children },
-    { title: 'Syskon', ids: siblingsOf(p) },
+    { title: tr('Syskon'), ids: siblingsOf(p) },
     { title: 'Partner', ids: partners, relation: 'Partner' },
-    { title: 'Medföräldrar', ids: coParents, relation: 'Medförälder' }
+    { title: tr('Medföräldrar'), ids: coParents, relation: tr('Medförälder') }
   ].filter(group => group.ids.length);
   return `
   <section class="overview-family" aria-labelledby="overview-family-h">
-    <h2 id="overview-family-h">Nära släkt</h2>
+    <h2 id="overview-family-h">${tr('Nära släkt')}</h2>
     ${groups.length ? groups.map(({ title, ids, relation }) => `
       <section class="tier">
         <h3 class="tier-label"><span>${title}</span></h3>
@@ -718,10 +727,10 @@ function viewCloseFamily(p) {
           const name = overviewName(relative, role);
           return card(id, {
             name, rel: name === role ? '' : role, life: lifeYears(relative),
-            flag: relative.tentative?.includes(p.id) ? 'Sannolikt barn' : ''
+            flag: relative.tentative?.includes(p.id) ? tr('Sannolikt barn') : ''
           });
         }).join('')}</div>
-      </section>`).join('') : '<p class="tier-empty">Ingen nära släkt finns med i trädet ännu.</p>'}
+      </section>`).join('') : `<p class="tier-empty">${tr('Ingen nära släkt finns med i trädet ännu.')}</p>`}
   </section>`;
 }
 
@@ -730,46 +739,46 @@ function viewFan() {
   const hasBranches = p.parents.length > 0;
   const hasAncestors = p.parents.some(id => !P[id].unknown);
   const label = overviewName(p, overviewRelation(p));
-  const svgLabel = `Solfjäderdiagram med ${label} i mitten`;
+  const svgLabel = tr('Solfjäderdiagram med {0} i mitten', label);
   vtUsed = new Set();
   return `
   <header class="page-head">
-    <p class="eyebrow">Översikt</p>
-    <h1 id="overview-title" tabindex="-1">${p.id === ROOT ? 'Hela släkten på en gång' : 'Din släktöversikt'}</h1>
-    <p class="lead"><b>${esc(label)}</b> står i mitten. ${hasBranches ?
-      'Varje ring utåt är en generation längre bakåt i tiden. Tryck på ett fält för att öppna personkortet. Under diagrammet finns namn, släktskap och kända födelse- och dödsår.' : ''}
-      <button type="button" class="linklike" data-open-viewer>Byt person</button>
+    <p class="eyebrow">${tr('Översikt')}</p>
+    <h1 id="overview-title" tabindex="-1">${p.id === ROOT ? tr('Hela släkten på en gång') : tr('Din släktöversikt')}</h1>
+    <p class="lead"><b>${esc(label)}</b> ${tr('står i mitten.')} ${hasBranches ?
+      tr('Varje ring utåt är en generation längre bakåt i tiden. Tryck på ett fält för att öppna personkortet. Under diagrammet finns namn, släktskap och kända födelse- och dödsår.') : ''}
+      <button type="button" class="linklike" data-open-viewer>${tr('Byt person')}</button>
     </p>
   </header>
   <div class="fan-tools">
-    <div class="seg" role="group" aria-label="Ladda ner PDF">
-      <button type="button" data-ancestry-pdf="complete">Fullständig anlista (PDF)</button>
-      <button type="button" data-ancestry-pdf="summary">Min släktöversikt (PDF)</button>
+    <div class="seg" role="group" aria-label="${tr('Ladda ner PDF')}">
+      <button type="button" data-ancestry-pdf="complete">${tr('Fullständig anlista (PDF)')}</button>
+      <button type="button" data-ancestry-pdf="summary">${tr('Min släktöversikt (PDF)')}</button>
     </div>
     <span class="muted" role="status" data-pdf-status></span>
   </div>
-  ${hasBranches ? `<div class="fan-tools" role="group" aria-label="Visa">
-    <div class="seg" role="group" aria-label="Antal generationer">
-      ${['5', '7', 'all'].map(g => `<button type="button" data-gens="${g}" aria-pressed="${fanGens === g}">${g === 'all' ? 'Alla generationer' : g + ' generationer'}</button>`).join('')}
+  ${hasBranches ? `<div class="fan-tools" role="group" aria-label="${tr('Visa')}">
+    <div class="seg" role="group" aria-label="${tr('Antal generationer')}">
+      ${['5', '7', 'all'].map(g => `<button type="button" data-gens="${g}" aria-pressed="${fanGens === g}">${g === 'all' ? tr('Alla generationer') : g + tr(' generationer')}</button>`).join('')}
     </div>
     <div class="seg" role="group" aria-label="Zoom">
-      <button type="button" data-zoom="out" aria-label="Zooma ut">−</button>
-      <button type="button" data-zoom="fit">Hela</button>
-      <button type="button" data-zoom="in" aria-label="Zooma in">+</button>
+      <button type="button" data-zoom="out" aria-label="${tr('Zooma ut')}">−</button>
+      <button type="button" data-zoom="fit">${tr('Hela')}</button>
+      <button type="button" data-zoom="in" aria-label="${tr('Zooma in')}">+</button>
     </div>
   </div>` : ''}
   <div class="fan-wrap${hasBranches ? '' : ' fan-center-only'}" id="fan-wrap">
     <svg id="fan" role="group" aria-label="${esc(svgLabel)}"></svg>
   </div>
-  ${hasAncestors ? '' : '<p class="tier-empty">Inga anor finns med i trädet ännu.</p>'}
-  ${hasBranches ? `<p class="fan-hint">Dra för att flytta när du har zoomat in. Nypa eller håll Ctrl och scrolla för att zooma.</p>
+  ${hasAncestors ? '' : `<p class="tier-empty">${tr('Inga anor finns med i trädet ännu.')}</p>`}
+  ${hasBranches ? `<p class="fan-hint">${tr('Dra för att flytta när du har zoomat in. Nypa eller håll Ctrl och scrolla för att zooma.')}</p>
   <ul class="legend">
     ${fanBranches(p).map((branch, i) => `<li><span class="sw sw-${i === 0 ? 's' : 'n'}"></span>${branch}</li>`).join('')}
-    <li><span class="sw sw-u"></span>Inte hittad ännu</li>
-    <li><span class="sw sw-d"></span>Samma person i två linjer</li>
+    <li><span class="sw sw-u"></span>${tr('Inte hittad ännu')}</li>
+    <li><span class="sw sw-d"></span>${tr('Samma person i två linjer')}</li>
   </ul>
   <details class="fan-names" open>
-    <summary>Namn och årtal</summary>
+    <summary>${tr('Namn och årtal')}</summary>
     <div id="fan-names"></div>
   </details>` : ''}
   ${viewCloseFamily(p)}`;
@@ -793,7 +802,7 @@ function drawFanNames(segs) {
   }
   list.innerHTML = [...generations].sort(([a], [b]) => a - b).map(([g, ids]) => `
     <section>
-      <h2>${g ? 'Generation ' + g : 'Utgångspunkt'}</h2>
+      <h2>${g ? tr('Generation ') + g : tr('Utgångspunkt')}</h2>
       <ul>${[...ids].map(id => {
         const p = P[id];
         const relation = overviewRelation(p);
@@ -943,31 +952,33 @@ function fanNameLayout(name, maxSize, room, height, hasLife) {
   return { lines, size };
 }
 
+function setFanView(vb) {
+  const svg = $('#fan');
+  const [fx, fy, fw, fh] = fanState.full;
+  const minWidth = Math.min(fw / 8, svg.clientWidth / 3);
+  const w = Math.min(fw, Math.max(minWidth, vb[2])), h = w * fh / fw;
+  const x = Math.min(fx + fw - w, Math.max(fx, vb[0])), y = Math.min(fy + fh - h, Math.max(fy, vb[1]));
+  fanState.vb = [x, y, w, h];
+  svg.setAttribute('viewBox', fanState.vb.join(' '));
+  $('#fan-wrap').classList.toggle('zoomed', w < fw - 1);
+}
+
 function wireFan() {
   const svg = $('#fan'), wrap = $('#fan-wrap');
   if (!svg) return;
-  const setVB = vb => {
-    const [fx, fy, fw, fh] = fanState.full;
-    const minWidth = Math.min(fw / 8, svg.clientWidth / 3);
-    const w = Math.min(fw, Math.max(minWidth, vb[2])), h = w * fh / fw;
-    const x = Math.min(fx + fw - w, Math.max(fx, vb[0])), y = Math.min(fy + fh - h, Math.max(fy, vb[1]));
-    fanState.vb = [x, y, w, h];
-    svg.setAttribute('viewBox', fanState.vb.join(' '));
-    wrap.classList.toggle('zoomed', w < fw - 1);
-  };
   const zoomAt = (f, px = 0.5, py = 0.5) => {
     const [x, y, w, h] = fanState.vb;
     const nw = w / f, nh = h / f;
-    setVB([x + (w - nw) * px, y + (h - nh) * py, nw, nh]);
+    setFanView([x + (w - nw) * px, y + (h - nh) * py, nw, nh]);
   };
   document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
     const z = b.dataset.zoom;
-    if (z === 'fit') setVB(fanState.full); else zoomAt(z === 'in' ? 1.5 : 1 / 1.5, 0.5, 0.6);
+    if (z === 'fit') setFanView(fanState.full); else zoomAt(z === 'in' ? 1.5 : 1 / 1.5, 0.5, 0.6);
   }));
   document.querySelectorAll('[data-gens]').forEach(b => b.addEventListener('click', () => {
     fanGens = b.dataset.gens; store.set('fan', fanGens);
     document.querySelectorAll('[data-gens]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    drawFan(); setVB(fanState.full);
+    drawFan(); setFanView(fanState.full);
   }));
   svg.addEventListener('wheel', e => {
     if (!e.ctrlKey && !e.metaKey) return;
@@ -996,7 +1007,7 @@ function wireFan() {
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
       const mx = ((a[0] + b[0]) / 2 - r.left) / r.width, my = ((a[1] + b[1]) / 2 - r.top) / r.height;
       const f = d / pinch.d, [x, y, w, h] = pinch.vb, nw = w / f, nh = h / f;
-      setVB([x + (w - nw) * mx, y + (h - nh) * my, nw, nh]);
+      setFanView([x + (w - nw) * mx, y + (h - nh) * my, nw, nh]);
       moved = true; return;
     }
     if (!start) return;
@@ -1005,7 +1016,7 @@ function wireFan() {
     if (!wrap.classList.contains('zoomed')) return;
     moved = true;
     svg.setPointerCapture?.(e.pointerId);
-    setVB([start.vb[0] - dx * k, start.vb[1] - dy * k, start.vb[2], start.vb[3]]);
+    setFanView([start.vb[0] - dx * k, start.vb[1] - dy * k, start.vb[2], start.vb[3]]);
   });
   const end = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) start = null; };
   svg.addEventListener('pointerup', end);
@@ -1022,32 +1033,32 @@ function viewRegister() {
   return `
   <header class="page-head">
     <p class="eyebrow">Register</p>
-    <h1>Alla personer</h1>
-    <p class="lead">Hela materialet i en tabell, med anenummer, årtal och vad uppgifterna bygger på. Tryck på ett namn för att öppna personkortet.</p>
+    <h1>${tr('Alla personer')}</h1>
+    <p class="lead">${tr('Hela materialet i en tabell, med anenummer, årtal och vad uppgifterna bygger på. Tryck på ett namn för att öppna personkortet.')}</p>
   </header>
   <div class="reg-tools">
-    <label class="field grow"><span>Sök</span><input id="reg-q" type="search" placeholder="Namn, ort eller år" value="${esc(reg.q)}" autocomplete="off"></label>
-    <label class="field"><span>Släktgren</span><select id="reg-side">
-      <option value="all">Båda</option><option value="s">Sverige</option><option value="n">Norge</option></select></label>
-    <label class="field"><span>Vilka</span><select id="reg-scope">
-      <option value="all">Alla (${hp.length})</option><option value="direct">Bara raka anor (${hp.filter(p => p.ahnen).length})</option><option value="coll">Bara syskon och sidogrenar (${hp.filter(p => !p.ahnen).length})</option></select></label>
-    <label class="field"><span>Underlag</span><select id="reg-st">
-      <option value="all">Alla</option><option value="source">Arkivkälla</option><option value="family">Släktens anteckningar</option><option value="caution">Osäker uppgift</option></select></label>
-    <label class="check"><input type="checkbox" id="reg-notes" ${reg.notes ? 'checked' : ''}> Visa anteckningar och källor</label>
+    <label class="field grow"><span>${tr('Sök')}</span><input id="reg-q" type="search" placeholder="${tr('Namn, ort eller år')}" value="${esc(reg.q)}" autocomplete="off"></label>
+    <label class="field"><span>${tr('Släktgren')}</span><select id="reg-side">
+      <option value="all">${tr('Båda')}</option><option value="s">Sverige</option><option value="n">Norge</option></select></label>
+    <label class="field"><span>${tr('Vilka')}</span><select id="reg-scope">
+      <option value="all">${tr('Alla ({0})', hp.length)}</option><option value="direct">${tr('Bara raka anor ({0})', hp.filter(p => p.ahnen).length)}</option><option value="coll">${tr('Bara syskon och sidogrenar ({0})', hp.filter(p => !p.ahnen).length)}</option></select></label>
+    <label class="field"><span>${tr('Underlag')}</span><select id="reg-st">
+      <option value="all">${tr('Alla')}</option><option value="source">${tr('Arkivkälla')}</option><option value="family">${tr('Släktens anteckningar')}</option><option value="caution">${tr('Osäker uppgift')}</option></select></label>
+    <label class="check"><input type="checkbox" id="reg-notes" ${reg.notes ? 'checked' : ''}> ${tr('Visa anteckningar och källor')}</label>
   </div>
   <p class="reg-count" id="reg-count" aria-live="polite"></p>
   <div class="table-wrap">
     <table class="reg">
       <thead><tr>
-        ${[['ahnen', 'Anenr'], ['name', 'Namn'], ['born', 'Född'], ['died', 'Död'], ['place', 'Orter'], ['rel', 'Släktskap'], ['st', 'Underlag']]
+        ${[['ahnen', tr('Anenr')], ['name', tr('Namn')], ['born', tr('Född')], ['died', tr('Död')], ['place', tr('Orter')], ['rel', tr('Släktskap')], ['st', tr('Underlag')]]
           .map(([k, t]) => `<th scope="col" data-sort="${k}"><button type="button">${t}</button></th>`).join('')}
       </tr></thead>
       <tbody id="reg-body"></tbody>
     </table>
   </div>
   <section class="export">
-    <h2>Ladda ner</h2>
-    <p>För den som vill arbeta vidare i ett släktforskningsprogram. Nutida personer tas inte med.</p>
+    <h2>${tr('Ladda ner')}</h2>
+    <p>${tr('För den som vill arbeta vidare i ett släktforskningsprogram. Nutida personer tas inte med.')}</p>
     <p><button type="button" class="btn" data-export="ged">GEDCOM-fil (.ged)</button> <button type="button" class="btn btn-ghost" data-export="csv">Tabell (.csv)</button> <button type="button" class="btn btn-ghost" onclick="window.print()">Skriv ut</button></p>
   </section>`;
 }
@@ -1080,20 +1091,20 @@ function drawRegister() {
   body.innerHTML = rows.map(p => {
     const st = status(p);
     const main = `<tr class="side-${p.side}">
-      <td data-k="Anenr" class="num">${p.ahnen ? p.ahnen.join(', ') : '<span class="muted">–</span>'}</td>
-      <td data-k="Namn" class="name"><a href="#/person/${p.id}">${esc(p.name)}</a></td>
-      <td data-k="Född" class="num">${esc(p.bornDate || p.born || '')}</td>
-      <td data-k="Död" class="num">${esc(p.diedDate || p.died || '')}</td>
-      <td data-k="Orter">${esc(p.place || '')}</td>
-      <td data-k="Släktskap" class="rel">${esc(relPhrase(p.id))}</td>
-      <td data-k="Underlag">${statusChip(st)}${p.sources.length > 1 ? ` <span class="muted">${p.sources.length} källor</span>` : ''}</td>
+      <td data-k="${tr('Anenr')}" class="num">${p.ahnen ? p.ahnen.join(', ') : '<span class="muted">–</span>'}</td>
+      <td data-k="${tr('Namn')}" class="name"><a href="#/person/${p.id}">${esc(p.name)}</a></td>
+      <td data-k="${tr('Född')}" class="num">${esc(p.bornDate || p.born || '')}</td>
+      <td data-k="${tr('Död')}" class="num">${esc(p.diedDate || p.died || '')}</td>
+      <td data-k="${tr('Orter')}">${esc(p.place || '')}</td>
+      <td data-k="${tr('Släktskap')}" class="rel">${esc(relPhrase(p.id))}</td>
+      <td data-k="${tr('Underlag')}">${statusChip(st)}${p.sources.length > 1 ? ` <span class="muted">${tr('{0} källor', p.sources.length)}</span>` : ''}</td>
     </tr>`;
     const extra = reg.notes && (p.note || p.sources.length) ? `<tr class="note-row"><td></td><td colspan="6">
       ${p.note ? `<p>${esc(p.note)}</p>` : ''}
       ${p.sources.length ? `<ul class="inline-src">${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a> <span class="muted">(${esc(domainLabel(u))})</span></li>`).join('')}</ul>` : ''}
     </td></tr>` : '';
     return main + extra;
-  }).join('') || `<tr><td colspan="7" class="empty">Inga personer matchar. Prova att ta bort ett filter.</td></tr>`;
+  }).join('') || `<tr><td colspan="7" class="empty">${tr('Inga personer matchar. Prova att ta bort ett filter.')}</td></tr>`;
 }
 
 function wireRegister() {
@@ -1200,10 +1211,10 @@ function storyPhoto(photo) {
   const src = PRIV ? `../${photo.src}` : photo.src;
   return `<figure class="story-photo">
     <a class="story-photo-link" href="${esc(photo.href)}" target="_blank" rel="noopener noreferrer">
-      ${safeLocal ? `<img src="${esc(src)}" alt="${esc(photo.alt || '')}" decoding="async" loading="lazy">` : ''}
-      <span class="story-photo-action">${PHOTO_ICON}<span>${esc(photo.label || 'Se originalfotot')}</span>${ICON.ext}</span>
+      ${safeLocal ? `<img src="${esc(src)}" alt="${esc(tr(photo.alt || ''))}" decoding="async" loading="lazy">` : ''}
+      <span class="story-photo-action">${PHOTO_ICON}<span>${esc(tr(photo.label || 'Se originalfotot'))}</span>${ICON.ext}</span>
     </a>
-    ${photo.credit || photo.caption ? `<figcaption>${photo.caption ? `<span>${esc(photo.caption)}</span><br>` : ''}${esc(photo.credit || '')}</figcaption>` : ''}
+    ${photo.credit || photo.caption ? `<figcaption>${photo.caption ? `<span>${esc(tr(photo.caption))}</span><br>` : ''}${esc(photo.credit || '')}</figcaption>` : ''}
   </figure>`;
 }
 
@@ -1228,10 +1239,10 @@ function storyBranches(stories) {
   const branches = P[anchor()].parents.map((id, i) => {
     const ancestors = ups(id);
     const sex = P[id].sex;
-    const label = sex === 'm' ? 'Pappas sida' : sex === 'f' ? 'Mammas sida' : `Föräldragren ${i + 1}`;
+    const label = sex === 'm' ? tr('Pappas sida') : sex === 'f' ? tr('Mammas sida') : tr('Föräldragren {0}', i + 1);
     return { id, label, stories: stories.filter(story => storyAncestor(story, ancestors)) };
   }).filter(branch => branch.stories.length);
-  return [{ id: 'all', label: 'Alla', stories }, ...branches];
+  return [{ id: 'all', label: tr('Alla'), stories }, ...branches];
 }
 
 function storyPersonLabel(p) {
@@ -1246,7 +1257,7 @@ function storyConnection(story, ancestors, confirmed) {
   return [
     relative.private ? storyPersonLabel(relative) : shortName(relative),
     relative.private ? '' : overviewRelation(relative),
-    confirmed.has(ancestor) ? '' : 'Sannolik släktlänk'
+    confirmed.has(ancestor) ? '' : tr('Sannolik släktlänk')
   ].filter(Boolean).join(' · ');
 }
 
@@ -1261,15 +1272,15 @@ function storyGrid(stories) {
         const connection = storyConnection(s, ancestors, confirmed);
         return `
         <article class="story side-${side || 'x'}">
-          <p class="eyebrow">${esc(s.place)}${sideLabel ? ` <span class="story-side">${esc(sideLabel)}</span>` : ''}</p>
-          <h3>${esc(s.title)}</h3>
+          <p class="eyebrow">${esc(s.place)}${sideLabel ? ` <span class="story-side">${esc(tr(sideLabel))}</span>` : ''}</p>
+          <h3 lang="sv">${esc(s.title)}</h3>
           ${connection ? `<p class="muted">${esc(connection)}</p>` : ''}
           ${s.id === 'oskar-foss' ? [...OSKAR_ARCHIVE_PHOTOS, SNEFRID_ARCHIVE_PHOTO].map(storyPhoto).join('') : storyPhoto(s.photo)}
           ${s.people.includes('coliver-sylthe') ? publicPortrait(P['coliver-sylthe']) : ''}
           ${s.title === 'Från Fossum till Wøien' ? publicPortrait(P.n24) : ''}
-          ${s.text.split('\n\n').map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}
+          ${s.text.split('\n\n').map(paragraph => `<p lang="sv">${esc(paragraph)}</p>`).join('')}
           <p class="story-links">
-            ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">Visa ${esc(storyPersonLabel(P[id]))} i trädet</a>`).join(' ')}
+            ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">${tr('Visa {0} i trädet', esc(storyPersonLabel(P[id])))}</a>`).join(' ')}
           </p>
         </article>`;
       }).join('')}
@@ -1280,21 +1291,21 @@ function storyGrid(stories) {
 function viewStories(storyId, branches) {
   const story = storyId && SRC.stories.find(s => s.id === storyId);
   const stories = story ? [story] : (branches.find(branch => branch.id === storyFilter) || branches[0]).stories;
-  const empty = viewer?.id ? 'Det finns inga berättelser med koppling till dina anor ännu.'
-    : 'Det finns inga berättelser med koppling till Simons anor ännu.';
+  const empty = viewer?.id ? tr('Det finns inga berättelser med koppling till dina anor ännu.')
+    : tr('Det finns inga berättelser med koppling till Simons anor ännu.');
   return `
     <header class="page-head">
-      <p class="eyebrow">Släkten i arkiven</p>
-      <h1>${story ? esc(story.title) : 'Berättelser'}</h1>
-      ${story ? '<p><a class="btn btn-ghost" href="#/berattelser">Till berättelserna</a></p>'
-        : `<p class="lead">Berättelser med koppling till ${viewer?.id ? 'dina' : 'Simons'} anor. Källorna finns på personkorten.</p>`}
+      <p class="eyebrow">${tr('Släkten i arkiven')}</p>
+      <h1${story ? ' lang="sv"' : ''}>${story ? esc(story.title) : tr('Berättelser')}</h1>
+      ${story ? `<p><a class="btn btn-ghost" href="#/berattelser">${tr('Till berättelserna')}</a></p>`
+        : `<p class="lead">${tr('Berättelser med koppling till {0} anor. Källorna finns på personkorten.', viewer?.id ? 'dina' : 'Simons')}</p>`}
     </header>
     ${story ? '' : storyFilterBar(branches)}
-    <section class="stories" aria-label="Berättelser ur arkiven" id="story-list">${stories.length ? storyGrid(stories) : `<p>${empty}</p>`}</section>`;
+    <section class="stories" aria-label="${tr('Berättelser ur arkiven')}" id="story-list">${stories.length ? storyGrid(stories) : `<p>${empty}</p>`}</section>`;
 }
 function storyFilterBar(branches) {
   if (branches.length <= 1 || (branches.length === 2 && branches[0].stories.length === branches[1].stories.length)) return '';
-  return `<div class="seg story-filter" role="group" aria-label="Visa berättelser från">
+  return `<div class="seg story-filter" role="group" aria-label="${tr('Visa berättelser från')}">
     ${branches.map(({ id, label, stories }) => `<button type="button" data-story-side="${id}" aria-pressed="${storyFilter === id}">${esc(label)} <span class="muted">${stories.length}</span></button>`).join('')}
   </div>`;
 }
@@ -1310,31 +1321,31 @@ function viewAbout() {
   const c = st => ALL.filter(p => status(p) === st).length;
   return `
   <header class="page-head">
-    <p class="eyebrow">Om källorna</p>
-    <h1>Hur vet vi det här?</h1>
-    <p class="lead">Varje person har en liten märkning som visar vad uppgifterna bygger på. Ingenting i trädet är gissat utan att det står så.</p>
+    <p class="eyebrow">${tr('Om källorna')}</p>
+    <h1>${tr('Hur vet vi det här?')}</h1>
+    <p class="lead">${tr('Varje person har en liten märkning som visar vad uppgifterna bygger på. Ingenting i trädet är gissat utan att det står så.')}</p>
   </header>
   <div class="about-grid">
-    <article class="about-card st-source">${ICON.source}<h2>${STATUS.source.label} <span class="muted">· ${c('source')} personer</span></h2><p>${STATUS.source.text} Länken öppnar originalet hos arkivet, till exempel Digitalarkivet i Norge.</p></article>
-    <article class="about-card st-family">${ICON.family}<h2>${STATUS.family.label} <span class="muted">· ${c('family')} personer</span></h2><p>${STATUS.family.text}</p></article>
-    <article class="about-card st-caution">${ICON.caution}<h2>${STATUS.caution.label} <span class="muted">· ${c('caution')} personer</span></h2><p>${STATUS.caution.text}</p></article>
-    <article class="about-card st-unknown">${ICON.unknown}<h2>${STATUS.unknown.label}</h2><p>En förälder som ännu inte har hittats visas som en streckad ruta. Hellre en tom ruta än en gissning.</p></article>
+    <article class="about-card st-source">${ICON.source}<h2>${tr(STATUS.source.label)} <span class="muted">· ${c('source')} personer</span></h2><p>${tr(STATUS.source.text)} ${tr('Länken öppnar originalet hos arkivet, till exempel Digitalarkivet i Norge.')}</p></article>
+    <article class="about-card st-family">${ICON.family}<h2>${tr(STATUS.family.label)} <span class="muted">· ${c('family')} personer</span></h2><p>${tr(STATUS.family.text)}</p></article>
+    <article class="about-card st-caution">${ICON.caution}<h2>${tr(STATUS.caution.label)} <span class="muted">· ${c('caution')} personer</span></h2><p>${tr(STATUS.caution.text)}</p></article>
+    <article class="about-card st-unknown">${ICON.unknown}<h2>${tr(STATUS.unknown.label)}</h2><p>${tr('En förälder som ännu inte har hittats visas som en streckad ruta. Hellre en tom ruta än en gissning.')}</p></article>
   </div>
   <section class="prose">
-    <h2>Sannolika länkar</h2>
-    <p>När en koppling är trolig men inte styrkt i en källa står det <b>Sannolik förälder</b> på kortet. ${(() => { const t = ALL.flatMap(p => (p.tentative || []).map(x => `${displayName(P[x])} som förälder till ${displayName(p).toLowerCase()}`)); return t.length ? 'Det gäller i dag ' + t.join(', ') + '.' : 'Just nu finns inga sådana länkar i trädet.'; })()}</p>
-    <h2>Bekräftat av släkten</h2>
-    <p>Vissa uppgifter om nyare generationer kommer från släkten själv, till exempel att Mary Ynnej Sylte är mormors mor. Det står i så fall på personkortet.</p>
-    <h2>Samma person i två linjer</h2>
-    <p>Systrarna Kristin och Maria Svensdotter är båda anor till Simon. Deras föräldrar, Sven Olofsson och Maria Andersdotter, finns därför i två linjer av släktträdet. Det är vanligt i gamla bondesläkter där familjerna bodde nära varandra.</p>
-    <h2>Släktens sammanställning</h2>
-    <p>Uppgifterna märkta <b>Släktens anteckningar</b> kommer till stor del från Britt-Marie Apel Lindblads släktsammanställning (MinSläkt, 2021). Där finns datum, gårdar och dödsorsaker för den svenska grenen.</p>
-    <h2>Integritet</h2>
+    <h2>${tr('Sannolika länkar')}</h2>
+    <p>${tr('När en koppling är trolig men inte styrkt i en källa står det')} <b>${tr('Sannolik förälder')}</b> ${tr('på kortet.')} ${(() => { const t = ALL.flatMap(p => (p.tentative || []).map(x => tr('{0} som förälder till {1}', esc(displayName(P[x])), esc(displayName(p).toLowerCase())))); return t.length ? tr('Det gäller i dag ') + t.join(', ') + '.' : tr('Just nu finns inga sådana länkar i trädet.'); })()}</p>
+    <h2>${tr('Bekräftat av släkten')}</h2>
+    <p>${tr('Vissa uppgifter om nyare generationer kommer från släkten själv, till exempel att Mary Ynnej Sylte är mormors mor. Det står i så fall på personkortet.')}</p>
+    <h2>${tr('Samma person i två linjer')}</h2>
+    <p>${tr('Systrarna Kristin och Maria Svensdotter är båda anor till Simon. Deras föräldrar, Sven Olofsson och Maria Andersdotter, finns därför i två linjer av släktträdet. Det är vanligt i gamla bondesläkter där familjerna bodde nära varandra.')}</p>
+    <h2>${tr('Släktens sammanställning')}</h2>
+    <p>${tr('Uppgifterna märkta')} <b>${tr('Släktens anteckningar')}</b> ${tr('kommer till stor del från Britt-Marie Apel Lindblads släktsammanställning (MinSläkt, 2021). Där finns datum, gårdar och dödsorsaker för den svenska grenen.')}</p>
+    <h2>${tr('Integritet')}</h2>
     ${PRIV
-      ? '<p><b>Det här är den privata familjeutgåvan.</b> Den innehåller namn och årtal för levande personer, även barn. Dela den bara inom familjen. På den publika webbplatsen visas nyare generationer utan namn.</p>'
-      : '<p>Nyare generationer visas utan namn, ibland med födelseår. Källorna öppnas på arkivens egna webbplatser.</p>'}
-    <h2>Hittar du ett fel?</h2>
-    <p>Säg till Simon. Allt som rättas eller kompletteras med en källa blir bättre för alla som tittar.</p>
+      ? `<p><b>${tr('Det här är den privata familjeutgåvan.')}</b> ${tr('Den innehåller namn och årtal för levande personer, även barn. Dela den bara inom familjen. På den publika webbplatsen visas nyare generationer utan namn.')}</p>`
+      : `<p>${tr('Nyare generationer visas utan namn, ibland med födelseår. Källorna öppnas på arkivens egna webbplatser.')}</p>`}
+    <h2>${tr('Hittar du ett fel?')}</h2>
+    <p>${tr('Säg till Simon. Allt som rättas eller kompletteras med en källa blir bättre för alla som tittar.')}</p>
   </section>`;
 }
 
@@ -1371,7 +1382,7 @@ function wireAncestryPdfs(root) {
   for (const button of buttons) button.addEventListener('click', async () => {
     const id = anchor(), center = P[id], kind = button.dataset.ancestryPdf;
     for (const b of buttons) b.disabled = true;
-    status.textContent = 'Skapar PDF …';
+    status.textContent = tr('Skapar PDF …');
     try {
       const ancestors = ups(id), confirmed = confirmedAncestors(id);
       const stories = kind === 'summary' ? viewerStories().slice(0, 2).map(story => ({
@@ -1382,9 +1393,9 @@ function wireAncestryPdfs(root) {
         center, person: key => P[key], family: Boolean(PRIV), stories, places, lifeYears,
         relation: path => path.length === 1 ? (path[0] === 'f' ? 'Mamma' : 'Pappa') : cap(upTerm(path))
       });
-      status.textContent = 'PDF klar.';
+      status.textContent = tr('PDF klar.');
     } catch {
-      status.textContent = 'Det gick inte att skapa PDF-filen. Försök igen.';
+      status.textContent = tr('Det gick inte att skapa PDF-filen. Försök igen.');
     } finally {
       for (const b of buttons) b.disabled = false;
     }
@@ -1436,7 +1447,7 @@ function render(opts = {}) {
     else if (r.name === 'about') m.innerHTML = viewAbout();
     else m.innerHTML = viewHome();
     m.dataset.route = r.name; m.dataset.id = r.id || '';
-    document.title = (r.name === 'person' ? displayName(P[r.id]) : TITLES[r.name]) + ' – Simons släkt';
+    document.title = (r.name === 'person' ? displayName(P[r.id]) : tr(TITLES[r.name])) + ' – ' + tr('Simons släkt');
     document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.route === r.name));
     const tabPerson = $('.tabs a[data-route="person"]'); if (tabPerson) tabPerson.href = '#/person/' + (lastPerson || anchor());
     wireFinders(m);
@@ -1475,13 +1486,17 @@ function afterNav(r, opts) {
 
 function openViewer() {
   const d = $('#viewer-dialog');
-  d.querySelectorAll('[data-viewer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewer === viewer?.key)));
+  updateViewerChoices();
   if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
 }
 function updateViewerButton() {
   const b = $('#viewer-btn');
-  b.innerHTML = `${ICON.private}<span>Vem tittar?</span>`;
-  b.setAttribute('aria-label', viewer?.id ? `Vem tittar? Vald person: ${viewerLabel(viewer)}` : 'Vem tittar?');
+  b.innerHTML = `${ICON.private}<span>${tr('Vem tittar?')}</span>`;
+  b.setAttribute('aria-label', viewer?.id ? tr('Vem tittar? Vald person: {0}', viewerLabel(viewer)) : tr('Vem tittar?'));
+}
+
+function updateViewerChoices() {
+  $('#viewer-choices').innerHTML = VIEWERS.map(v => `<button type="button" class="choice" data-viewer="${v.key}" aria-pressed="${v.key === viewer?.key}"><b>${esc(viewerLabel(v))}</b>${v.id ? '' : `<span>${tr('Visa trädet från Simon')}</span>`}</button>`).join('');
 }
 
 function init() {
@@ -1492,7 +1507,6 @@ function init() {
     if (route().name === 'fan') drawFan();
   });
   const d = $('#viewer-dialog');
-  $('#viewer-choices').innerHTML = VIEWERS.map(v => `<button type="button" class="choice" data-viewer="${v.key}"><b>${esc(viewerLabel(v))}</b>${v.id ? '' : '<span>Visa trädet från Simon</span>'}</button>`).join('');
   d.addEventListener('click', e => {
     const b = e.target.closest('[data-viewer]');
     if (b) {
@@ -1522,6 +1536,21 @@ function init() {
     d.close();
   });
   $('#viewer-btn').addEventListener('click', openViewer);
+  bindLanguage(() => {
+    relCache.clear();
+    updateViewerButton();
+    updateViewerChoices();
+    const finder = $('[data-finder] input', main());
+    const query = finder?.value;
+    const fanView = route().name === 'fan' ? fanState.vb : null;
+    render({ instant: true, keepScroll: true });
+    if (query) {
+      const input = $(`#${finder.id}`);
+      input.value = query;
+      input.dispatchEvent(new Event('input'));
+    }
+    if (fanView && $('#fan-names')) setFanView(fanView);
+  });
   updateViewerButton();
 
   addEventListener('hashchange', () => render());

@@ -84,6 +84,7 @@ svg { flex: none; }
   padding: .4rem 1rem; border-radius: 99px; border: 1px solid var(--line-2); background: var(--card);
   font-size: .92rem; font-weight: 600;
 }
+.pill-language { cursor: pointer; }
 .pill svg { width: 1.2rem; height: 1.2rem; }
 .pill:hover { border-color: var(--ink); }
 .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -391,6 +392,7 @@ dialog {
 }
 dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); }
 .dialog-inner { padding: clamp(1.3rem, 4vw, 2rem); }
+.dialog-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; margin-bottom: .4rem; }
 .dialog-inner h2 { margin: 0 0 .4rem; font: 600 2rem/1.1 var(--serif); }
 .dialog-inner > p { margin: 0 0 1.2rem; color: #4a4138; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .55rem; margin-bottom: 1.2rem; }
