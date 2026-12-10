@@ -18,6 +18,7 @@ Ingen byggprocess. Ändra `data.js`, ladda om sidan.
 Lägg till `?jag=` för att sidan ska tilltala besökaren direkt, t.ex. `…/?jag=mormor`
 så står det *din far* i stället för *Simons mormors far*.
 Giltiga värden: `simon`, `mamma`, `pappa`, `mormor`, `morfar`, `farmor`, `farfar`, `annan`.
+Morbrorn född 1969 har `?jag=morbror`. Kusinen född 2005 har `?jag=kusin1`.
 
 ## Testa lokalt
 
