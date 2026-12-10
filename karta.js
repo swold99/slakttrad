@@ -28,7 +28,7 @@ const bounds = {
   more: [5.9, 62.35, 7.5, 62.95]
 };
 const geography = window.SLAKT_MAP_GEOMETRY;
-const state = { viewerId: null, scope: 'family', period: 'all', region: 'all', selected: null, group: null, manual: null };
+const state = { viewerId: null, period: 'all', region: 'all', selected: null, group: null, manual: null };
 
 function project(lon, lat) {
   return { x: (lon - 12) * 50, y: (70 - lat) * 100 };
@@ -136,27 +136,25 @@ function scaleBar(scale, y) {
   return { width: length / km, label: length < 1 ? `${Math.round(length * 1000)} m` : `${length} km` };
 }
 
-function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, extra, id, personal }) {
+function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
   if (state.viewerId !== id) {
-    Object.assign(state, { viewerId: id, scope: 'family', period: 'all', region: 'all', selected: null, group: null, manual: null });
+    Object.assign(state, { viewerId: id, period: 'all', region: 'all', selected: null, group: null, manual: null });
   }
-  const familyEvents = collectEvents(people, extra);
-  if (!familyEvents.length) {
-    root.innerHTML = `<header class="page-head"><h1>${tr('Släktens karta')}</h1></header><p>${tr('Inga platser finns registrerade ännu.')}</p>`;
+  const rows = collectEvents(ancestors, extra);
+  const title = personal ? tr('Karta över dina anor') : tr('Karta över Simons anor');
+  if (!rows.length) {
+    root.innerHTML = `<header class="page-head"><h1>${title}</h1></header><p>${tr('Inga platser finns registrerade ännu.')}</p>`;
     return;
   }
-  const ancestorEvents = familyEvents.filter(row => ancestors.has(row.person.id));
-  const homePlaces = groupPlaces(familyEvents);
-  const extent = limits(homePlaces.length ? homePlaces : [project(15, 62)]);
-  let events, allPlaces, unmapped, uncertainLink;
+  const events = rows.filter(row => row.place);
+  const unmapped = rows.filter(row => !row.place);
+  const allPlaces = groupPlaces(events);
+  const extent = limits(allPlaces.length ? allPlaces : [project(15, 62)]);
+  const shownCountries = Object.entries(countries).filter(([id]) => allPlaces.some(place => place.country === id));
   root.innerHTML = `
     <header class="page-head map-head">
-      <h1>${tr('Släktens karta')}</h1>
+      <h1>${title}</h1>
       <p class="lead">${tr('Välj en tidsperiod och öppna en plats för att se vem som är knuten till den.')}</p>
-      <div class="seg" role="group" aria-label="${tr('Vilka personer kartan visar')}">
-        <button type="button" data-map-scope="family">${tr('Hela släkten')}</button>
-        <button type="button" data-map-scope="ancestors">${personal ? tr('Dina anor') : tr('Simons anor')}</button>
-      </div>
     </header>
     <div class="map-layout">
       <section class="atlas" aria-label="${tr('Karta och tidslinje')}">
@@ -181,7 +179,9 @@ function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, e
             <button type="button" data-map-zoom="out" aria-label="${tr('Zooma ut')}">−</button>
           </div>
           <div class="atlas-scale" aria-hidden="true"></div>
-          <div class="atlas-key"></div>
+          <div class="atlas-key"${shownCountries.length ? '' : ' hidden'}>
+            ${shownCountries.map(([id, name]) => `<span class="side-${id}">${name}</span>`).join('')}
+          </div>
         </div>
         <div class="atlas-time">
           <div class="atlas-time-head">
@@ -225,7 +225,7 @@ function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, e
   function drawMap() {
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
-    const dots = activePlaces.length ? activePlaces : allPlaces.length ? allPlaces : homePlaces;
+    const dots = activePlaces.length ? activePlaces : allPlaces;
     const region = bounds[state.region];
     const fitted = region ? fit([project(region[0], region[1]), project(region[2], region[3])], width, height)
       : fit(dots.length ? dots : [project(15, 62)], width, height, 3.2);
@@ -322,7 +322,7 @@ function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, e
       <li class="side-${place.country}">
         <span class="atlas-event-date">${esc(date ?? tr('År saknas'))} <span>·</span> ${esc(tr(kind))}</span>
         <a class="atlas-person" href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
-        ${uncertainLink(person) ? `<small class="atlas-uncertain">${tr('Osäker släktlänk')}</small>` : ''}
+        ${confirmed.has(person.id) ? '' : `<small class="atlas-uncertain">${tr('Osäker släktlänk')}</small>`}
         ${person.caution ? `<small class="atlas-uncertain">${tr('Osäker personuppgift')}</small>` : ''}
         ${detail ? `<small>${esc(detail)}</small>` : ''}
         ${source ? `<small><a href="${esc(source[1])}" target="_blank" rel="noopener">${tr('Källa')}</a></small>` : ''}
@@ -330,20 +330,7 @@ function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, e
       <p class="atlas-place-source"><a href="${geodata}" target="_blank" rel="noopener">${tr('Kartpunkt i {0}', norwegian ? tr('Kartverkets ortnamnsregister') : 'GeoNames')}</a></p>`;
   }
 
-  function setScope() {
-    const direct = state.scope === 'ancestors';
-    const rows = direct ? ancestorEvents : familyEvents;
-    events = rows.filter(row => row.place);
-    unmapped = rows.filter(row => !row.place);
-    allPlaces = groupPlaces(events);
-    const shownCountries = Object.entries(countries).filter(([id]) => allPlaces.some(place => place.country === id));
-    key.innerHTML = shownCountries.map(([id, name]) => `<span class="side-${id}">${name}</span>`).join('');
-    key.hidden = !shownCountries.length;
-    uncertainLink = direct ? person => !confirmed.has(person.id) : uncertainFamilyLink;
-    for (const b of root.querySelectorAll('[data-map-scope]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.mapScope === state.scope));
-    }
-
+  function drawTimeline() {
     const years = events.map(row => row.year).filter(year => year !== null);
     const periods = [];
     for (let year = Math.floor(Math.min(...years) / 50) * 50; year <= Math.max(...years); year += 50) {
@@ -355,7 +342,6 @@ function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, e
         <span class="atlas-bar-track" aria-hidden="true"><span class="atlas-bar" style="--volume:${Math.max(3, count / maxCount * 100)}%"></span></span>
         <span aria-hidden="true">${year}</span>
       </button>`).join('');
-    refresh();
   }
 
   function drawUnmapped() {
@@ -397,11 +383,8 @@ function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, e
   root.onclick = e => {
     const button = e.target.closest('button');
     if (!button) return;
-    const { mapScope, mapRegion, mapPeriod, mapZoom, mapMarker, mapPlace } = button.dataset;
-    if (mapScope && mapScope !== state.scope) {
-      Object.assign(state, { scope: mapScope, period: 'all', region: 'all', manual: null, selected: null, group: null });
-      setScope();
-    } else if (mapRegion) {
+    const { mapRegion, mapPeriod, mapZoom, mapMarker, mapPlace } = button.dataset;
+    if (mapRegion) {
       Object.assign(state, { region: mapRegion, manual: null, selected: null, group: null });
       drawMap();
       drawDetails();
@@ -465,7 +448,8 @@ function mount(root, { people, ancestors, confirmed, uncertainFamilyLink, esc, e
 
   const resize = new ResizeObserver(drawMap);
   resize.observe(stage);
-  setScope();
+  drawTimeline();
+  refresh();
   return () => {
     root.onclick = null;
     resize.disconnect();

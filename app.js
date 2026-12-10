@@ -1490,10 +1490,8 @@ function render(opts = {}) {
     else if (r.name === 'register') m.innerHTML = viewRegister();
     else if (r.name === 'map') {
       const id = anchor();
-      const rootAncestors = ups(ROOT), rootConfirmed = confirmedAncestors(ROOT);
       closeMap = window.SLAKT_MAP.mount(m, {
-        people: ALL, ancestors: new Set(ancestorPeople(id).map(p => p.id)), confirmed: confirmedAncestors(id),
-        uncertainFamilyLink: p => p.id in rootAncestors ? !rootConfirmed.has(p.id) : Boolean(p.tentative?.length),
+        ancestors: ancestorPeople(id), confirmed: confirmedAncestors(id),
         esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
       });
     }
