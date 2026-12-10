@@ -144,6 +144,8 @@ const VIEWERS = [
   { key: 'r18', id: 'r18' },
   { key: 'r19', id: 'r19' },
   { key: 'mormor', id: 'n7', greet: 'Hej mormor!' },
+  { key: 'r20', id: 'r20' },
+  { key: 'r21', id: 'r21' },
   { key: 'farmor', id: 's5', greet: 'Hej farmor!' },
   { key: 'annan', id: null }
 ].filter(v => !v.id || (P[v.id] && !P[v.id].unknown));
