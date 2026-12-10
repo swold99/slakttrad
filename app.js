@@ -879,9 +879,6 @@ function drawFan() {
       const fs = s.g <= 2 ? 15 : s.g <= 3 ? 13.5 : 12.5, sub = fs - 2.5;
       const names = nameVariants(p, name);
       const tangential = s.g <= 3;
-      const room = ring - 14;
-      let showLife = false;
-      let radialLabel = '';
       if (tangential) {
         const preferred = names.find(n => textW(n, fs, true) < arc - 14);
         const nm = preferred || names[names.length - 1];
@@ -893,7 +890,6 @@ function drawFan() {
         const showSubtitle = subtitle && textW(subtitle, sub) < subtitleRoom;
         if (nameSize >= 7.5 && (!life || showSubtitle)) {
           const pid = 'arc' + i;
-          showLife = Boolean(life);
           const rText = showSubtitle ? rm + 3 : rm - nameSize * 0.35;
           defs += `<path id="${pid}" d="M${pt(rText, s.a0)} A${rText} ${rText} 0 0 1 ${pt(rText, s.a1)}"/>`;
           label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${nameSize.toFixed(2)}">${esc(nm)}</textPath></text>`;
@@ -903,30 +899,24 @@ function drawFan() {
             label += `<text class="fl fl-sub"><textPath href="#${pid2}" startOffset="50%" text-anchor="middle" font-size="${sub}">${esc(subtitle)}</textPath></text>`;
           }
         }
-      } else {
-        const nameSize = arc >= fs * 1.25 ? fs : Math.min(fs, (r0 * span - 3) / 1.15);
-        const nm = nameSize >= 7.5 && names.find(n => textW(n, nameSize, true) < room);
-        if (nm) {
-          const lifeSize = life ? Math.min(sub, sub * room / textW(life, sub)) : 0;
-          showLife = lifeSize >= 7.5 && (r0 + 7) * span >= nameSize + lifeSize + 6;
-          const dy = showLife ? -2 : nameSize * 0.35;
-          radialLabel = `
-            <text class="fl" text-anchor="middle" y="${dy}" font-size="${nameSize.toFixed(2)}">${esc(nm)}</text>
-            ${showLife ? `<text class="fl fl-sub" text-anchor="middle" y="${dy + lifeSize + 3}" font-size="${lifeSize.toFixed(2)}">${esc(life)}</text>` : ''}`;
+      }
+      if (!label && (!tangential || life)) {
+        const room = ring - 14;
+        // Mät höjden vid fältets inre kant, där de två raderna har minst plats.
+        const height = 2 * (r0 + 7) * Math.sin(span / 2);
+        const maxNameSize = Math.min(fs, height / (life ? 2.7 : 1.3));
+        const nm = names.find(n => textW(n, maxNameSize, true) < room) || names[names.length - 1];
+        const nameSize = Math.min(maxNameSize, maxNameSize * room / textW(nm, maxNameSize, true));
+        if (life || nameSize >= 7.5) {
+          const maxLifeSize = Math.min(sub, maxNameSize * 0.85);
+          const lifeSize = life ? Math.min(maxLifeSize, maxLifeSize * room / textW(life, maxLifeSize)) : 0;
+          const am = (s.a0 + s.a1) / 2;
+          const rotation = am * 180 / Math.PI + (Math.cos(am) < 0 ? 180 : 0);
+          label = `<g transform="translate(${pt(rm, am)}) rotate(${rotation.toFixed(2)})" text-anchor="middle" text-rendering="geometricPrecision">
+            <text class="fl" dominant-baseline="central" y="${-lifeSize * 0.72}" font-size="${nameSize.toFixed(2)}">${esc(nm)}</text>
+            ${life ? `<text class="fl fl-sub" dominant-baseline="central" y="${nameSize * 0.72}" font-size="${lifeSize.toFixed(2)}">${esc(life)}</text>` : ''}
+          </g>`;
         }
-      }
-      if (life && !showLife) {
-        // Smala fält rymmer namn och årtal bättre på samma rad.
-        const maxSize = Math.min(10, (r0 + 7) * Math.sin(span / 2) * 2 / 1.35);
-        const choices = names.map(n => `${n} · ${life}`);
-        const text = choices.find(n => textW(n, maxSize, true) < room) || choices[choices.length - 1];
-        const size = Math.min(maxSize, maxSize * room / textW(text, maxSize, true));
-        radialLabel = `<text class="fl" text-anchor="middle" dominant-baseline="central" text-rendering="geometricPrecision" font-size="${size.toFixed(2)}">${esc(text)}</text>`;
-      }
-      if (radialLabel) {
-        const am = (s.a0 + s.a1) / 2;
-        const rotation = am * 180 / Math.PI + (Math.cos(am) < 0 ? 180 : 0);
-        label = `<g transform="translate(${pt(rm, am)}) rotate(${rotation.toFixed(2)})">${radialLabel}</g>`;
       }
     }
     const title = [name, detail, p.unknown ? lifeShort(p) : life].filter(Boolean).join(' · ');
@@ -962,7 +952,8 @@ function wireFan() {
   if (!svg) return;
   const setVB = vb => {
     const [fx, fy, fw, fh] = fanState.full;
-    const w = Math.min(fw, Math.max(fw / 8, vb[2])), h = w * fh / fw;
+    const minWidth = Math.min(fw / 8, svg.clientWidth / 3);
+    const w = Math.min(fw, Math.max(minWidth, vb[2])), h = w * fh / fw;
     const x = Math.min(fx + fw - w, Math.max(fx, vb[0])), y = Math.min(fy + fh - h, Math.max(fy, vb[1]));
     fanState.vb = [x, y, w, h];
     svg.setAttribute('viewBox', fanState.vb.join(' '));
