@@ -879,17 +879,21 @@ function drawFan() {
       const fs = s.g <= 2 ? 15 : s.g <= 3 ? 13.5 : 12.5, sub = fs - 2.5;
       const names = nameVariants(p, name);
       const tangential = s.g <= 3;
+      const room = ring - 14;
+      let showLife = false;
+      let radialLabel = '';
       if (tangential) {
         const preferred = names.find(n => textW(n, fs, true) < arc - 14);
         const nm = preferred || names[names.length - 1];
-        const room = (rm - fs * 0.35) * span - 6;
-        const nameSize = preferred ? fs : Math.min(fs, fs * room / textW(nm, fs, true));
-        if (nameSize >= 7.5) {
+        const nameRoom = (rm - fs * 0.35) * span - 6;
+        const nameSize = preferred ? fs : Math.min(fs, fs * nameRoom / textW(nm, fs, true));
+        const subtitleRoom = (rm - sub - 2) * span - 10;
+        const subtitle = s.g === 1 && detail ?
+          [[detail, life].filter(Boolean).join(' · '), life].find(text => text && textW(text, sub) < subtitleRoom) : life;
+        const showSubtitle = subtitle && textW(subtitle, sub) < subtitleRoom;
+        if (nameSize >= 7.5 && (!life || showSubtitle)) {
           const pid = 'arc' + i;
-          const subtitleRoom = (rm - sub - 2) * span - 10;
-          const subtitle = s.g === 1 && detail ?
-            [[detail, life].filter(Boolean).join(' · '), detail].find(text => textW(text, sub) < subtitleRoom) : life;
-          const showSubtitle = subtitle && textW(subtitle, sub) < subtitleRoom;
+          showLife = Boolean(life);
           const rText = showSubtitle ? rm + 3 : rm - nameSize * 0.35;
           defs += `<path id="${pid}" d="M${pt(rText, s.a0)} A${rText} ${rText} 0 0 1 ${pt(rText, s.a1)}"/>`;
           label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${nameSize.toFixed(2)}">${esc(nm)}</textPath></text>`;
@@ -900,23 +904,29 @@ function drawFan() {
           }
         }
       } else {
-        const room = ring - 14;
         const nameSize = arc >= fs * 1.25 ? fs : Math.min(fs, (r0 * span - 3) / 1.15);
         const nm = nameSize >= 7.5 && names.find(n => textW(n, nameSize, true) < room);
         if (nm) {
-          const am = (s.a0 + s.a1) / 2;
-          const deg = am * 180 / Math.PI;
-          const left = Math.cos(am) < 0;
-          const rot = left ? deg + 180 : deg;
-          const [x, y] = pt(rm, am).split(' ');
           const lifeSize = life ? Math.min(sub, sub * room / textW(life, sub)) : 0;
-          const showLife = lifeSize >= 7.5 && (r0 + 7) * span >= nameSize + lifeSize + 6;
+          showLife = lifeSize >= 7.5 && (r0 + 7) * span >= nameSize + lifeSize + 6;
           const dy = showLife ? -2 : nameSize * 0.35;
-          label = `<g transform="translate(${x} ${y}) rotate(${rot.toFixed(2)})">
+          radialLabel = `
             <text class="fl" text-anchor="middle" y="${dy}" font-size="${nameSize.toFixed(2)}">${esc(nm)}</text>
-            ${showLife ? `<text class="fl fl-sub" text-anchor="middle" y="${dy + lifeSize + 3}" font-size="${lifeSize.toFixed(2)}">${esc(life)}</text>` : ''}
-          </g>`;
+            ${showLife ? `<text class="fl fl-sub" text-anchor="middle" y="${dy + lifeSize + 3}" font-size="${lifeSize.toFixed(2)}">${esc(life)}</text>` : ''}`;
         }
+      }
+      if (life && !showLife) {
+        // Smala fält rymmer namn och årtal bättre på samma rad.
+        const maxSize = Math.min(10, (r0 + 7) * Math.sin(span / 2) * 2 / 1.35);
+        const choices = names.map(n => `${n} · ${life}`);
+        const text = choices.find(n => textW(n, maxSize, true) < room) || choices[choices.length - 1];
+        const size = Math.min(maxSize, maxSize * room / textW(text, maxSize, true));
+        radialLabel = `<text class="fl" text-anchor="middle" dominant-baseline="central" text-rendering="geometricPrecision" font-size="${size.toFixed(2)}">${esc(text)}</text>`;
+      }
+      if (radialLabel) {
+        const am = (s.a0 + s.a1) / 2;
+        const rotation = am * 180 / Math.PI + (Math.cos(am) < 0 ? 180 : 0);
+        label = `<g transform="translate(${pt(rm, am)}) rotate(${rotation.toFixed(2)})">${radialLabel}</g>`;
       }
     }
     const title = [name, detail, p.unknown ? lifeShort(p) : life].filter(Boolean).join(' · ');
