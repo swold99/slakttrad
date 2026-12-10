@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { webcrypto as crypto } from 'node:crypto';
 import vm from 'node:vm';
+import { encryptPayload, normalizePassword } from './familj-krypto.mjs';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const PRIV_FILE = 'privat/familj.js';
@@ -61,20 +62,13 @@ const url = f => new URL(f, import.meta.url);
 if (!existsSync(url(PW_FILE))) {
   console.log(`(Ingen ${PW_FILE} – hoppar över den lösenordsskyddade sidan.)`);
 } else {
-  // samma normalisering som i familj-las.html: små bokstäver, bindestreck mellan orden
-  const normalize = s => s.trim().toLowerCase().replace(/[\s_–—]+/g, '-').replace(/-+/g, '-');
-  const pw = normalize(read(PW_FILE));
+  const pw = normalizePassword(read(PW_FILE));
   if (!pw) { console.error(`${PW_FILE} är tom.`); process.exit(1); }
   if (pw.length < 16) console.warn(`Varning: lösenordet är bara ${pw.length} tecken. Längre är säkrare, t.ex. fyra–fem ord.`);
   // saltet sparas så att "kom ihåg mig" fortsätter fungera efter ombyggen
   if (!existsSync(url(SALT_FILE))) writeFileSync(url(SALT_FILE), Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64') + '\n');
   const salt = Buffer.from(read(SALT_FILE).trim(), 'base64');
-  const iter = 600000;
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(html));
-  const payload = { salt: salt.toString('base64'), iv: Buffer.from(iv).toString('base64'), iter, ct: Buffer.from(ct).toString('base64') };
+  const payload = await encryptPayload(new TextEncoder().encode(html), pw, salt);
   const page = read('familj-las.html').replace('/*PAYLOAD*/null', () => JSON.stringify(payload));
   mkdirSync(url('familj/'), { recursive: true });
   writeFileSync(url('familj/index.html'), page);
