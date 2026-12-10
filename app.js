@@ -351,7 +351,7 @@ function card(id, opts = {}) {
     ${opts.flag ? `<span class="pc-flag">${opts.flag}</span>` : ''}
     ${rl ? `<span class="pc-rel">${esc(rl)}</span>` : ''}
     <strong class="pc-name">${esc(opts.name ?? displayName(p))}</strong>
-    <span class="pc-foot"><span class="pc-life">${esc(lifeShort(p))}</span>${p.private ? '' : statusChip(st, false)}</span>
+    <span class="pc-foot"><span class="pc-life">${esc(opts.life ?? lifeShort(p))}</span>${p.private ? '' : statusChip(st, false)}</span>
   </${tag}>`;
 }
 
@@ -679,7 +679,8 @@ function overviewRelation(p) {
 
 function overviewName(p, relation) {
   if (!p.private) return displayName(p);
-  return relation || (p.id === anchor() && p.id === ROOT ? p.name : 'Släkting');
+  if (p.id === ROOT || p.id === anchor()) return p.name;
+  return relation || 'Släkting';
 }
 
 function fanBranches(p) {
@@ -716,7 +717,8 @@ function viewCloseFamily(p) {
           const role = relation || overviewRelation(relative);
           const name = overviewName(relative, role);
           return card(id, {
-            name, rel: name === role ? '' : role, flag: relative.tentative?.includes(p.id) ? 'Sannolikt barn' : ''
+            name, rel: name === role ? '' : role, life: lifeYears(relative),
+            flag: relative.tentative?.includes(p.id) ? 'Sannolikt barn' : ''
           });
         }).join('')}</div>
       </section>`).join('') : '<p class="tier-empty">Ingen nära släkt finns med i trädet ännu.</p>'}
@@ -727,8 +729,8 @@ function viewFan() {
   const p = P[anchor()];
   const hasBranches = p.parents.length > 0;
   const hasAncestors = p.parents.some(id => !P[id].unknown);
-  const label = viewer?.id ? 'Du' : p.name;
-  const svgLabel = `Solfjäderdiagram med ${viewer?.id ? 'dig' : p.name} i mitten`;
+  const label = overviewName(p, overviewRelation(p));
+  const svgLabel = `Solfjäderdiagram med ${label} i mitten`;
   vtUsed = new Set();
   return `
   <header class="page-head">
@@ -776,7 +778,7 @@ function viewFan() {
 let measureCtx;
 function textW(t, size, serif) {
   measureCtx ||= document.createElement('canvas').getContext('2d');
-  measureCtx.font = `${serif ? '600' : '400'} ${size}px ${serif ? 'Georgia, serif' : 'system-ui, sans-serif'}`;
+  measureCtx.font = `${serif ? '600' : '500'} ${size}px ${serif ? 'Georgia, serif' : 'system-ui, sans-serif'}`;
   return measureCtx.measureText(t).width;
 }
 
@@ -867,56 +869,45 @@ function drawFan() {
       const large = s.a1 - s.a0 > Math.PI ? 1 : 0;
       d = `M${pt(r0, s.a0)} A${r0} ${r0} 0 ${large} 1 ${pt(r0, s.a1)} L${pt(r1, s.a1)} A${r1} ${r1} 0 ${large} 0 ${pt(r1, s.a0)} Z`;
     }
-    // etikett
     let label = '';
     if (s.g === 0) {
-      const centerName = viewer?.id === me ? 'Du' : name;
-      label = `<text class="fl fl-c" x="${cx}" y="${cy - (life ? 32 : 26)}" text-anchor="middle">${esc(centerName)}</text>`;
+      const size = fitFanText(name, 17, 114, true);
+      label = `<text class="fl" x="${cx}" y="${cy - (life ? 32 : 26)}" text-anchor="middle" font-size="${size}">${esc(name)}</text>`;
       if (life) label += `<text class="fl fl-sub" x="${cx}" y="${cy - 14}" text-anchor="middle" font-size="12">${esc(life)}</text>`;
     } else {
       const r0 = radii[s.g - 1], r1 = radii[s.g], rm = (r0 + r1) / 2, span = s.a1 - s.a0;
-      const arc = rm * span, ring = r1 - r0;
+      const ring = r1 - r0;
       const fs = s.g <= 2 ? 15 : s.g <= 3 ? 13.5 : 12.5, sub = fs - 2.5;
-      const names = nameVariants(p, name);
-      const tangential = s.g <= 3;
-      if (tangential) {
-        const preferred = names.find(n => textW(n, fs, true) < arc - 14);
-        const nm = preferred || names[names.length - 1];
-        const nameRoom = (rm - fs * 0.35) * span - 6;
-        const nameSize = preferred ? fs : Math.min(fs, fs * nameRoom / textW(nm, fs, true));
-        const subtitleRoom = (rm - sub - 2) * span - 10;
-        const subtitle = s.g === 1 && detail ?
-          [[detail, life].filter(Boolean).join(' · '), life].find(text => text && textW(text, sub) < subtitleRoom) : life;
-        const showSubtitle = subtitle && textW(subtitle, sub) < subtitleRoom;
-        if (nameSize >= 7.5 && (!life || showSubtitle)) {
-          const pid = 'arc' + i;
-          const rText = showSubtitle ? rm + 3 : rm - nameSize * 0.35;
-          defs += `<path id="${pid}" d="M${pt(rText, s.a0)} A${rText} ${rText} 0 0 1 ${pt(rText, s.a1)}"/>`;
-          label += `<text class="fl"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${nameSize.toFixed(2)}">${esc(nm)}</textPath></text>`;
-          if (showSubtitle) {
-            const pid2 = 'arcb' + i, r2 = rm - sub - 2;
-            defs += `<path id="${pid2}" d="M${pt(r2, s.a0)} A${r2} ${r2} 0 0 1 ${pt(r2, s.a1)}"/>`;
-            label += `<text class="fl fl-sub"><textPath href="#${pid2}" startOffset="50%" text-anchor="middle" font-size="${sub}">${esc(subtitle)}</textPath></text>`;
-          }
-        }
-      }
-      if (!label && (!tangential || life)) {
-        const room = ring - 14;
-        // Mät höjden vid fältets inre kant, där de två raderna har minst plats.
-        const height = 2 * (r0 + 7) * Math.sin(span / 2);
-        const maxNameSize = Math.min(fs, height / (life ? 2.7 : 1.3));
-        const nm = names.find(n => textW(n, maxNameSize, true) < room) || names[names.length - 1];
-        const nameSize = Math.min(maxNameSize, maxNameSize * room / textW(nm, maxNameSize, true));
-        if (life || nameSize >= 7.5) {
-          const maxLifeSize = Math.min(sub, maxNameSize * 0.85);
-          const lifeSize = life ? Math.min(maxLifeSize, maxLifeSize * room / textW(life, maxLifeSize)) : 0;
-          const am = (s.a0 + s.a1) / 2;
-          const rotation = am * 180 / Math.PI + (Math.cos(am) < 0 ? 180 : 0);
-          label = `<g transform="translate(${pt(rm, am)}) rotate(${rotation.toFixed(2)})" text-anchor="middle" text-rendering="geometricPrecision">
-            <text class="fl" dominant-baseline="central" y="${-lifeSize * 0.72}" font-size="${nameSize.toFixed(2)}">${esc(nm)}</text>
-            ${life ? `<text class="fl fl-sub" dominant-baseline="central" y="${nameSize * 0.72}" font-size="${lifeSize.toFixed(2)}">${esc(life)}</text>` : ''}
-          </g>`;
-        }
+      const radialRoom = ring - 14;
+      const radialHeight = 2 * (r0 + 7) * Math.sin(span / 2);
+      const alongRoom = (r0 + 7) * span - 10;
+      const radial = fanNameLayout(name, fs, radialRoom, radialHeight, Boolean(life));
+      const along = s.g <= 3 && alongRoom > 0 ? fanNameLayout(name, fs, alongRoom, ring - 12, Boolean(life)) : null;
+      const curved = along && along.size >= radial.size;
+      const { lines, size } = curved ? along : radial;
+      const room = curved ? alongRoom : radialRoom;
+      const subtitleSize = Math.min(sub, size * 0.9);
+      const withRelation = [detail, life].filter(Boolean).join(' · ');
+      const subtitle = s.g === 1 && textW(withRelation, subtitleSize) < room ? withRelation : life;
+      const lifeSize = subtitle ? fitFanText(subtitle, subtitleSize, room) : 0;
+      const lineHeight = size * 1.2;
+      const yearGap = subtitle ? (size + lifeSize) * 0.6 : 0;
+      const top = -((lines.length - 1) * lineHeight + yearGap) / 2;
+      const rows = lines.map((text, n) => ({ text, y: top + n * lineHeight, size, css: 'fl' }));
+      if (subtitle) rows.push({ text: subtitle, y: -top, size: lifeSize, css: 'fl fl-sub' });
+      if (curved) {
+        label = rows.map((row, n) => {
+          const pid = `arc${i}-${n}`;
+          const r = rm - row.y - row.size * 0.3;
+          defs += `<path id="${pid}" d="M${pt(r, s.a0)} A${r} ${r} 0 0 1 ${pt(r, s.a1)}"/>`;
+          return `<text class="${row.css}"><textPath href="#${pid}" startOffset="50%" text-anchor="middle" font-size="${row.size}">${esc(row.text)}</textPath></text>`;
+        }).join('');
+      } else {
+        const am = (s.a0 + s.a1) / 2;
+        const rotation = am * 180 / Math.PI + (Math.cos(am) < 0 ? 180 : 0);
+        label = `<g transform="translate(${pt(rm, am)}) rotate(${rotation.toFixed(2)})" text-anchor="middle" text-rendering="geometricPrecision">
+          ${rows.map(row => `<text class="${row.css}" dominant-baseline="central" y="${row.y}" font-size="${row.size}">${esc(row.text)}</text>`).join('')}
+        </g>`;
       }
     }
     const title = [name, detail, p.unknown ? lifeShort(p) : life].filter(Boolean).join(' · ');
@@ -935,16 +926,21 @@ function drawFan() {
   svg.innerHTML = `<defs>${defs}</defs>${out}`;
   drawFanNames(segs);
 }
-function nameVariants(p, name) {
-  if (p.unknown || p.private) return [name];
-  const w = name.split(' ');
-  const v = [name];
-  if (w.length > 2) {
-    v.push(w[0] + ' ' + w.slice(1, -1).map(x => x[0] + '.').join(' ') + ' ' + w[w.length - 1]);
-    v.push(w[0] + ' ' + w[w.length - 1]);
+function fitFanText(text, size, room, serif) {
+  return Math.min(size, size * room / textW(text, size, serif));
+}
+
+function fanNameLayout(name, maxSize, room, height, hasLife) {
+  let lines = [name];
+  let size = fitFanText(name, Math.min(maxSize, height / (hasLife ? 2.7 : 1.3)), room, true);
+  const twoLineSize = Math.min(maxSize, height / (hasLife ? 4 : 2.6));
+  if (twoLineSize <= size) return { lines, size };
+  for (const { index } of name.matchAll(/ /g)) {
+    const split = [name.slice(0, index), name.slice(index + 1)];
+    const splitSize = Math.min(...split.map(line => fitFanText(line, twoLineSize, room, true)));
+    if (splitSize > size) { lines = split; size = splitSize; }
   }
-  if (w.length > 1) v.push(w[0]);
-  return v;
+  return { lines, size };
 }
 
 function wireFan() {
@@ -1383,7 +1379,7 @@ function wireAncestryPdfs(root) {
       })) : [];
       const places = kind === 'summary' ? window.SLAKT_MAP.ancestorPlaces(ancestorPeople(id, ancestors), SRC.mapEvents || {}) : [];
       await window.SLAKT_PDF.download(kind, {
-        center, person: key => P[key], family: Boolean(PRIV), stories, places,
+        center, person: key => P[key], family: Boolean(PRIV), stories, places, lifeYears,
         relation: path => path.length === 1 ? (path[0] === 'f' ? 'Mamma' : 'Pappa') : cap(upTerm(path))
       });
       status.textContent = 'PDF klar.';

@@ -326,7 +326,6 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 .fs.me { stroke: var(--ink); stroke-width: 3.5; }
 .fl { fill: #fff; font-family: var(--serif); font-weight: 600; pointer-events: none; }
 .fl-sub { font-family: var(--sans); font-weight: 500; opacity: .88; }
-.fl-c { font-size: 17px; }
 .fseg.fg4 .fl, .fseg.fg5 .fl, .fseg.fg6 .fl, .fseg.fg7 .fl, .fseg.fg8 .fl { fill: var(--ink); }
 .fseg.fg4 .fl-sub, .fseg.fg5 .fl-sub, .fseg.fg6 .fl-sub, .fseg.fg7 .fl-sub, .fseg.fg8 .fl-sub { fill: #4c4339; }
 .fseg .st-unknown ~ .fl, .fseg .st-unknown ~ g .fl { fill: var(--muted); font-weight: 400; font-style: italic; }

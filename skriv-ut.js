@@ -213,20 +213,20 @@ function footer(doc, draw, edition) {
   }
 }
 
-function heading(draw, title, center, extra, continuation = false) {
+function heading(draw, title, { p, life }, extra, continuation = false) {
   draw.write('SIMONS SLÄKT', margin, 20, 9, 'bold', teal);
   const titleY = 33;
   draw.write(title, margin, titleY, continuation ? 23 : 29, 'bold');
-  const [birth] = years(center);
-  const name = draw.wrap(center.name + (birth ? ' (' + birth + ')' : ''), width, 15, 'bold');
+  const name = draw.wrap([p.name, life].filter(Boolean).join(' · '), width, 15, 'bold');
   draw.write(name, margin, 44, 15, 'bold', rust);
   const noteY = 44 + (name.length - 1) * 6.6;
   if (extra) draw.write(extra, margin, noteY + 8, 10, 'normal', muted);
   return noteY + (extra ? 17 : 12);
 }
 
-function fullList(doc, draw, center, positions) {
-  let y = heading(draw, 'Fullständig anlista', center, 'Utgångspunkt nr 1  /  Far 2, mor 3');
+function fullList(doc, draw, positions) {
+  const [start] = positions;
+  let y = heading(draw, 'Fullständig anlista', start, 'Utgångspunkt nr 1  /  Far 2, mor 3');
   const groups = new Map();
   for (const entry of positions.slice(1)) {
     if (!groups.has(entry.generation)) groups.set(entry.generation, new Map());
@@ -258,7 +258,7 @@ function fullList(doc, draw, center, positions) {
   };
   const next = () => {
     doc.addPage();
-    y = heading(draw, 'Fullständig anlista', center, '', true);
+    y = heading(draw, 'Fullständig anlista', start, '', true);
   };
   for (const [generation, group] of groups) {
     if (y + 29 > bottom) next();
@@ -284,7 +284,7 @@ function fullList(doc, draw, center, positions) {
   }
 }
 
-function miniTree(draw, center, positions, y) {
+function miniTree(draw, positions, y) {
   draw.write('Närmast i trädet', margin, y, 15, 'bold', teal);
   y += 5;
   const byNumber = new Map(positions.map(entry => [Number(entry.number), entry]));
@@ -296,10 +296,9 @@ function miniTree(draw, center, positions, y) {
       const entry = byNumber.get(number);
       if (!entry) continue;
       const x = margin + (i + 0.5) * width / count;
-      const name = number === 1 ? center.name : label(entry.p, entry.role);
+      const name = number === 1 ? entry.p.name : label(entry.p, entry.role);
       const lines = draw.wrap(name, w - 6, 9, 'bold');
-      const [birth, death] = years(entry.p);
-      const detail = [number === 1 || entry.p.private ? '' : entry.role, birth && death ? birth + '-' + death : birth || (death ? 'Död ' + death : ''), entry.certain ? '' : 'Osäker länk'].filter(Boolean).join(' · ');
+      const detail = [number === 1 || entry.p.private ? '' : entry.role, entry.life, entry.certain ? '' : 'Osäker länk'].filter(Boolean).join(' · ');
       const below = draw.wrap(detail, w - 6, 8);
       row.push({ number, x, y: rowY, w, lines, below });
     }
@@ -401,21 +400,22 @@ function placeMap(doc, draw, places, y) {
   return top + mapHeight + 15;
 }
 
-function summary(doc, draw, center, positions, person, places, stories) {
+function summary(doc, draw, positions, person, places, stories) {
+  const [start] = positions;
   const unique = new Set(positions.slice(1).map(entry => entry.p.id)).size;
   const generations = positions.at(-1).generation;
   const count = unique ? unique + (unique === 1 ? ' registrerad ana' : ' registrerade anor')
     + '  /  ' + generations + (generations === 1 ? ' generation' : ' generationer') : '';
-  let y = heading(draw, 'Din släktöversikt', center, count);
+  let y = heading(draw, 'Din släktöversikt', start, count);
   if (!unique) {
     draw.write('Inga anor finns registrerade för den här personen ännu.', margin, y, 12);
     return;
   }
   const next = title => {
     doc.addPage();
-    y = heading(draw, title, center, '', true);
+    y = heading(draw, title, start, '', true);
   };
-  y = miniTree(draw, center, positions, y);
+  y = miniTree(draw, positions, y);
   y = factCards(draw, facts(positions, person), y);
   if (places.length) {
     if (y + 79 > bottom) next(stories.length ? 'Platser och berättelser' : 'Din släktöversikt');
@@ -451,7 +451,7 @@ function summary(doc, draw, center, positions, person, places, stories) {
   }
 }
 
-async function download(kind, { center, person, relation, places, stories, family }) {
+async function download(kind, { center, person, relation, places, stories, family, lifeYears }) {
   const fonts = await setup();
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true, putOnlyUsedFonts: true });
   for (const [i, name] of fontFiles.entries()) {
@@ -461,11 +461,12 @@ async function download(kind, { center, person, relation, places, stories, famil
   }
   const draw = painter(doc);
   const positions = ancestry(center, person, relation);
+  for (const entry of positions) entry.life = lifeYears(entry.p);
   const full = kind === 'complete';
   doc.setProperties({ title: full ? 'Fullständig anlista' : 'Din släktöversikt', author: 'Simons släkt' });
   doc.setLanguage('sv');
-  if (full) fullList(doc, draw, center, positions);
-  else summary(doc, draw, center, positions, person, places, stories);
+  if (full) fullList(doc, draw, positions);
+  else summary(doc, draw, positions, person, places, stories);
   footer(doc, draw, family ? 'Familjeutgåva' : 'Publik utgåva');
   doc.save(full ? 'anlista.pdf' : 'slaktoversikt.pdf');
 }
