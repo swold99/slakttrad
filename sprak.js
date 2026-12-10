@@ -294,6 +294,8 @@ const bokmal = Object.freeze({
   "År saknas": "Årstall mangler",
   "Karta över dina anor": "Kart over dine aner",
   "Karta över Simons anor": "Kart over Simons aner",
+  "Båda sidor": "Begge sider",
+  "Okänd föräldragren": "Ukjent foreldregren",
   "Inga platser finns registrerade ännu.": "Ingen steder er registrert ennå.",
   "Välj en tidsperiod och öppna en plats för att se vem som är knuten till den.": "Velg en tidsperiode og åpne et sted for å se hvem som er knyttet til det.",
   "Karta. Använd piltangenterna för att flytta och plus eller minus för att zooma.": "Kart. Bruk piltastene for å flytte kartet og pluss eller minus for å zoome.",

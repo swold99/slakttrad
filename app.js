@@ -1490,8 +1490,10 @@ function render(opts = {}) {
     else if (r.name === 'register') m.innerHTML = viewRegister();
     else if (r.name === 'map') {
       const id = anchor();
+      const [father, mother] = ['m', 'f'].map(sex => P[id].parents.find(parent => P[parent].sex === sex));
       closeMap = window.SLAKT_MAP.mount(m, {
         ancestors: ancestorPeople(id), confirmed: confirmedAncestors(id),
+        fatherAncestors: father ? ups(father) : {}, motherAncestors: mother ? ups(mother) : {},
         esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
       });
     }

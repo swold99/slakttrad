@@ -547,10 +547,17 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
   fill: #516e71; font: italic 15px var(--serif); letter-spacing: .5px; stroke: #dfeae9;
 }
 .atlas-pins { pointer-events: none; z-index: 2; }
+.atlas-father { --side: var(--s); --side-soft: var(--s-soft); --side-ink: var(--s-ink); }
+.atlas-mother { --side: var(--n); --side-soft: var(--n-soft); --side-ink: var(--n-ink); }
+.atlas-both {
+  --side: #5c485f; --side-ink: #5c485f;
+  --side-fill: linear-gradient(to right, var(--s) 50%, var(--n) 50%);
+  --side-soft: linear-gradient(to right, var(--s-soft) 50%, var(--n-soft) 50%);
+}
 .atlas-pin {
   position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
   display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
-  border: 2px solid #fffdf8; border-radius: 50%; background: var(--side); color: white;
+  border: 2px solid #fffdf8; border-radius: 50%; background: var(--side-fill, var(--side)); color: white;
   font: 750 12px var(--sans); box-shadow: 0 0 0 1px var(--side), 0 2px 6px #273c3c45;
 }
 .atlas-pin:hover, .atlas-pin[aria-pressed="true"] { z-index: 1; box-shadow: 0 0 0 3px var(--side), 0 3px 8px #273c3c76; }
@@ -584,11 +591,9 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 }
 .atlas-scale { left: .65rem; display: flex; align-items: center; gap: .4rem; }
 .atlas-scale span { height: 5px; border: solid currentColor; border-width: 0 1px 1px; }
-.atlas-key { right: .65rem; display: flex; flex-wrap: wrap; gap: .2rem .65rem; max-width: 62%; }
-.side-d { --side: #5e6e3d; --side-soft: #e7ebd8; --side-ink: #46532d; }
-.atlas-key[hidden] { display: none; }
+.atlas-key { right: .65rem; display: flex; flex-wrap: wrap; gap: .2rem .65rem; max-width: min(62%, calc(100% - 8.5rem)); }
 .atlas-key span { display: inline-flex; gap: .25rem; align-items: center; }
-.atlas-key span::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--side); }
+.atlas-key span::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: var(--side-fill, var(--side)); }
 .atlas-unmapped { margin-top: 1rem; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .atlas-unmapped summary { cursor: pointer; font-weight: 650; }
 .atlas-unmapped ul { margin: .45rem 0 0; padding-left: 1.15rem; }

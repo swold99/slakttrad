@@ -10,6 +10,13 @@ const places = Object.entries(window.SLAKT_MAP_PLACES).flatMap(([country, rows])
     ({ id, name, country, registryId, aliases, ...project(lon, lat) })));
 const byId = new Map(places.map(place => [place.id, place]));
 const countries = { s: 'Sverige', n: 'Norge', d: 'Danmark', x: 'Tyskland' };
+const FATHER = 1, MOTHER = 2, BOTH = FATHER | MOTHER;
+const branches = {
+  [FATHER]: { style: 'atlas-father', label: 'Pappas sida' },
+  [MOTHER]: { style: 'atlas-mother', label: 'Mammas sida' },
+  [BOTH]: { style: 'atlas-both', label: 'Båda sidor' },
+  0: { style: 'side-x', label: 'Okänd föräldragren' }
+};
 const aliases = new Map();
 for (const place of places) for (const name of [place.name, ...place.aliases]) {
   if (!aliases.has(name)) aliases.set(name, []);
@@ -77,6 +84,10 @@ function uniquePeople(rows) {
   return new Set(rows.map(row => row.person.id)).size;
 }
 
+function combinedBranch(rows) {
+  return rows.reduce((branch, row) => branch | row.branch, 0);
+}
+
 function groupPlaces(rows) {
   const grouped = new Map();
   for (const row of rows) {
@@ -136,7 +147,7 @@ function scaleBar(scale, y) {
   return { width: length / km, label: length < 1 ? `${Math.round(length * 1000)} m` : `${length} km` };
 }
 
-function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
+function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, esc, extra, id, personal }) {
   if (state.viewerId !== id) {
     Object.assign(state, { viewerId: id, period: 'all', region: 'all', selected: null, group: null, manual: null });
   }
@@ -147,10 +158,16 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
     return;
   }
   const events = rows.filter(row => row.place);
+  for (const row of events) {
+    row.branch = (Object.hasOwn(fatherAncestors, row.person.id) ? FATHER : 0) |
+      (Object.hasOwn(motherAncestors, row.person.id) ? MOTHER : 0);
+  }
   const unmapped = rows.filter(row => !row.place);
   const allPlaces = groupPlaces(events);
   const extent = limits(allPlaces.length ? allPlaces : [project(15, 62)]);
-  const shownCountries = Object.entries(countries).filter(([id]) => allPlaces.some(place => place.country === id));
+  const mappedBranches = combinedBranch(events);
+  const shownBranches = [FATHER, MOTHER, BOTH].filter(branch => (mappedBranches & branch) === branch);
+  if (events.some(row => row.branch === 0)) shownBranches.push(0);
   root.innerHTML = `
     <header class="page-head map-head">
       <h1>${title}</h1>
@@ -179,8 +196,8 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
             <button type="button" data-map-zoom="out" aria-label="${tr('Zooma ut')}">−</button>
           </div>
           <div class="atlas-scale" aria-hidden="true"></div>
-          <div class="atlas-key"${shownCountries.length ? '' : ' hidden'}>
-            ${shownCountries.map(([id, name]) => `<span class="side-${id}">${name}</span>`).join('')}
+          <div class="atlas-key"${shownBranches.length ? '' : ' hidden'}>
+            ${shownBranches.map(branch => `<span class="${branches[branch].style}">${tr(branches[branch].label)}</span>`).join('')}
           </div>
         </div>
         <div class="atlas-time">
@@ -275,9 +292,11 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
       const placement = [[rightBox, ''], [leftBox, 'label-left'], [topBox, 'label-top'], [bottomBox, 'label-bottom']]
         .find(([box]) => fits(box));
       if (placement) occupied.push(placement[0]);
-      const count = uniquePeople(cluster.flatMap(p => p.events));
+      const events = cluster.flatMap(p => p.events);
+      const count = uniquePeople(events);
+      const branch = branches[combinedBranch(events)];
       const description = `${count} ${count === 1 ? 'person' : 'personer'} på ${cluster.length} ${cluster.length === 1 ? tr('plats') : tr('platser')}`;
-      return `<button type="button" class="atlas-pin side-${place.country}" data-map-marker="${index}" data-map-marker-key="${place.id}" style="left:${left}px;top:${top}px" aria-label="${count} ${esc(label)}" aria-description="${description}" aria-pressed="${selected}"><span>${count}</span> ${placement ? `<span class="atlas-pin-label ${placement[1]}" aria-hidden="true">${esc(label)}</span>` : ''}</button>`;
+      return `<button type="button" class="atlas-pin ${branch.style}" data-map-marker="${index}" data-map-marker-key="${place.id}" style="left:${left}px;top:${top}px" aria-label="${count} ${esc(label)}" aria-description="${description} · ${tr(branch.label)}" aria-pressed="${selected}"><span>${count}</span> ${placement ? `<span class="atlas-pin-label ${placement[1]}" aria-hidden="true">${esc(label)}</span>` : ''}</button>`;
     }).join('');
     if (focused) pins.querySelector(`[data-map-marker-key="${focused}"]`)?.focus({ preventScroll: true });
 
@@ -306,10 +325,13 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
     find('.atlas-back').hidden = !place && !state.group;
     records.scrollTop = 0;
     if (!place) {
-      records.innerHTML = list.length ? `<ul class="atlas-place-list">${list.map(p => `
-        <li><button type="button" data-map-place="${p.id}" class="side-${p.country}">
-          <span><b>${esc(p.name)}</b><small>${countries[p.country]}</small></span><span class="atlas-place-count">${p.count}</span>
-        </button></li>`).join('')}</ul>` : `<p class="atlas-empty">${tr('Det finns inga uppgifter för den här perioden.')}</p>`;
+      records.innerHTML = list.length ? `<ul class="atlas-place-list">${list.map(p => {
+        const branch = branches[combinedBranch(p.events)];
+        return `
+        <li><button type="button" data-map-place="${p.id}" class="${branch.style}">
+          <span><b>${esc(p.name)}</b><small>${countries[p.country]} · ${tr(branch.label)}</small></span><span class="atlas-place-count">${p.count}</span>
+        </button></li>`;
+      }).join('')}</ul>` : `<p class="atlas-empty">${tr('Det finns inga uppgifter för den här perioden.')}</p>`;
       return;
     }
 
@@ -318,9 +340,9 @@ function mount(root, { ancestors, confirmed, esc, extra, id, personal }) {
     const norwegian = place.country === 'n';
     const geodata = norwegian ? `https://stadnamn.kartverket.no/fakta/${place.registryId}`
       : `https://www.geonames.org/${place.registryId}`;
-    records.innerHTML = `<ol class="atlas-event-list">${sorted.map(({ person, date, kind, detail, source }) => `
-      <li class="side-${place.country}">
-        <span class="atlas-event-date">${esc(date ?? tr('År saknas'))} <span>·</span> ${esc(tr(kind))}</span>
+    records.innerHTML = `<ol class="atlas-event-list">${sorted.map(({ person, date, kind, detail, source, branch }) => `
+      <li class="${branches[branch].style}">
+        <span class="atlas-event-date">${esc(date ?? tr('År saknas'))} <span>·</span> ${esc(tr(kind))} <span>·</span> ${tr(branches[branch].label)}</span>
         <a class="atlas-person" href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
         ${confirmed.has(person.id) ? '' : `<small class="atlas-uncertain">${tr('Osäker släktlänk')}</small>`}
         ${person.caution ? `<small class="atlas-uncertain">${tr('Osäker personuppgift')}</small>` : ''}
