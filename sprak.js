@@ -143,6 +143,7 @@ const bokmal = Object.freeze({
   "Född": "Født",
   "Okänt år": "Ukjent år",
   "Dödsorsak": "Dødsårsak",
+  "Med dagens ord": "Med dagens ord",
   "Orter": "Steder",
   "Släktgren": "Slektsgren",
   "Källor": "Kilder",

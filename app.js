@@ -7,6 +7,9 @@
 
 const SRC = window.SLAKT;
 const { tr, bind: bindLanguage } = window.SLAKT_LANG;
+const causeExplanations = new Map((SRC.causeExplanations || []).flatMap(explanation =>
+  explanation.terms.map(term => [term, explanation])
+));
 
 // Privat familjeutgåva: privat/familj.js (som aldrig pushas) fyller i namn och
 // årtal för nutida personer. Finns den inte, är allt som på den publika siten.
@@ -574,9 +577,18 @@ function viewPerson(id) {
     facts.push([tr('Född'), p.born || p.bornDate ? when(p.bornDate, p.born, p.bornPlace) : tr('Okänt år')]);
     if (p.died || p.diedDate) facts.push([tr('Död'), when(p.diedDate, p.died, p.diedPlace) + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
     if (p.occupation) facts.push(['Yrke', esc(p.occupation)]);
-    if (p.cause) facts.push([tr('Dödsorsak'), esc(p.cause)]);
     if (p.place && !p.bornPlace && !p.diedPlace) facts.push([tr('Orter'), esc(p.place)]);
     if (p.side) facts.push([tr('Släktgren'), SIDE[p.side]]);
+    if (p.cause) {
+      facts.push([tr('Dödsorsak'), esc(p.cause)]);
+      const term = p.cause.replace(/ \(dödbokens (?:beteckning|uppgift)\)$/, '');
+      const explanation = causeExplanations.get(term);
+      if (explanation) {
+        const source = explanation.source;
+        const link = source ? ` <small class="muted">· <a href="${esc(source[1])}" target="_blank" rel="noopener">${esc(source[0])}</a></small>` : '';
+        facts.push([tr('Med dagens ord'), esc(explanation.text) + link]);
+      }
+    }
   }
 
   const sources = p.sources.length ? `
