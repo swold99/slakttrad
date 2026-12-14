@@ -204,9 +204,9 @@ window.SLAKT = {
     {"id":"r18","name":"Mammas partner","sex":"m","private":true,"partnerWord":"partner","born":"1970","parents":["r18-far","r18-mor"]},
     {"id":"r18-far","name":"Halvbrors farfar","sex":"m","private":true,"born":"1942","parents":["r18-farfar","r18-farmor"],"collateral":true,"side":"s"},
     {"id":"r18-mor","name":"Halvbrors farmor","sex":"f","private":true,"born":"1945","parents":["kurt-gustaf-johansson","ellen-linnea-matilda-johansson"],"collateral":true,"side":"s"},
-    {"id":"r18-farfar","name":"Erik Herbert Eriksson","sex":"m","born":"1906","bornDate":"1906-08-03","bornPlace":"Frändefors, Älvsborgs län","place":"Norra Björke","occupation":"Slaktare, även angiven som timmerman","parents":["fridolf-eriksson-trokorna","anna-katarina-andersson-gotlunda"],"note":"Flyttade med familjen från Frändefors till Norra Björke 1907. Han gifte sig med Fridborg Bengtsson i Norra Björke den 26 december 1937.","sources":[["Riksarkivet: Frändefors födelseutdrag 1906","https://sok.riksarkivet.se/bildvisning/A0030715_00580"],["Riksarkivet: folkräkningen 1930, Norra Björke","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_132105287"],["Riksarkivet: Norra Björke vigselutdrag 1937 nr 7","https://sok.riksarkivet.se/bildvisning/A0032793_00177"]],"collateral":true,"side":"s"},
+    {"id":"r18-farfar","name":"Erik Herbert Eriksson","sex":"m","born":"1906","bornDate":"1906-08-03","bornPlace":"Frändefors, Älvsborgs län","place":"Norra Björke","occupation":"Slaktare, även angiven som timmerman","parents":["fridolf-eriksson-trokorna","anna-katarina-andersson-gotlunda"],"caution":true,"note":"Släktuppgifterna anger att familjen flyttade till Norra Björke 1907. Vår Bygd nämner flytten i samband med att arrendet i Rotenäs överläts 1909. Det exakta flyttåret är osäkert. Han gifte sig med Fridborg Bengtsson i Norra Björke den 26 december 1937.","sources":[["Vår Bygd 1891–1991: Backehagen och Rotenäs kvarn, s. 62","https://www.varbygd1891.se/wp-content/uploads/2014/07/Var-bygd-1891-4.pdf#page=59"],["Riksarkivet: Frändefors födelseutdrag 1906","https://sok.riksarkivet.se/bildvisning/A0030715_00580"],["Riksarkivet: folkräkningen 1930, Norra Björke","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_132105287"],["Riksarkivet: Norra Björke vigselutdrag 1937 nr 7","https://sok.riksarkivet.se/bildvisning/A0032793_00177"]],"collateral":true,"side":"s"},
     {"id":"r18-farmor","name":"Fridborg Teresia Konstantia Eriksson","sex":"f","born":"1908","bornDate":"1908-12-26","bornPlace":"Norra Björke, Älvsborgs län","parents":["august-bengtsson-norra-bjorke","carolina-olausdotter-stora-mellby"],"note":"Född Bengtsson. Folkräkningen 1910 skriver Frideborg. I vigselutdraget från 1937 står hon som Fridborg Teresia Konstantia Bengtsson.","sources":[["Riksarkivet: Norra Björke födelseutdrag 1908 nr 5","https://sok.riksarkivet.se/bildvisning/A0030777_00037"],["Riksarkivet: folkräkningen 1910, Norra Björke","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_124540316"],["Riksarkivet: Norra Björke vigselutdrag 1937 nr 7","https://sok.riksarkivet.se/bildvisning/A0032793_00177"]],"collateral":true,"side":"s"},
-    {"id":"fridolf-eriksson-trokorna","name":"Fridolf Eriksson","sex":"m","born":"1863","bornDate":"1863-02-01","bornPlace":"Trökörna, Skaraborgs län","died":"1923","diedDate":"1923-02-23","place":"Kumla, Frändefors och Norra Björke","occupation":"Bankvaktmästare, senare mjölnare","parents":["erik-eriksson-hyringa","anna-stina-johansdotter-tengene"],"note":"Födelseutdraget stavar förnamnet Fridolph. Han var bankvaktmästare i Kumla 1900 och mjölnare i Norra Björke 1910.","sources":[["Riksarkivet: Tengene C:6, Trökörna födelse- och dopbok 1863, s. 265 nr 5","https://sok.riksarkivet.se/bildvisning/A0027314_00137"],["Riksarkivet: Trökörna AI:6, familjen i Qvinnebacken, s. 98","https://sok.riksarkivet.se/bildvisning/00082571_00104"],["Riksarkivet: Trökörna födelseutdrag 1863 nr 5","https://sok.riksarkivet.se/bildvisning/A0035624_00447"],["Riksarkivet: folkräkningen 1900, Kumla","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_110518460"],["Riksarkivet: folkräkningen 1910, Norra Björke","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_124540681"],["Riksarkivet: Norra Björke dödsutdrag 1923 nr 3","https://sok.riksarkivet.se/bildvisning/A0032282_00142"]],"collateral":true,"side":"s"},
+    {"id":"fridolf-eriksson-trokorna","name":"Fridolf Eriksson","sex":"m","born":"1863","bornDate":"1863-02-01","bornPlace":"Trökörna, Skaraborgs län","died":"1923","diedDate":"1923-02-23","place":"Kumla, Frändefors och Norra Björke","occupation":"Bankvaktmästare, senare mjölnare","parents":["erik-eriksson-hyringa","anna-stina-johansdotter-tengene"],"note":"Födelseutdraget stavar förnamnet Fridolph. Han var bankvaktmästare i Kumla 1900 och mjölnare i Norra Björke 1910. Däremellan arbetade han vid Rotenäs kvarn i Frändefors.","sources":[["Vår Bygd 1891–1991: Backehagen och Rotenäs kvarn, s. 62","https://www.varbygd1891.se/wp-content/uploads/2014/07/Var-bygd-1891-4.pdf#page=59"],["Riksarkivet: Tengene C:6, Trökörna födelse- och dopbok 1863, s. 265 nr 5","https://sok.riksarkivet.se/bildvisning/A0027314_00137"],["Riksarkivet: Trökörna AI:6, familjen i Qvinnebacken, s. 98","https://sok.riksarkivet.se/bildvisning/00082571_00104"],["Riksarkivet: Trökörna födelseutdrag 1863 nr 5","https://sok.riksarkivet.se/bildvisning/A0035624_00447"],["Riksarkivet: folkräkningen 1900, Kumla","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_110518460"],["Riksarkivet: folkräkningen 1910, Norra Björke","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_124540681"],["Riksarkivet: Norra Björke dödsutdrag 1923 nr 3","https://sok.riksarkivet.se/bildvisning/A0032282_00142"]],"collateral":true,"side":"s"},
     {"id":"anna-katarina-andersson-gotlunda","name":"Anna Katarina Andersson","sex":"f","born":"1862","bornDate":"1862-08-25","bornPlace":"Götlunda, Örebro län","place":"Näsby, Fellingsbro, Kumla, Frändefors och Norra Björke","parents":["anders-andersson-vase","anna-maja-larsdotter-gotlunda"],"caution":true,"note":"Födelseboken anger 25 augusti och namnet Anna Catharina. Husförhörslängden i Näsby visar flytten från föräldrahemmet i Mariedal till Strömstorp 1879. Där och i den senare vigselnotisen anges 25 juni. Folkräkningen 1910 anger Götlunda i Skaraborgs län, men församlingsboken i Norra Björke anger Örebro län.","sources":[["Riksarkivet: Götlunda födelse- och dopbok 1862 nr 45","https://sok.riksarkivet.se/bildvisning/A0012383_00006"],["Riksarkivet: Götlunda husförhörslängd, Kremplinge, s. 3","https://sok.riksarkivet.se/bildvisning/C0001900_00015"],["Riksarkivet: Näsby husförhörslängd 1876–1880, s. 259","https://sok.riksarkivet.se/bildvisning/C0002151_00219"],["Riksarkivet: Näsby husförhörslängd 1876–1880, s. 214","https://sok.riksarkivet.se/bildvisning/C0002151_00181"],["Riksarkivet: Fellingsbro vigselutdrag 1896 nr 45","https://sok.riksarkivet.se/bildvisning/A0036670_00430"],["Riksarkivet: Norra Björke församlingsbok 1920–1938, s. 211","https://sok.riksarkivet.se/bildvisning/00086627_00201"],["Riksarkivet: folkräkningen 1910, Norra Björke","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_124540682"]],"collateral":true,"side":"s"},
     {"id":"anders-andersson-vase","name":"Anders Andersson","sex":"m","born":"1836","bornDate":"1836-10-01","bornPlace":"Väse, Värmlands län","occupation":"Dagsverkare","place":"Götlunda och Näsby","parents":["anders-larsson-vase","maria-larsdotter-vase"],"note":"Anna Katarinas far. Familjen bodde i Kremplinge i Götlunda när hon föddes och i Mariedal i Näsby 1880.","sources":[["Riksarkivet: Väse födelse- och dopbok 1836, s. 477","https://sok.riksarkivet.se/bildvisning/C0039477_00258"],["Riksarkivet: Götlunda husförhörslängd, Kremplinge, s. 3","https://sok.riksarkivet.se/bildvisning/C0001900_00015"],["Riksarkivet: Götlunda födelse- och dopbok 1862 nr 45","https://sok.riksarkivet.se/bildvisning/A0012383_00006"],["Riksarkivet: Näsby husförhörslängd 1876–1880, s. 259","https://sok.riksarkivet.se/bildvisning/C0002151_00219"],["Riksarkivet: familjen i folkräkningen 1880, Näsby","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_118961059"]],"collateral":true,"side":"s"},
     {"id":"anna-maja-larsdotter-gotlunda","name":"Anna Maja Larsdotter","sex":"f","born":"1831","bornPlace":"Stångbäcken, Götlunda, Örebro län","place":"Lillkyrka, Götlunda och Näsby","parents":["gotlunda-lars-ersson-stangbacken","greta-nilsdotter-stangbacken"],"note":"Anna Katarinas mor. Hon föddes den 27 september 1831 och döptes den 29 september. Födelsenotisen namnger Lars Ersson och hans hustru Greta Persdotter i Stångbäcken. Hon står också som Anna Maria Larsdotter och gifte sig med Anders Andersson den 12 november 1859 i Götlunda.","sources":[["FamilySearch: Götlunda C:4, Anna Majas födelse och dop 1831, nr 62, bild 167","https://www.familysearch.org/ark:/61903/3:1:33S7-9RQL-JHS"],["Riksarkivet: Lillkyrka husförhörslängd 1851–1855, s. 267","https://sok.riksarkivet.se/bildvisning/C0001579_00279"],["Riksarkivet: Götlunda vigselbok 1859 nr 19","https://sok.riksarkivet.se/bildvisning/C0000577_00022"],["Riksarkivet: Götlunda husförhörslängd 1856–1860, s. 19","https://sok.riksarkivet.se/bildvisning/C0001526_00030"],["Riksarkivet: Götlunda födelse- och dopbok 1862 nr 45","https://sok.riksarkivet.se/bildvisning/A0012383_00006"],["Riksarkivet: Näsby husförhörslängd 1876–1880, s. 259","https://sok.riksarkivet.se/bildvisning/C0002151_00219"],["Riksarkivet: familjen i folkräkningen 1880, Näsby","https://sok.riksarkivet.se/folkrakningar/?postid=Folk_118961059"]],"collateral":true,"side":"s","bornDate":"1831-09-27"},
@@ -1614,6 +1614,57 @@ window.SLAKT = {
     "nfossum-boel-toresdatter": [["bolstad", 1733, "Bostadsort vid vigseln", "Kom från Bølstad vid vigseln", "Gunders och Boels vigsel"]]
   },
   "stories": [
+  {
+    "id": "rotenas-kvarn",
+    "place": "Rotenäs · Frändefors",
+    "title": "Tre bröder vid Rotenäs kvarn",
+    "text": "På ena sidan av älven i Rotenäs låg kvarnen, på den andra sågen. Vattnet drev båda. August Eriksson blev mjölnare här 1896. Brodern Adolf arbetade också vid kvarnen. Den tredje brodern, Fridolf, var ännu vid folkräkningen 1900 bankvaktmästare i Kumla.\n\nDen 1 januari 1905 började ett arrende på 25 år för stugan Backehagen med tillhörande mark. I bygdeboken Vår Bygd står Fridolf som arrendator och mjölnare vid Rotenäs kvarn. Boken nämner två söner i familjen, Abraham och Nils Josef. I Frändefors födelsebok hittar vi en tredje. Den 3 augusti 1906 fick mjölnaren Fridolf Eriksson och Anna Katarina Andersson sonen Erik Herbert.\n\nFamiljen stannade bara några år. Uppgifterna om flytten till Norra Björke går isär. Släktträdet anger 1907. Vår Bygd nämner flytten i samband med att kvarnens och sågens ägare tog över arrendet 1909. År 1910 hittar vi Fridolf i Norra Björke, fortfarande som mjölnare.",
+    "people": [
+      "fridolf-eriksson-trokorna",
+      "anna-katarina-andersson-gotlunda",
+      "r18-farfar"
+    ],
+    "photo": {
+      "href": "https://www.varbygd1891.se/wp-content/uploads/2014/07/Var-bygd-1891-4.pdf#page=224",
+      "label": "Se fyra sidor med bilder från Rotenäs kvarn",
+      "caption": "Kvarnen nedanför fallet, såghuset, mjölnarens skrivbord och kvarnstenarna. Fotografierna saknar årtal.",
+      "credit": "Foto: Börje Strömberg · Vår Bygd 1891–1991, s. 227–230"
+    }
+  },
+  {
+    "id": "fridborg-annandagen",
+    "place": "Håsten · Norra Björke",
+    "title": "Två bröllop och en födelsedag på annandagen",
+    "text": "På annandag jul 1937 gifte sig Fridborg Bengtsson och Erik Herbert Eriksson i Norra Björke. Den dagen fyllde Fridborg 29 år. Hennes namn står på sista raden med födda i församlingens utdrag för 1908.\n\nDen 26 december var redan en bröllopsdag i släkten. Exakt 92 år tidigare, på annandag jul 1845, gifte sig Fridborgs farfar Bengt Andersson från Repelycke och hennes farmor Maja Stina Andersdotter från Håsten. I vigselregistret står hon som Maria Stina.\n\nVi vet inte om Fridborg och Erik kände till det första bröllopet när de valde sin vigseldag.",
+    "people": [
+      "r18-farmor",
+      "r18-farfar",
+      "bengt-andersson-vastra-tunhem",
+      "maja-stina-andersdotter-norra-bjorke"
+    ],
+    "photo": {
+      "href": "https://sok.riksarkivet.se/bildvisning/A0032793_00177",
+      "label": "Se Fridborgs och Eriks vigselnotis",
+      "credit": "Riksarkivet · Norra Björke, vigselutdrag 1937, nr 7"
+    }
+  },
+  {
+    "id": "tvillingarna-i-slaka",
+    "place": "Berga · Slaka",
+    "title": "Tvillingarna i grenadjärens familj",
+    "text": "I Slakas födelsebok för 1885 binder en klammer ihop två rader. På den första står Arvid, på den andra Elin Mathilda.\n\nBarnen föddes den 27 oktober i Berga. Deras mor Gustafva Jonsdotter var 38 år och deras far Per Adolf Tideman var 25. Det skilde nästan fjorton år mellan föräldrarna.\n\nNär tvillingarna var fem år gamla kallade folkräkningen redan den trettioårige Per Adolf för före detta grenadjär. Varför han lämnade tjänsten framgår inte. Elin Matilda flyttade senare till Linköping, där hon och Karl Henrik Pettersson fick dottern Ellen Linnéa Matilda.",
+    "people": [
+      "elin-matilda-tiderman",
+      "gustafva-jonsdotter-adelov",
+      "per-adolf-tideman-vasterlosa",
+      "ellen-linnea-matilda-johansson"
+    ],
+    "photo": {
+      "href": "https://sok.riksarkivet.se/bildvisning/A0036325_00140",
+      "label": "Se tvillingarnas två rader i födelseboken",
+      "credit": "Riksarkivet · Slaka, födelseutdrag 1885, nr 34–35"
+    }
+  },
   {
     "id": "brollopet-i-oppeby",
     "place": "Pekhult · Hulebo",
