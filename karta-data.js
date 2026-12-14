@@ -81,6 +81,15 @@ window.SLAKT_MAP_PLACES = {
     ['osterplana', 'Österplana', 58.56667, 13.41667, 2685809]
   ],
   n: [
+    ['lillesand', 'Lillesand', 58.24945, 8.37719, 485651, ['Lillesand, Vestre Moland']],
+    ['froholt', 'Froholt i Lillesand', 58.32209, 8.32331, 546260, ['Froholt, Vestre Moland', 'Froholt, Vestre Moland,']],
+    ['villa-tresfjord', 'Villa i Tresfjord', 62.57037, 7.15545, 484232, ['Villa, Tresfjord']],
+    ['lid-tomrefjord', 'Lid i Tomrefjord', 62.60067, 6.93189, 11952, ['Lid, Tomrefjord']],
+    // Två gårdar heter Krosby. Visa orten tills rätt gård är belagd.
+    ['rakkestad', 'Rakkestad', 59.42181, 11.35179, 305173, ['Krosby, Rakkestad', 'Houg, Dahli, Knold och södra Harlem, Rakkestad', 'Plats under Knold, Rakkestad']],
+    ['roros', 'Røros', 62.57427, 11.38339, 254556],
+    ['vika-roros', 'Vika vid Aursunden, Røros', 62.66477, 11.52648, 72997],
+    ['tolga', 'Tolga', 62.40899, 10.99877, 11131],
     ['royken', 'Røyken', 59.74781, 10.39667, 731993, ['Dalbø, Røyken']],
     ['overn', 'Overn i Lier', 59.79884, 10.25744, 202747, ['Overn, Lier']],
     ['grini', 'Vestre Grini', 59.74586, 10.37019, 488992, ['Vestre Grini, Røyken']],
@@ -164,6 +173,9 @@ window.SLAKT_MAP_PLACES = {
     ['ostenstad-asker', 'Østenstad i Asker', 59.81151, 10.46125, 733733, ['Østenstad, Asker']]
   ],
   d: [
+    ['klimstrand', 'Klim Strand', 57.13295, 9.18116, 2618755, ['Klimstrand, Jylland']],
+    ['klim', 'Klim', 57.09761, 9.1669, 2618757, ['Klim, Jylland']],
+    ['thorupstrand', 'Thorupstrand', 57.13254, 9.13824, 2611346, ['Thorupstrand, Jylland']],
     ['kopenhamn', 'Köpenhamn', 55.67594, 12.56553, 2618425]
   ],
   x: [
