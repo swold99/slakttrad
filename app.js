@@ -142,6 +142,7 @@ const VIEWERS = [
   { key: 'mamma', id: 'n3', greet: 'Hej mamma!' },
   { key: 'pappa', id: 's2', greet: 'Hej pappa!' },
   ...siblingsOf(P[ROOT]).filter(id => P[id].sex === 'm').map(id => ({ key: id, id })),
+  { key: 'halvbror2-partners-profil', id: 'halvbror2-partners-profil' },
   { key: 'morbror', id: 'morbror' },
   { key: 'kusin1', id: 'kusin1' },
   { key: 'r18', id: 'r18' },
