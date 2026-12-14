@@ -42,10 +42,30 @@ Reglerna nedan är Simons beslut. Ändra inte på dem utan att fråga honom för
 
 1. `git pull --rebase` innan du börjar. Flera agenter arbetar i repot.
 2. Ändra i `data.js`. Formatet beskrivs i början av filen och i README.
-3. Höj `?v=` på skripten i `index.html` när `data.js` eller `app.js` ändras.
-4. Kör `node bygg-privat.mjs`.
-5. Committa `data.js`, `index.html`, `familj/index.html` och övrigt du ändrat.
+3. Följ kartreglerna nedan när du lägger till anor eller ändrar platsuppgifter.
+4. Höj `?v=` i `index.html` för varje ändrat skript (`data.js`, `app.js`,
+   `karta-data.js` eller `karta.js`).
+5. Kör `node bygg-privat.mjs`.
+6. Kontrollera kartan i båda versionerna för alla berörda profiler.
+7. Committa `data.js`, `index.html`, `familj/index.html` och övrigt du ändrat.
    Kontrollera att inget i `privat/` är med.
+
+## Kartan i alla släktträd
+
+- **Varje ny avliden ana med en registrerad plats ska visas på kartan för
+  varje profil som har personen som ana.** Det gäller även sidogrenar i
+  Simons träd som är raka anor i andra träd. Visa aldrig levande personers orter.
+- Kontrollera `bornPlace`, `diedPlace`, `place` och `mapEvents`. Återanvänd
+  rätt kartpunkt i `karta-data.js` eller lägg till en ny med koordinater och
+  register-id från Kartverket (Norge) eller GeoNames. Lägg till alternativa
+  ortnamn vid behov. Använd `SLAKT_MAP_PLACE_LISTS` för listor som kräver
+  särskild uppdelning.
+- Använd gårdens läge när det är känt. Annars använder du närmaste kända
+  ort eller socken som källorna stöder. Behåll gårdsnamnet i personkortet.
+  Gissa inte om flera platser har samma namn. Redovisa olösta fall för Simon.
+- Välj hela kartan och alla tidsperioder. Kontrollera att varje ny ana med
+  platsuppgift finns under minst en kartpunkt i varje berört träd.
+  Det räcker inte att personen står under ”Platsuppgifter utan kartpunkt”.
 
 ## Källor och osäkerhet
 
