@@ -3,6 +3,7 @@
 // En socken eller ort kan representera flera äldre gårdsnamn.
 window.SLAKT_MAP_PLACES = {
   s: [
+    ['hammerdal-jamtland', 'Hammerdal, Jämtland', 63.57615, 15.36516, 2708135, ['Hammerdal']],
     ['akerby-i-gardeby', 'Åkerby i Gårdeby', 58.43333, 16.08333, 2727275, ['Åkerby, Gårdeby']],
     ['anestad-i-hagerstad', 'Ånestad i Hägerstad', 58.06667, 15.76667, 2725996, ['Ånestad, Hägerstad']],
     ['askeby-socken', 'Askeby socken', 58.40816, 15.87011, 8127725, ['Öjebytorp, Askeby, Östergötlands län', 'Askeby församling (folkbokförd)']],
