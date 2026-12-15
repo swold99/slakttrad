@@ -150,6 +150,7 @@ window.SLAKT_MAP_PLACES = {
     ['lerot', 'Lerot i Eda', 59.83333, 12.35, 2696525, ['Lerot']],
     ['lillkyrka-narke', 'Lillkyrka socken i Närke', 59.33033, 15.54356, 8127276, ['Lillkyrka i Närke', 'Björntorp, Lillkyrka, Örebro län']],
     ['luttra', 'Luttra socken', 58.12543, 13.53847, 8126442, ['Luttra', 'Majnegården, Luttra', 'Skövdesgården, Luttra']],
+    ['synneral', 'Synnerål', 58.13333, 13.58333, 2669821, ['Sundsholm, Synnerål, Luttra']],
     ['mularp', 'Mularp socken', 58.15989, 13.71463, 8127702, ['Mularp', 'Mularp, Stora Bosgården', 'Lilla Bogården, Mularp', 'Lilla Bogården, Mularp (Åsle pastorat)']],
     ['naum', 'Naum socken', 58.2253, 12.9219, 8127134, ['Naum', 'Naum, Skaraborgs län', 'Hålltorps Herregård, Naum']],
     ['nasby-narke', 'Näsby socken i Närke', 59.46586, 15.35558, 8127275, ['Näsby']],
