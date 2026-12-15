@@ -238,6 +238,7 @@ window.SLAKT_MAP_PLACES = {
     ['olstad-i-royken', 'Ølstad i Røyken', 59.73874, 10.43873, 853968, ['Ølstad', 'Ølstad, Røyken', 'Nordre Ølstad', 'Nordre Ølstad, Røyken']],
     ['osterhus-i-birkenes', 'Østerhus i Birkenes', 58.34024, 8.27252, 971395, ['Østerhus']],
     ['ostre-greni-i-nes', 'Østre Greni i Nes', 60.19435, 11.48608, 480929, ['Østre Greni, Nes']],
+    ['ostre-holm-i-skiptvet', 'Østre Holm i Skiptvet', 59.54362, 11.13089, 489534, ['Østre Holm, Skiptvet']],
     ['ostre-spikset-i-sor-odal', 'Østre Spikset i Sør-Odal', 60.24369, 11.6446, 589556, ['Østre Spikset, Sør-Odal', 'Østre Spikset']],
     ['ovre-bleiker-i-asker', 'Övre Bleiker i Asker', 59.82942, 10.45191, 247715, ['Övre Bleiker']],
     ['oyestad-kyrka', 'Øyestad kyrka', 58.4117, 8.64901, 728554, ['Øyestad']],
@@ -266,7 +267,7 @@ window.SLAKT_MAP_PLACES = {
     ['strand-i-skiptvet', 'Strand i Skiptvet', 59.49045, 11.10382, 690986, ['Strand, Skiptvet']],
     ['strinda', 'Strinda', 63.4122, 10.43195, 700723],
     ['stryn', 'Stryn', 61.90259, 6.7179, 556333],
-    ['sukke-i-svinndal', 'Sukke i Svinndal', 59.44994, 11.01968, 731723, ['Sukke, Svinndal,']],
+    ['sukke-i-svinndal', 'Sukke i Svinndal', 59.44994, 11.01968, 731723, ['Sukke, Svinndal,', 'Sukke, Svinndal']],
     ['sunnylven-kyrka', 'Sunnylven kyrka', 62.08544, 6.86602, 314448, ['Lillebø, Sunnylven']],
     ['sveinall-i-laudal', 'Sveinall i Laudal', 58.25991, 7.49362, 242206, ['Austre Sveinal', 'Austre Sveinal, Laudal']],
     ['svenneby-i-nord-odal', 'Svenneby i Nord-Odal', 60.37313, 11.576, 612897, ['Svenneby, Nord-Odal', 'Svenneby']],
@@ -389,6 +390,9 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Drillestad, Svinndal och Trandem, Skiptvet': ['Drillestad, Svinndal', 'Trandem, Skiptvet'],
+  'Sukke, Svinndal och Trandem, Skiptvet': ['Sukke, Svinndal', 'Trandem, Skiptvet'],
+  'Østre Holm, Skiptvet och Drillestad, Svinndal': ['Østre Holm, Skiptvet', 'Drillestad, Svinndal'],
   'Blegereie, Syverstad och Leangbråten, Asker': ['Blegereie, Asker', 'Syverstad, Asker', 'Leangbråten, Asker'],
   'Kjerringøy, Ibestad och Tromsø': ['Kjerringøy', 'Ibestad', 'Tromsø'],
   'Nord-Auli, Skjulstad och Vestby, Sør-Odal': ['Nord-Auli, Sør-Odal', 'Skjulstad, Sør-Odal', 'Vestby, Sør-Odal'],
