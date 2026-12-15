@@ -173,6 +173,7 @@ window.SLAKT_MAP_PLACES = {
     ['osterplana', 'Österplana', 58.56667, 13.41667, 2685809]
   ],
   n: [
+    ['alvim-i-spydeberg', 'Alvim i Spydeberg', 59.55329, 11.09629, 611557, ['Alvim, Spydeberg', 'Alvum, Spydeberg']],
     ['andal-i-fraena', 'Åndal i Fræna', 62.77832, 7.06225, 72829, ['Åndal, Fræna,']],
     ['as-i-fraena', 'Ås i Fræna', 62.86306, 7.07572, 254213, ['Ås, Fræna']],
     ['asen-i-froland', 'Åsen i Froland', 58.55828, 8.54033, 729644, ['Åsen, Froland']],
