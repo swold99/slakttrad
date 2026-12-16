@@ -387,8 +387,11 @@ window.SLAKT_MAP_PLACES = {
   ],
   d: [
     ['klimstrand', 'Klim Strand', 57.13295, 9.18116, 2618755, ['Klimstrand, Jylland']],
-    ['klim', 'Klim', 57.09761, 9.1669, 2618757, ['Klim, Jylland']],
+    ['klim', 'Klim', 57.09761, 9.1669, 2618757, ['Klim, Jylland', 'Klim Terp', 'Skovensgård, Klim, Jylland', 'Højbjerggård, Klim, Jylland', 'Klims fattiggård, Klim, Jylland']],
     ['thorupstrand', 'Thorupstrand', 57.13254, 9.13824, 2611346, ['Thorupstrand, Jylland']],
+    ['oslev-kettrup', 'Øslev i Kettrup', 57.04693, 9.25975, 2615629, ['Øslev, Kettrup, Jylland']],
+    ['langvad-tommerby', 'Langvad i Tømmerby', 57.06995, 8.96234, 2617884, ['Langvad, Tømmerby, Jylland']],
+    ['norklit-lild', 'Nørklit i Lild', 57.128, 8.99567, 2616380, ['Nørklit, Lild, Jylland']],
     ['kopenhamn', 'Köpenhamn', 55.67594, 12.56553, 2618425]
   ],
   x: [
@@ -398,6 +401,7 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Klim Terp och Øslev, Kettrup, Jylland': ['Klim Terp', 'Øslev, Kettrup, Jylland'],
   'Drillestad, Svinndal och Trandem, Skiptvet': ['Drillestad, Svinndal', 'Trandem, Skiptvet'],
   'Sukke, Svinndal och Trandem, Skiptvet': ['Sukke, Svinndal', 'Trandem, Skiptvet'],
   'Østre Holm, Skiptvet och Drillestad, Svinndal': ['Østre Holm, Skiptvet', 'Drillestad, Svinndal'],
