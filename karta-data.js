@@ -83,6 +83,8 @@ window.SLAKT_MAP_PLACES = {
     ['stora-fageras', 'Stora Fagerås i Norra Åsarp', 58.03658, 13.60087, 2673315, ['Fagerås, Norra Åsarp', 'Stora Fagerås, Norra Åsarp']],
     ['ryninga-kolaby', 'Ryninga Kronogården i Kölaby', 57.99724, 13.55974, 2680914, ['Kronogården, Ryninga, Kölaby', 'Ryninga, Kölaby']],
     ['borstig-socken', 'Börstig socken', 57.99635, 13.45259, 8128514, ['Börstig']],
+    // Gårdsläget från Riksarkivets TORA 8062. GeoNames länkar till byn.
+    ['vintorp-borstig', 'Övergården i Vintorp, Börstig', 58.0226, 13.5108, 2662760, ['Vintorp, Börstig', 'Övergården, Vintorp, Börstig']],
     ['oja-vid-asle', 'Öja vid Åsle', 58.25, 13.68333, 2687328, ['Öja, Arvid Svensgården', 'Öja']],
     ['onum-socken', 'Önum socken', 58.24357, 13.00223, 8127193, ['Onum']],
     ['radene-socken', 'Rådene socken', 58.33314, 13.77582, 8127835, ['Rännagården, Rådene']],
