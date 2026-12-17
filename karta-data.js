@@ -257,7 +257,7 @@ window.SLAKT_MAP_PLACES = {
     ['seim-i-oppstad', 'Seim i Oppstad', 60.31045, 11.66613, 310946, ['Nordre Seim, Oppstad', 'Seim, Oppstad', 'Seim, Oppstad,']],
     ['seljeset-i-hornindal', 'Seljeset i Hornindal', 61.99547, 6.6444, 253260, ['Seljeset', 'Seljeset, Hornindal']],
     ['sem-i-asker', 'Sem i Asker', 59.85546, 10.43091, 307790, ['Sem', 'Sem, Asker']],
-    ['sjastad-i-lier', 'Sjåstad i Lier', 59.85307, 10.21264, 549313, ['Sjåstad, Lier,']],
+    ['sjastad-i-lier', 'Sjåstad i Lier', 59.85307, 10.21264, 549313, ['Sjåstad, Lier', 'Sjåstad, Lier,']],
     ['skallerod-i-valer', 'Skallerød i Våler', 59.47467, 10.8614, 669722, ['Skallerød, Våler']],
     ['skarpenget-i-skogn', 'Skarpenget i Skogn', 63.75921, 11.28054, 628660, ['Skarpenget, Halsan, Skogn']],
     ['skarstad-i-konsmo', 'Skarstad i Konsmo', 58.27397, 7.41801, 979399, ['Skarstad, Konsmo,']],
@@ -286,6 +286,7 @@ window.SLAKT_MAP_PLACES = {
     ['ugland-i-laudal', 'Ugland i Laudal', 58.24856, 7.46224, 182629, ['Ugland, Laudal']],
     ['ullershov-i-nes', 'Ullershov i Nes', 60.1563, 11.45258, 248158, ['Frydenlund, Ullershov, Nes']],
     ['valstad-i-sor-odal', 'Valstad i Sør-Odal', 60.24445, 11.85932, 1095279, ['Valstad, Sør-Odal,']],
+    ['vefferstad-i-lier', 'Vefferstad i Lier', 59.87123, 10.22803, 82820, ['Vefferstad, Lier']],
     ['velstad-i-sigdal', 'Velstad i Sigdal', 60.016, 9.708, 733957, ['Velstad, Sigdal']],
     ['vestby-i-oppstad', 'Vestby i Oppstad', 60.28302, 11.66118, 309599, ['Midtstun Vestby, Oppstad, Sør-Odal', 'Vestby, Oppstad, Odalen', 'Vestby, Oppstad, Sør-Odal', 'Vestby, Sør-Odal']],
     ['vestre-i-vatne', 'Vestre i Vatne', 62.60118, 6.67246, 982034, ['Vestre, Vatne,', 'Vestre, Vatne']],
@@ -402,6 +403,7 @@ window.SLAKT_MAP_PLACES = {
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
   'Klim Terp och Øslev, Kettrup, Jylland': ['Klim Terp', 'Øslev, Kettrup, Jylland'],
+  'Sjåstad, Lier, och Vestre Høen, Asker': ['Sjåstad, Lier', 'Vestre Høen, Asker'],
   'Drillestad, Svinndal och Trandem, Skiptvet': ['Drillestad, Svinndal', 'Trandem, Skiptvet'],
   'Sukke, Svinndal och Trandem, Skiptvet': ['Sukke, Svinndal', 'Trandem, Skiptvet'],
   'Østre Holm, Skiptvet och Drillestad, Svinndal': ['Østre Holm, Skiptvet', 'Drillestad, Svinndal'],
