@@ -176,7 +176,11 @@ window.SLAKT_MAP_PLACES = {
     ['stora-hog-eda', 'Stora Hög i Eda', 59.85, 12.35, 2673077, ['Stora Hög, Eda']],
     ['stora-mellby', 'Stora Mellby socken', 58.15997, 12.59384, 8127014, ['Stora Mellby', 'Stora Mellby, Älvsborgs län', 'Krösslätt, Stora Mellby', 'Knarven, Stora Mellby, Älvsborgs län', 'Knarven, Stora Mellby']],
     ['stockholm', 'Stockholm', 59.32938, 18.06871, 2673730],
-    ['tengene', 'Tengene socken', 58.30392, 12.65852, 8127177, ['Tengene', 'Tengene, Skaraborgs län', 'Källbo, Tengene', 'Gistorp, Tengene, Skaraborgs län', 'Gistorp, Tengene']],
+    ['sunne-varmland', 'Sunne socken i Värmland', 59.88357, 13.14117, 8127229, ['Sunne, Värmland']],
+    // Kolsbogården flyttades ut. Två platser i socknen heter Bäckgården.
+    ['tengene', 'Tengene socken', 58.30392, 12.65852, 8127177, ['Tengene', 'Tengene, Skaraborgs län', 'Källbo, Tengene', 'Gistorp, Tengene, Skaraborgs län', 'Gistorp, Tengene', 'Kolsbogården, Tengene', 'Bäckgården, Tengene']],
+    // Gårdsläget följer Svenska ortnamn. GeoNames-länken går till Källstorp.
+    ['lilla-kallstorp-tengene', 'Lilla Källstorp i Tengene', 58.304412, 12.691123, 2702316, ['Lilla Källstorp, Tengene']],
     ['tornsater-osterplana', 'Törnsäter i Österplana', 58.58333, 13.43333, 2668133, ['Sven Eriksgården, Törnsäter, Österplana', 'Törnsäter, Österplana']],
     ['trokorna', 'Trökörna kyrka', 58.28333, 12.63333, 2667353, ['Trökörna, Skaraborgs län', 'Qvinnebacken, Trökörna']],
     ['vartofta-gard', 'Vartofta säteri', 58.08287, 13.67160, 2664776],
