@@ -9,6 +9,7 @@ window.SLAKT_MAP_PLACES = {
     ['askeby-socken', 'Askeby socken', 58.40816, 15.87011, 8127725, ['Öjebytorp, Askeby, Östergötlands län', 'Askeby församling (folkbokförd)']],
     ['bjorkemo-i-mosjo', 'Björkemo i Mosjö', 59.23333, 15.1, 2722173, ['Björkemo, Mosjö, Örebro län', 'Björkemo, Mosjö']],
     ['bjorsater-socken-i-ostergotland', 'Björsäter socken i Östergötland', 58.31106, 16.06507, 8126425, ['Björsäter, Östergötlands län', 'Björsäter']],
+    ['borsle-i-vane-asaka', 'Börsle i Väne-Åsaka', 58.28333, 12.43333, 2720301, ['Börsle, Väne-Åsaka', 'Bördsled, Väne-Åsaka']],
     ['borrum-socken', 'Börrum socken', 58.31994, 16.63057, 8127747, ['Börrum']],
     ['ekhult-i-bjorsater', 'Ekhult i Björsäter', 58.35, 16, 2716516, ['Ekhult, Björsäter']],
     ['frastad-i-asbracka', 'Fråstad i Åsbräcka', 58.2, 12.13333, 2713790, ['Fråstad Bergsgård, Åsbräcka']],
@@ -181,6 +182,7 @@ window.SLAKT_MAP_PLACES = {
     ['vane-asaka', 'Väne-Åsaka socken', 58.2276, 12.43208, 8127024, ['Väne-Åsaka, Älvsborgs län']],
     ['vasterlosa', 'Västerlösa socken', 58.41979, 15.33645, 8126526, ['Västerlösa, Östergötlands län', 'Berget under Lycke, Västerlösa']],
     ['vastra-tunhem', 'Västra Tunhem socken', 58.3291, 12.41234, 8127028, ['Västra Tunhem, Älvsborgs län', 'Repelycke, Västra Tunhem', 'Lilla Lindås, Västra Tunhem', 'Storegården, Västra Tunhem']],
+    ['ostbjorke-i-norra-bjorke', 'Östbjörke i Norra Björke', 58.28333, 12.5, 2686021, ['Östbjörke, Norra Björke']],
     ['osterplana', 'Österplana', 58.56667, 13.41667, 2685809]
   ],
   n: [
