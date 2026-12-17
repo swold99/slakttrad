@@ -133,6 +133,7 @@ window.SLAKT_MAP_PLACES = {
     ['flittorp', 'Flittorp', 58.21667, 13.7, 2714341, ['Tiarp, Arvidsgården Flittorp', 'Hovmansgården, Flittorp', 'Flittorps Skattegård, Åsle', 'Skattegården, Flittorp', 'Hovmansgården, Flittorp, Åsle', 'Dalbogården, Flittorp, Åsle', 'Arvidsgården, Flittorp, Åsle', 'Arvidsgården, Flittorp', 'Åsle, Flittorp']],
     ['frandefors', 'Frändefors', 58.5, 12.28333, 2713822, ['Frändefors, Älvsborgs län', 'Kumla, Frändefors']],
     ['frojered', 'Fröjered', 58.25, 14.01667, 2713623, ['Fröjered, Eldslyckan']],
+    ['flakeberg', 'Flakeberg socken', 58.33079, 12.76205, 8128310],
     ['gotene', 'Götene', 58.52824, 13.49458, 2711526],
     ['gotlunda-arboga', 'Götlunda socken vid Arboga', 59.3213, 15.72923, 8128052, ['Götlunda, Örebro län', 'Götlunda', 'Stångbäcken, Götlunda', 'Stångbäcken, Götlunda, Örebro län']],
     ['hjultorp', 'Hjultorp i Kullings-Skövde', 58.01667, 12.78333, 2706102, ['Hjultorp', 'Hjultorp Östergård, Kullings-Skövde', 'Hjultorp, Kullings-Skövde']],
