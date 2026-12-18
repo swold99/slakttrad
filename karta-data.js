@@ -73,6 +73,7 @@ window.SLAKT_MAP_PLACES = {
     ['stora-lassana', 'Stora Lassåna', 58.96667, 14.63333, 2672883, ['Kniphammaren under Stora Lassåna, Ramundeboda']],
     // Bruksplatsen enligt Svenska ortnamn 87557. GeoNames länkar till Gryt.
     ['gryts-ovre-bruk', 'Gryts övre bruk i Bo', 58.88877, 15.36020, 2710179, ['Gryts övre bruk, Bo']],
+    ['hasselfors-i-skagershult', 'Hasselfors i Skagershult', 59.08346, 14.65499, 2707460, ['Hasselfors bruk, Skagershult']],
     ['lannafors-i-vintrosa', 'Lannafors i Vintrosa', 59.28333, 14.91667, 2697020, ['Övre Lannafors, Vintrosa']],
     // Bruksplatsen enligt Fornsök L2019:3145. GeoNames länkar till Lilla Årås.
     ['aras-bruk', 'Årås bruk', 59.01624, 14.08942, 2696212, ['Årås bruk, Amnehärad']],
