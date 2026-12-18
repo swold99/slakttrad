@@ -265,6 +265,8 @@ window.SLAKT_MAP_PLACES = {
     ['liverud-i-royken', 'Liverud i Røyken', 59.73604, 10.39739, 609966, ['Liverud', 'Liverud, Røyken']],
     ['lokoberg-i-valer', 'Lokoberg i Våler', 59.42283, 11.04345, 600350, ['Lokoberg, Våler']],
     ['malmedalen-i-fraena', 'Malmedalen i Fræna', 62.79264, 7.2568, 133713, ['Malmedal, Fræna', 'Malmedal, Fræna,']],
+    ['rosshol-i-vagoy', 'Røsshol i Vågøy', 62.79944, 7.22165, 558758, ['Røsshol, Vågøy', 'Refshol']],
+    ['eikrem-i-aukra', 'Eikrem i Aukra', 62.8342, 6.9467, 679173, ['Eikrem, Aukra']],
     ['maritvoll-i-verdal', 'Maritvoll i Verdal', 63.79571, 11.48831, 936501, ['Maritvold, Verdal']],
     ['medvoll-i-aukra', 'Medvoll i Aukra', 62.76607, 6.99697, 437848, ['Mevold, Aukra']],
     ['morberg-i-royken', 'Morberg i Røyken', 59.76843, 10.49359, 65618, ['Morberg, Røyken']],
