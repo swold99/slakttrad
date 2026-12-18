@@ -57,6 +57,17 @@ window.SLAKT_MAP_PLACES = {
     ['sjogestad-socken', 'Sjögestad socken', 58.36365, 15.37793, 8126505, ['Sjögestad']],
     ['skarkind-socken', 'Skärkind socken', 58.47144, 16.0048, 8126509, ['Skärkind, Östergötlands län']],
     ['skogaholm-i-svennevad', 'Skogaholm i Svennevad', 59.01667, 15.25, 2677499, ['Skoga bruk, Svennevad']],
+    ['amtsatter-i-svennevad', 'Ämtsätter i Svennevad', 59.05055, 15.27409, 8131539, ['Ämtsätter, Svennevad']],
+    ['svennevad-socken', 'Svennevad socken', 58.98931, 15.36269, 8127288, ['Svennevad']],
+    ['ramundeboda-socken', 'Ramundeboda (Bodarne) socken', 58.94665, 14.63363, 8127272, ['Bodarne (Ramundeboda)', 'Ramundeboda']],
+    // Bruksplatsen enligt Fornsök L1981:8078. GeoNames länkar till socknen.
+    ['brattfors-bruk', 'Brattfors bruk i Ramundeboda', 59.01307, 14.58764, 8127272, ['Brattfors bruk, Ramundeboda']],
+    ['stora-lassana', 'Stora Lassåna', 58.96667, 14.63333, 2672883, ['Kniphammaren under Stora Lassåna, Ramundeboda']],
+    // Bruksplatsen enligt Svenska ortnamn 87557. GeoNames länkar till Gryt.
+    ['gryts-ovre-bruk', 'Gryts övre bruk i Bo', 58.88877, 15.36020, 2710179, ['Gryts övre bruk, Bo']],
+    ['lannafors-i-vintrosa', 'Lannafors i Vintrosa', 59.28333, 14.91667, 2697020, ['Övre Lannafors, Vintrosa']],
+    // Bruksplatsen enligt Fornsök L2019:3145. GeoNames länkar till Lilla Årås.
+    ['aras-bruk', 'Årås bruk', 59.01624, 14.08942, 2696212, ['Årås bruk, Amnehärad']],
     ['slattefors-i-landeryd', 'Slattefors i Landeryd', 58.36667, 15.73333, 2676809, ['Slattefors, Landeryd']],
     ['sontorp-i-hallestad', 'Sontorp i Hällestad', 58.78306, 15.58306, 2675295, ['Sontorp, Hällestad']],
     ['sund-socken-i-ostergotland', 'Sund socken i Östergötland', 57.83233, 15.26614, 8127912, ['Sund, Östergötland']],
