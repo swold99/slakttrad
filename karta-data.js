@@ -48,7 +48,10 @@ window.SLAKT_MAP_PLACES = {
     ['norrkoping', 'Norrköping', 58.59419, 16.1826, 2688368, ['Norrköpings Sankt Johannes', 'Betesda ålderdomshem, Norrköpings S:t Johannes']],
     ['odensgol-i-bjorsater', 'Odensgöl i Björsäter', 58.31667, 16.15, 2687449, ['Odensgöl, Björsäter']],
     ['odeshog-socken', 'Ödeshög socken', 58.17533, 14.61611, 8126534, ['Lakarp, Ödeshög, Östergötlands län', 'Lakarp, Ödeshög']],
-    ['olme-socken', 'Ölme socken', 59.35053, 13.96487, 8126656, ['Ölme, Värmlands län', 'Kartåsen, Ölme']],
+    ['olme-socken', 'Ölme socken', 59.35053, 13.96487, 8126656, ['Ölme, Värmlands län', 'Norra Tofta, Ölme']],
+    // Gårdsläget följer Svenska ortnamn (nr 141983). GeoNames-länken går till Ölme socken.
+    ['kartasen-i-olme', 'Kartåsen i Ölme', 59.399674, 13.937304, 8126656, ['Kartåsen, Ölme']],
+    ['norra-ravsala-i-olme', 'Norra Rävsala i Ölme', 59.385013, 13.968999, 2688756, ['Norra Rävsala, Ölme', 'Norra Rävsåla, Ölme']],
     ['oppeby-i-sund', 'Oppeby i Sund', 57.83333, 15.23333, 2686796, ['Oppeby, Sund']],
     ['oppeby-socken-i-kinda', 'Oppeby socken i Kinda', 58.01569, 15.89338, 8127457, ['Oppeby']],
     ['ortomta-socken', 'Örtomta socken', 58.3932, 15.96493, 8126535, ['Örtomta, Östergötlands län', 'Örtomta']],
