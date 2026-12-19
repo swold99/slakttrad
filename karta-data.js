@@ -372,6 +372,7 @@ window.SLAKT_MAP_PLACES = {
     ['lystad', 'Lystad i Skiptvet', 59.44038, 11.1867, 670208, ['Lystad, Skiptvet']],
     ['svinndal', 'Svinndal', 59.42358, 11.01659, 448847, ['Svinndal, Våler']],
     ['nes', 'Nes i Romerike', 60.12251, 11.4657, 389273, ['Nes, Romerike', 'Rakeie i Nes', 'Rakeie, Nes i Romerike', 'Henni, Nes', 'Greni, Nes,']],
+    ['grenihagen-nes', 'Grenihagen i Nes', 60.20169, 11.48397, 66777, ['Grenihagen, Nes i Romerike']],
     ['hurum', 'Hurum', 59.61486, 10.4597, 64662],
     ['kongsberg', 'Kongsberg', 59.66347, 9.64741, 245560],
     ['arendal', 'Arendal', 58.46121, 8.76695, 667594, ['Havstad, Arendal']],
