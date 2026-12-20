@@ -4,6 +4,11 @@
 window.SLAKT_MAP_PLACES = {
   s: [
     ['hammerdal-jamtland', 'Hammerdal, Jämtland', 63.57615, 15.36516, 2708135, ['Hammerdal']],
+    ['klumpen-i-gaxsjo', 'Klumpen i Gåxsjö', 63.642583, 14.959501, 2700348, ['Klumpen, Gåxsjö']],
+    // Byn enligt OpenStreetMap (7454448700). GeoNames länkar till Strömsund.
+    ['bredgard-i-strom', 'Bredgård i Ström', 63.86518, 15.56011, 2671221],
+    ['dala-floda', 'Dala-Floda', 60.5061, 14.79275, 2714322, ['Floda, Dalarna']],
+    ['torsang-i-dalarna', 'Torsång i Dalarna', 60.46667, 15.56667, 2667907, ['Torsång, Dalarna']],
     ['akerby-i-gardeby', 'Åkerby i Gårdeby', 58.43333, 16.08333, 2727275, ['Åkerby, Gårdeby']],
     ['drabo-i-oppeby', 'Drabo i Oppeby', 58.0, 16.01667, 2717357, ['Drabo, Oppeby']],
     ['hogsfall-i-hallestad', 'Högsfall i Hällestad', 58.78333, 15.58333, 2705712, ['Högsfall, Hällestad']],
@@ -467,6 +472,8 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Bredgård i Ström och Floda, Dalarna': ['Bredgård i Ström', 'Floda, Dalarna'],
+  'Bredgård i Ström och Torsång, Dalarna': ['Bredgård i Ström', 'Torsång, Dalarna'],
   'Klim Terp och Øslev, Kettrup, Jylland': ['Klim Terp', 'Øslev, Kettrup, Jylland'],
   'Sjåstad, Lier, och Vestre Høen, Asker': ['Sjåstad, Lier', 'Vestre Høen, Asker'],
   'Drillestad, Svinndal och Trandem, Skiptvet': ['Drillestad, Svinndal', 'Trandem, Skiptvet'],
