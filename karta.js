@@ -9,7 +9,7 @@ const places = Object.entries(window.SLAKT_MAP_PLACES).flatMap(([country, rows])
   rows.map(([id, name, lat, lon, registryId, aliases = []]) =>
     ({ id, name, country, registryId, aliases, ...project(lon, lat) })));
 const byId = new Map(places.map(place => [place.id, place]));
-const countries = { s: 'Sverige', n: 'Norge', d: 'Danmark', x: 'Tyskland' };
+const countries = { s: 'Sverige', n: 'Norge', d: 'Danmark', fi: 'Finland', x: 'Tyskland' };
 const FATHER = 1, MOTHER = 2, BOTH = FATHER | MOTHER;
 const branches = {
   [FATHER]: { style: 'atlas-father', label: 'Pappas sida' },

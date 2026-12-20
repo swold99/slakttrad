@@ -7,6 +7,8 @@ window.SLAKT_MAP_PLACES = {
     ['sikas-i-hammerdal', 'Sikås i Hammerdal', 63.63333, 15.23333, 2679289, ['Sikås, Hammerdal']],
     ['sikaskalen-i-hammerdal', 'Sikåskälen i Hammerdal', 63.61667, 15.1, 2679288, ['Sikåskälen, Hammerdal']],
     ['haggenas-jamtland', 'Häggenås, Jämtland', 63.38333, 14.88333, 2709175],
+    ['offerdal-socken', 'Offerdals socken', 63.46347, 14.00705, 8132587, ['Offerdal, Jämtland']],
+    ['borgsjo-medelpad', 'Borgsjö i Medelpad', 62.53996, 15.90717, 8133006, ['Borgsjö, Medelpad']],
     ['klumpen-i-gaxsjo', 'Klumpen i Gåxsjö', 63.642583, 14.959501, 2700348, ['Klumpen, Gåxsjö']],
     // Byn enligt OpenStreetMap (7454448700). GeoNames länkar till Strömsund.
     ['bredgard-i-strom', 'Bredgård i Ström', 63.86518, 15.56011, 2671221],
@@ -55,6 +57,9 @@ window.SLAKT_MAP_PLACES = {
     ['maloga-i-vastra-tunhem', 'Malöga i Västra Tunhem', 58.31667, 12.31667, 2692938, ['Malöga, Västra Tunhem', 'Malöga Nolgård, Västra Tunhem']],
     ['mogestad-i-ostra-tollstad', 'Mogestad i Östra Tollstad', 58.31667, 15.3, 2691563, ['Mogestad Lillegård, Östra Tollstad']],
     ['motala', 'Motala', 58.53706, 15.03649, 2690960],
+    ['kristberg-ostergotland', 'Kristberg i Östergötland', 58.57604, 15.2092, 2699314, ['Kristberg, Östergötland']],
+    ['saby-i-sankt-lars', 'Säby i Linköpings Sankt Lars', 58.45, 15.58333, 2680837, ['Säby, Linköpings Sankt Lars']],
+    ['tornby-i-linkoping', 'Tornby i Linköping', 58.43333, 15.6, 2668161, ['Tornby, Linköpings Sankt Lars']],
     ['normlosa-socken', 'Normlösa socken', 58.41714, 15.24661, 8126494, ['Normlösa']],
     ['norrkoping', 'Norrköping', 58.59419, 16.1826, 2688368, ['Norrköpings Sankt Johannes', 'Betesda ålderdomshem, Norrköpings S:t Johannes']],
     ['odensgol-i-bjorsater', 'Odensgöl i Björsäter', 58.31667, 16.15, 2687449, ['Odensgöl, Björsäter']],
@@ -470,6 +475,11 @@ window.SLAKT_MAP_PLACES = {
     ['langvad-tommerby', 'Langvad i Tømmerby', 57.06995, 8.96234, 2617884, ['Langvad, Tømmerby, Jylland']],
     ['norklit-lild', 'Nørklit i Lild', 57.128, 8.99567, 2616380, ['Nørklit, Lild, Jylland']],
     ['kopenhamn', 'Köpenhamn', 55.67594, 12.56553, 2618425]
+  ],
+  fi: [
+    ['hameenkoski', 'Hämeenkoski, Finland', 61.02222, 25.15417, 651073],
+    ['lovisa-finland', 'Lovisa, Finland', 60.45659, 26.22505, 647571],
+    ['pedersore-finland', 'Pedersöre, Finland', 63.54145, 22.96763, 642456]
   ],
   x: [
     ['hamburg', 'Hamburg', 53.55073, 9.99302, 2911298, ['Hamburg, Tyskland']]
