@@ -1279,15 +1279,20 @@ function exportGedcom() {
 
 const PHOTO_ICON = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2"/><circle cx="11.5" cy="13" r="2"/><path d="m5 23 8-7 4 3 4-5 6 6"/></svg>';
 function storyPhoto(photo) {
-  if (!photo || !/^https:\/\//i.test(photo.href || '')) return '';
+  if (!photo) return '';
   const safeLocal = /^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(photo.src || '');
+  const hasSource = /^https:\/\//i.test(photo.href || '');
+  if (!safeLocal && !hasSource) return '';
   const src = PRIV ? `../${photo.src}` : photo.src;
+  const href = hasSource ? photo.href : src;
+  const label = photo.label || (hasSource ? 'Se originalfotot' : 'Visa bilden i full storlek');
+  const license = photo.license ? ` · <a href="${esc(photo.license.url)}" target="_blank" rel="noopener noreferrer">${esc(photo.license.name)}</a>` : '';
   return `<figure class="story-photo">
-    <a class="story-photo-link" href="${esc(photo.href)}" target="_blank" rel="noopener noreferrer">
+    <a class="story-photo-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
       ${safeLocal ? `<img src="${esc(src)}" alt="${esc(tr(photo.alt || ''))}" decoding="async" loading="lazy">` : ''}
-      <span class="story-photo-action">${PHOTO_ICON}<span>${esc(tr(photo.label || 'Se originalfotot'))}</span>${ICON.ext}</span>
+      <span class="story-photo-action">${PHOTO_ICON}<span>${esc(tr(label))}</span>${ICON.ext}</span>
     </a>
-    ${photo.credit || photo.caption ? `<figcaption>${photo.caption ? `<span>${esc(tr(photo.caption))}</span><br>` : ''}${esc(photo.credit || '')}</figcaption>` : ''}
+    ${photo.credit || photo.caption || license ? `<figcaption>${photo.caption ? `<span>${esc(tr(photo.caption))}</span><br>` : ''}${esc(photo.credit || '')}${license}</figcaption>` : ''}
   </figure>`;
 }
 
@@ -1306,6 +1311,48 @@ function storyAncestor(story, ancestors) {
 function viewerStories() {
   const ancestors = ups(anchor());
   return SRC.stories.filter(story => storyAncestor(story, ancestors));
+}
+
+function viewGallery() {
+  const entries = new Map();
+  function addPhoto(photo, people = [], story) {
+    const key = photo.src || photo.href;
+    if (!entries.has(key)) entries.set(key, { photo, people: new Set(), story });
+    const entry = entries.get(key);
+    for (const id of people) {
+      if (historic(P[id]) && !P[id].living) entry.people.add(id);
+    }
+    entry.story ??= story;
+  }
+
+  for (const id of Object.keys(ups(anchor()))) {
+    const p = P[id];
+    if (!historic(p) || p.living) continue;
+    const portrait = PUBLIC_PORTRAITS[id];
+    if (portrait) addPhoto({ ...portrait, href: portrait.source, alt: tr('Porträtt av {0}', portrait.name) }, [id]);
+    if (p.photo) addPhoto(p.photo, [id]);
+  }
+  for (const story of viewerStories()) {
+    if (story.photo?.gallery) addPhoto(story.photo, [], story);
+    if (story.id === 'oskar-foss') {
+      for (const photo of OSKAR_ARCHIVE_PHOTOS) addPhoto(photo, ['oskar-foss'], story);
+      addPhoto(SNEFRID_ARCHIVE_PHOTO, [], story);
+    }
+  }
+
+  const photos = [...entries.values()].sort((a, b) => Number(Boolean(b.photo.src)) - Number(Boolean(a.photo.src)));
+  const cards = photos.map(({ photo, people, story }) => `
+    <article class="story gallery-card">
+      <h2>${people.size
+        ? [...people].map(id => `<a href="#/person/${id}">${esc(personName(P[id]))}</a>`).join(' · ')
+        : esc(story.title)}</h2>
+      ${storyPhoto(photo)}
+      ${story?.id ? `<p class="story-links"><a href="#/berattelser/${esc(story.id)}">${tr('Läs berättelsen')}</a></p>` : ''}
+    </article>`).join('');
+  return `
+    <header class="page-head"><h1 id="gallery-title" tabindex="-1">${tr('Bildgalleri')}</h1></header>
+    ${cards ? `<section class="gallery-grid" aria-labelledby="gallery-title">${cards}</section>`
+      : `<p>${tr('Det finns inga bilder för det här släktträdet ännu.')}</p>`}`;
 }
 
 function storyBranches(stories) {
@@ -1486,11 +1533,12 @@ function route() {
   if (name === 'karta') return { name: 'map' };
   if (name === 'register') return { name: 'register' };
   if (name === 'berattelser') return { name: 'stories', id: arg && SRC.stories.some(s => s.id === arg) ? arg : '' };
+  if (name === 'bildgalleri') return { name: 'gallery' };
   if (name === 'om') return { name: 'about' };
   return { name: 'home' };
 }
 
-const TITLES = { home: 'Start', fan: 'Översikt', map: 'Karta', register: 'Alla personer', stories: 'Berättelser', about: 'Om källorna' };
+const TITLES = { home: 'Start', fan: 'Översikt', map: 'Karta', register: 'Alla personer', stories: 'Berättelser', gallery: 'Bildgalleri', about: 'Om källorna' };
 
 function render(opts = {}) {
   syncDepth(opts.first);
@@ -1517,11 +1565,15 @@ function render(opts = {}) {
       m.innerHTML = viewStories(r.id, branches);
       wireStoryFilter(m, branches);
     }
+    else if (r.name === 'gallery') m.innerHTML = viewGallery();
     else if (r.name === 'about') m.innerHTML = viewAbout();
     else m.innerHTML = viewHome();
     m.dataset.route = r.name; m.dataset.id = r.id || '';
     document.title = (r.name === 'person' ? displayName(P[r.id]) : tr(TITLES[r.name])) + ' – ' + tr('Simons släkt');
-    document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.route === r.name));
+    document.querySelectorAll('.tabs a').forEach(a => {
+      if (a.dataset.route === r.name) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
     const tabPerson = $('.tabs a[data-route="person"]'); if (tabPerson) tabPerson.href = '#/person/' + (lastPerson || anchor());
     wireFinders(m);
     if (r.name === 'fan') {
@@ -1553,6 +1605,7 @@ function afterNav(r, opts) {
     const trail = opts.fanStep && ($('.fan-trail') || $('#fan-wrap'));
     scrollTo({ top: trail ? Math.max(0, trail.getBoundingClientRect().top + scrollY - 12) : 0, behavior: 'instant' });
     if (r.name === 'fan' && !opts.first) $('#overview-title')?.focus({ preventScroll: true });
+    if (r.name === 'gallery' && !opts.first) $('#gallery-title')?.focus({ preventScroll: true });
   }
 }
 
@@ -1597,7 +1650,7 @@ function init() {
         location.hash = '#/berattelser';
         return;
       }
-      if (viewer?.id && location.hash !== '#/oversikt' && current.name !== 'map' && current.name !== 'stories') {
+      if (viewer?.id && location.hash !== '#/oversikt' && current.name !== 'map' && current.name !== 'stories' && current.name !== 'gallery') {
         location.hash = '#/oversikt';
         return;
       }

@@ -2138,6 +2138,7 @@ window.SLAKT = {
       "r18-farfar"
     ],
     "photo": {
+      "gallery": true,
       "href": "https://www.varbygd1891.se/wp-content/uploads/2014/07/Var-bygd-1891-4.pdf#page=224",
       "label": "Se fyra sidor med bilder från Rotenäs kvarn",
       "caption": "Kvarnen nedanför fallet, såghuset, mjölnarens skrivbord och kvarnstenarna. Fotografierna saknar årtal.",
@@ -2220,6 +2221,7 @@ window.SLAKT = {
       "familjegren-stj-3"
     ],
     "photo": {
+      "gallery": true,
       "src": "karl-otto-stjernborg.jpg",
       "alt": "Karl Otto framifrån och i profil i en spegel. Till höger syns kortets handskrivna baksida.",
       "href": "https://arkivkopia.se/sak/signal-13120",
@@ -2593,6 +2595,7 @@ window.SLAKT = {
       "s10"
     ],
     "photo": {
+      "gallery": true,
       "href": "https://stiglundin.se/jarnvag/18109566/vgj/linje/solleb21.htm",
       "label": "Se familjefotot från 1915",
       "caption": "Aron Johansson med familj utanför Sollebrunns hotell.",
@@ -2652,6 +2655,7 @@ window.SLAKT = {
       "n26"
     ],
     "photo": {
+      "gallery": true,
       "src": "beau-1941.jpg",
       "href": "https://www.awm.gov.au/collection/C241957",
       "alt": "Tankfartyget Beau fotograferat från luften 1941",
@@ -2670,6 +2674,7 @@ window.SLAKT = {
     ],
     "id": "oscar-nordlander",
     "photo": {
+      "gallery": true,
       "src": "oscar-nordlander.png",
       "href": "https://runeberg.org/spg/10-2/0013.html",
       "alt": "Porträtt av Oscar Nicolaus Sigfrid Nordlander",
@@ -2699,6 +2704,7 @@ window.SLAKT = {
       "n25"
     ],
     "photo": {
+      "gallery": true,
       "href": "https://media.digitalarkivet.no/db10011700020034",
       "src": "carl-nilsen-helfos.jpg",
       "alt": "Polisens porträtt av Carl Nilsen Helfos, nr 2800",

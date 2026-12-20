@@ -282,6 +282,10 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 .story h3 { font: 600 1.45rem/1.15 var(--serif); margin: .1rem 0 .5rem; }
 .story p { margin: 0 0 .9rem; font-size: .97rem; }
 .story-links { margin-top: auto !important; display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.gallery-card h2 { font: 600 1.4rem/1.2 var(--serif); margin: 0 0 .75rem; }
+.gallery-card h2 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .15em; }
+.gallery-card h2 a:hover { text-decoration-color: currentColor; }
 .ext { display: inline-flex; align-items: center; gap: .25rem; font-size: .88rem; font-weight: 600; }
 .ext svg { width: .95rem; height: .95rem; }
 
@@ -433,6 +437,7 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 
 /* ---------- små skärmar ---------- */
 @media (max-width: 44rem) {
+  .tabs { flex-wrap: wrap; }
   .hero { grid-template-columns: 1fr; gap: .5rem; }
   .hero-art { order: -1; max-width: 13rem; }
   .howto { grid-template-columns: 1fr; padding: 1.2rem; }
