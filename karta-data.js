@@ -162,7 +162,7 @@ window.SLAKT_MAP_PLACES = {
     ['linkoping-sankt-lars', 'Sankt Lars kyrka, Linköping', 58.41147, 15.62528, 11468116, ['Linköpings Sankt Lars, Östergötlands län', 'Gatan, Skäggetorps utjord, Linköpings Sankt Lars', 'Linköpings Sankt Lars']],
     ['yxnerum', 'Yxnerum socken', 58.2667, 16.21772, 8128188, ['Yxnerum, Östergötlands län', 'Knällerbo, Yxnerum']],
     ['drothem', 'Drothem socken', 58.4524, 16.28243, 8126426, ['Drothem, Östergötlands län', 'Drothem', 'Narby, Drothem']],
-    ['ljung-ostergotland', 'Ljung socken, Östergötland', 58.57212, 15.43418, 8128408, ['Ljung, Östergötlands län', 'Magdesjötorp, Ljung']],
+    ['ljung-ostergotland', 'Ljung socken, Östergötland', 58.57212, 15.43418, 8128408, ['Ljung, Östergötlands län', 'Magdesjötorp, Ljung', 'Slätmo ägor, Ljung']],
     ['adelov', 'Adelöv socken', 58.03042, 14.67903, 8128011, ['Adelöv, Jönköpings län', 'Bollkälla, Adelöv']],
     ['barne-asaka', 'Barne-Åsaka socken', 58.14246, 12.82353, 8127050, ['Barne-Åsaka', 'Galmetorp, Barne-Åsaka', 'Galmetorp i Barne-Åsaka']],
     ['bromma-stockholm', 'Bromma, Stockholm', 59.34, 17.94, 2719111],
