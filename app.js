@@ -513,30 +513,15 @@ function heroArt() {
 
 /* ---- släktträdet: en person i taget */
 
-const NB_NONCOMMERCIAL_LICENSE = Object.freeze({name:'CC BY-NC', url:'https://www.nb.no/tilgang/lisens/#cc-by-nc-ikke-kommersiell'});
-const PUBLIC_PORTRAITS = Object.freeze({
-  coscar: {src:'oscar-nordlander.png', name:'Oscar Nicolaus Sigfrid Nordlander', credit:'Svenskt porträttgalleri · Projekt Runeberg', source:'https://runeberg.org/spg/10-2/0013.html'},
-  cfred6: {src:'frans-emil-fredriksson.jpg', name:'Frans Emil Fredriksson', width:540, height:710, caption:'Frans Emil Fredriksson, hemmansägare på Flittorps Skattegård.', credit:'Porträttgalleri från Skaraborgs län (1933), s. 712 · Projekt Runeberg · fotograf ej angiven', source:'https://runeberg.org/pgskarab/0714.html'},
-  s18: {src:'karl-alfred-vilhelmsson.jpg', name:'Karl Alfred Vilhelmsson', caption:'Karl Alfred Vilhelmsson, fjärdingsman i Tiarps distrikt.', credit:'Familjens släktutredning · samma porträtt med biografi hos Svenskt Porträttarkiv · fotograf okänd', source:'https://portrattarkiv.se/details/88fEYD5OMjAAAAAAAAAHDg'},
-  'gaxsjo-per-eriksson-1869': {src:'per-eriksson-gaxsjo.jpg', name:'Per Eriksson', width:337, height:480, caption:'Per Eriksson, byggmästare och hemmansägare, född den 29 november 1869 i Häggenås.', credit:'Svenskt Porträttarkiv · fotograf och ursprunglig publikation ej angivna', source:'https://portrattarkiv.se/details/TR3yO_GV8eAAAAAAAAAqzA', license:{name:'CC BY-SA 4.0', url:'https://creativecommons.org/licenses/by-sa/4.0/'}},
-  'coliver-sylthe': {src:'oliver-sylthe-easel.jpg', name:'Oliver Sylthe', width:1140, height:1006, caption:'Oliver Sylthe målar vid staffliet.', credit:'P. Fiskergårds reportage · Tidens Krav, 17 november 1962, s. 7 · Nasjonalbiblioteket', source:'https://www.nb.no/items/27fed720609e5c208c9139045bd0fafd?page=6'},
-  'oskar-foss': {src:'oskar-foss-portrait.jpg', name:'Oskar Foss', width:856, height:1655, caption:'Oskar Foss när Bødalen IF utsåg honom till hedersmedlem 1974. Beskuret ur ett gruppfoto.', credit:'Fremtiden, 29 april 1974, s. 6 · Nasjonalbiblioteket', source:'https://www.nb.no/items/6543115b6e04a48e33b7b96e89177b0f?page=5', license:NB_NONCOMMERCIAL_LICENSE},
-  n25: {src:'hilda-marie-woien-portrait.jpg', name:'Hilda Marie Wøien', width:423, height:684, caption:'Hilda Marie Wøien, född Nilsen, inför sin 75-årsdag den 1 januari 1957. Beskuret ur tidningssidan.', credit:'Fremtiden, 31 december 1956, s. 2 · Nasjonalbiblioteket', source:'https://www.nb.no/items/fae531bbdfd260514251480814ffeaef?page=1', license:NB_NONCOMMERCIAL_LICENSE},
-  n24: {src:'edvard-woien-portrait.jpg', name:'Edvard Wøien', width:333, height:550, caption:'Edvard Wøien, född Edvard Halvorsen Fossum, vid sin 90-årsdag.', credit:'Fremtiden, 19 oktober 1965, s. 2 · Nasjonalbiblioteket', source:'https://www.nb.no/items/34a2e00f6794ead57d7e21c7040b2c03?page=1'}
-});
-const SNEFRID_ARCHIVE_PHOTO = Object.freeze({src:'snefrid-nicolaysen.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=23', alt:'Snefrid Nicolaysen står till höger i ljus sjömansklänning vid en motorcykel med sidovagn', label:'Öppna originalfotot', caption:'Snefrid Nicolaysen står till höger i ljus sjömansklänning. Oskar är inte identifierad i bilden.', credit:'Røyken Historielag · Bygdemagasinet nr 42, s. 23 · Foto utlånat av Einar Foss'});
-const OSKAR_ARCHIVE_PHOTOS = Object.freeze([
-  {src:'oskar-foss-hastar.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=16', alt:'Fyra män står med varsin häst. Oskar Foss är en av männen.', caption:'Oskar Foss är en av de fyra männen. I artikeln berättas att han tjänstgjorde vid ett kompani med packhästar i Halden på 1920-talet. Bildtexten anger inte vem som är vem.', credit:'Røyken Historielag · Bygdemagasinet nr 42 (2002), s. 16'},
-  {src:'oskar-foss-lastbil.jpg', href:'https://irp.cdn-website.com/f867567a/files/uploaded/BMnr42.pdf#page=16', alt:'En grupp människor samlas vid en gammal lastbil. Oskar Foss och Snefrid finns med.', caption:'Oskar Foss och Snefrid finns med på bilden med den gamla lastbilen. Bildtexten anger inte var i gruppen de är.', credit:'Røyken Historielag · Bygdemagasinet nr 42 (2002), s. 16'}
-]);
-function publicPortrait(p) {
-  const img = !p.private && !p.living && Object.hasOwn(PUBLIC_PORTRAITS, p.id) ? PUBLIC_PORTRAITS[p.id] : null;
-  if (!img) return '';
-  const src = PRIV ? `../${img.src}` : img.src;
-  const credit = img.source ? `<a href="${esc(img.source)}" target="_blank" rel="noopener noreferrer">${esc(img.credit)}</a>` : esc(img.credit);
-  const license = img.license ? ` · <a href="${esc(img.license.url)}" target="_blank" rel="noopener noreferrer">${esc(img.license.name)}</a>` : '';
-  return `<figure class="story-photo" style="margin:1rem 0;text-align:center"><img src="${esc(src)}" alt="${tr('Porträtt av {0}', esc(img.name))}" width="${img.width || (p.id === 'coscar' ? 275 : 300)}" height="${img.height || (p.id === 'coscar' ? 365 : 350)}" style="display:block;width:auto;max-width:min(100%,16rem);height:auto;margin:auto;border-radius:.35rem"><figcaption>${img.caption ? `<span>${esc(tr(img.caption))}</span><br>` : ''}${credit}${license}</figcaption></figure>`;
+const personPhotos = SRC.photos.filter(photo => photo.people.every(id => {
+  const person = P[id];
+  return person && historic(person) && !person.living;
+}));
+
+function photosForStory(story) {
+  return personPhotos.filter(photo => photo.stories?.includes(story.id));
 }
+
 function viewPerson(id) {
   const p = P[id];
   const a = anchor();
@@ -568,6 +553,7 @@ function viewPerson(id) {
 
   // partner, syskon, barn
   const relatedStories = SRC.stories.filter(s => s.id && s.people[0] === id);
+  const photos = personPhotos.filter(photo => photo.people.includes(id));
   const partners = p.partners.filter(x => !P[x].unknown);
   const siblings = siblingsOf(p);
   const children = p.children;
@@ -633,9 +619,7 @@ function viewPerson(id) {
       <article class="focus side-${p.side || 'x'} st-${st}" ${vt(id)} aria-labelledby="focus-name">
         ${relLine(p) ? `<p class="focus-rel">${esc(relLine(p))}</p>` : ''}
         <h1 id="focus-name" class="focus-name" tabindex="-1">${esc(displayName(p))}</h1>
-        ${publicPortrait(p)}
-        ${!p.private && !p.living ? storyPhoto(p.photo) : ''}
-        ${!p.private && p.id === 'oskar-foss' ? OSKAR_ARCHIVE_PHOTOS.map(storyPhoto).join('') : ''}
+        ${photos.length ? `<div class="profile-photos">${photos.map(storyPhoto).join('')}</div>` : ''}
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
         <div class="status-box st-${st}">${ICON[st]}<p><b>${tr(STATUS[st].label)}.</b> ${tr(STATUS[st].text)}</p></div>
@@ -1287,12 +1271,16 @@ function storyPhoto(photo) {
   const href = hasSource ? photo.href : src;
   const label = photo.label || (hasSource ? 'Se originalfotot' : 'Visa bilden i full storlek');
   const license = photo.license ? ` · <a href="${esc(photo.license.url)}" target="_blank" rel="noopener noreferrer">${esc(photo.license.name)}</a>` : '';
+  const details = `${photo.caption ? `<span>${esc(tr(photo.caption))}</span><br>` : ''}${esc(photo.credit || '')}${license}`;
+  if (!safeLocal) {
+    return `<p class="story-photo-source"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(tr(label))}</a>${details ? `<br><small>${details}</small>` : ''}</p>`;
+  }
   return `<figure class="story-photo">
     <a class="story-photo-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
-      ${safeLocal ? `<img src="${esc(src)}" alt="${esc(tr(photo.alt || ''))}" decoding="async" loading="lazy">` : ''}
+      <img src="${esc(src)}" alt="${esc(tr(photo.alt))}" decoding="async" loading="lazy">
       <span class="story-photo-action">${PHOTO_ICON}<span>${esc(tr(label))}</span>${ICON.ext}</span>
     </a>
-    ${photo.credit || photo.caption || license ? `<figcaption>${photo.caption ? `<span>${esc(tr(photo.caption))}</span><br>` : ''}${esc(photo.credit || '')}${license}</figcaption>` : ''}
+    ${details ? `<figcaption>${details}</figcaption>` : ''}
   </figure>`;
 }
 
@@ -1314,37 +1302,24 @@ function viewerStories() {
 }
 
 function viewGallery() {
-  const entries = new Map();
-  function addPhoto(photo, people = [], story) {
-    const key = photo.src || photo.href;
-    if (!entries.has(key)) entries.set(key, { photo, people: new Set(), story });
-    const entry = entries.get(key);
-    for (const id of people) {
-      if (historic(P[id]) && !P[id].living) entry.people.add(id);
-    }
-    entry.story ??= story;
-  }
-
-  for (const id of Object.keys(ups(anchor()))) {
-    const p = P[id];
-    if (!historic(p) || p.living) continue;
-    const portrait = PUBLIC_PORTRAITS[id];
-    if (portrait) addPhoto({ ...portrait, href: portrait.source, alt: tr('Porträtt av {0}', portrait.name) }, [id]);
-    if (p.photo) addPhoto(p.photo, [id]);
-  }
-  for (const story of viewerStories()) {
-    if (story.photo?.gallery) addPhoto(story.photo, [], story);
-    if (story.id === 'oskar-foss') {
-      for (const photo of OSKAR_ARCHIVE_PHOTOS) addPhoto(photo, ['oskar-foss'], story);
-      addPhoto(SNEFRID_ARCHIVE_PHOTO, [], story);
+  const ancestors = ups(anchor());
+  const allPhotos = anchor() === ROOT;
+  const stories = allPhotos ? SRC.stories : viewerStories();
+  const photos = [];
+  for (const photo of personPhotos) {
+    const story = stories.find(story => photo.stories?.includes(story.id));
+    if (photo.src && (allPhotos || story || photo.people.some(id => id in ancestors))) {
+      photos.push({ photo, people: photo.people, story });
     }
   }
+  for (const story of stories) {
+    if (story.photo?.gallery && story.photo.src) photos.push({ photo: story.photo, people: [], story });
+  }
 
-  const photos = [...entries.values()].sort((a, b) => Number(Boolean(b.photo.src)) - Number(Boolean(a.photo.src)));
   const cards = photos.map(({ photo, people, story }) => `
     <article class="story gallery-card">
-      <h2>${people.size
-        ? [...people].map(id => `<a href="#/person/${id}">${esc(personName(P[id]))}</a>`).join(' · ')
+      <h2>${people.length
+        ? people.map(id => `<a href="#/person/${id}">${esc(personName(P[id]))}</a>`).join(' · ')
         : esc(story.title)}</h2>
       ${storyPhoto(photo)}
       ${story?.id ? `<p class="story-links"><a href="#/berattelser/${esc(story.id)}">${tr('Läs berättelsen')}</a></p>` : ''}
@@ -1395,9 +1370,8 @@ function storyGrid(stories) {
           <p class="eyebrow">${esc(s.place)}${sideLabel ? ` <span class="story-side">${esc(tr(sideLabel))}</span>` : ''}</p>
           <h3 lang="sv">${esc(s.title)}</h3>
           ${connection ? `<p class="muted">${esc(connection)}</p>` : ''}
-          ${s.id === 'oskar-foss' ? [...OSKAR_ARCHIVE_PHOTOS, SNEFRID_ARCHIVE_PHOTO].map(storyPhoto).join('') : storyPhoto(s.photo)}
-          ${s.people.includes('coliver-sylthe') ? publicPortrait(P['coliver-sylthe']) : ''}
-          ${s.title === 'Från Fossum till Wøien' ? publicPortrait(P.n24) : ''}
+          ${photosForStory(s).map(storyPhoto).join('')}
+          ${storyPhoto(s.photo)}
           ${s.text.split('\n\n').map(paragraph => `<p lang="sv">${esc(paragraph)}</p>`).join('')}
           <p class="story-links">
             ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">${tr('Visa {0} i trädet', esc(storyPersonLabel(P[id])))}</a>`).join(' ')}

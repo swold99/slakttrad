@@ -490,6 +490,8 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 
 /* Click-to-open archival photographs; optional local, cleared preview. */
 .story-photo { margin: 0 0 1rem; }
+.profile-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.story-photo-source small { color: var(--muted); }
 .story-photo-link { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); text-decoration: none; }
 .story-photo-link:hover { border-color: var(--muted); box-shadow: var(--shadow); }
 .story-photo-link img { display: block; width: 100%; height: auto; max-height: 15rem; object-fit: contain; object-position: center bottom; border-bottom: 1px solid var(--line); background: var(--paper-2); }
