@@ -5,10 +5,12 @@ window.SLAKT_MAP_PLACES = {
   s: [
     ['hammerdal-jamtland', 'Hammerdal, Jämtland', 63.57615, 15.36516, 2708135, ['Hammerdal']],
     ['sikas-i-hammerdal', 'Sikås i Hammerdal', 63.63333, 15.23333, 2679289, ['Sikås, Hammerdal']],
+    ['sikaskalen-i-hammerdal', 'Sikåskälen i Hammerdal', 63.61667, 15.1, 2679288, ['Sikåskälen, Hammerdal']],
     ['haggenas-jamtland', 'Häggenås, Jämtland', 63.38333, 14.88333, 2709175],
     ['klumpen-i-gaxsjo', 'Klumpen i Gåxsjö', 63.642583, 14.959501, 2700348, ['Klumpen, Gåxsjö']],
     // Byn enligt OpenStreetMap (7454448700). GeoNames länkar till Strömsund.
     ['bredgard-i-strom', 'Bredgård i Ström', 63.86518, 15.56011, 2671221],
+    ['risede-i-strom', 'Risede i Ström', 64.4, 15.11667, 2682374, ['Risede, Ström']],
     ['dala-floda', 'Dala-Floda', 60.5061, 14.79275, 2714322, ['Floda, Dalarna']],
     ['bjorbo-i-floda', 'Björbo i Floda', 60.45935, 14.71598, 2722304, ['Björbo, Floda']],
     ['torsang-i-dalarna', 'Torsång i Dalarna', 60.46667, 15.56667, 2667907, ['Torsång, Dalarna']],
