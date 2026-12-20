@@ -1303,17 +1303,18 @@ function viewerStories() {
 
 function viewGallery() {
   const ancestors = ups(anchor());
-  const allPhotos = anchor() === ROOT;
-  const stories = allPhotos ? SRC.stories : viewerStories();
+  const isAncestor = id => ancestors[id]?.length > 0;
+  const stories = viewerStories();
   const photos = [];
   for (const photo of personPhotos) {
+    if (!photo.src || !photo.people.some(isAncestor)) continue;
     const story = stories.find(story => photo.stories?.includes(story.id));
-    if (photo.src && (allPhotos || story || photo.people.some(id => id in ancestors))) {
-      photos.push({ photo, people: photo.people, story });
-    }
+    photos.push({ photo, people: photo.people, story });
   }
   for (const story of stories) {
-    if (story.photo?.gallery && story.photo.src) photos.push({ photo: story.photo, people: [], story });
+    if (story.photo?.gallery && story.photo.src && story.people.some(isAncestor)) {
+      photos.push({ photo: story.photo, people: [], story });
+    }
   }
 
   const cards = photos.map(({ photo, people, story }) => `
