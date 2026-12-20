@@ -13,6 +13,7 @@ window.SLAKT_MAP_PLACES = {
     // Byn enligt OpenStreetMap (7454448700). GeoNames länkar till Strömsund.
     ['bredgard-i-strom', 'Bredgård i Ström', 63.86518, 15.56011, 2671221],
     ['risede-i-strom', 'Risede i Ström', 64.4, 15.11667, 2682374, ['Risede, Ström']],
+    ['risinge-socken', 'Risinge socken i Östergötland', 58.7, 15.85, 8132842, ['Risinge, Östergötland']],
     ['dala-floda', 'Dala-Floda', 60.5061, 14.79275, 2714322, ['Floda, Dalarna']],
     ['bjorbo-i-floda', 'Björbo i Floda', 60.45935, 14.71598, 2722304, ['Björbo, Floda']],
     ['torsang-i-dalarna', 'Torsång i Dalarna', 60.46667, 15.56667, 2667907, ['Torsång, Dalarna']],
@@ -81,6 +82,7 @@ window.SLAKT_MAP_PLACES = {
     ['prasttomta-i-ljung', 'Prästtomta i Ljung', 58.63306, 15.43306, 2683933, ['Roteringstorpet, Prästtomta, Ljung', 'Prästtomta, Ljung']],
     ['rannum-i-vastra-tunhem', 'Rånnum i Västra Tunhem', 58.35, 12.4, 2683206, ['Rånnum Olofsgården, Västra Tunhem', 'Rånnum Andersgården, Västra Tunhem', 'Rånnum Storegården, Västra Tunhem']],
     ['simonstorp-i-hallestad', 'Simonstorp i Hällestad', 58.8, 15.6, 2679121, ['Simonstorp, Hällestad']],
+    ['snavlunda-socken', 'Snavlunda socken', 58.96348, 14.89939, 8132825, ['Snavlunda', 'Bölarna, Snavlunda']],
     ['sjogestad-socken', 'Sjögestad socken', 58.36365, 15.37793, 8126505, ['Sjögestad']],
     ['skarkind-socken', 'Skärkind socken', 58.47144, 16.0048, 8126509, ['Skärkind, Östergötlands län']],
     ['skogaholm-i-svennevad', 'Skogaholm i Svennevad', 59.01667, 15.25, 2677499, ['Skoga bruk, Svennevad']],
