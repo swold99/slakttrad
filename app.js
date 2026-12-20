@@ -518,6 +518,7 @@ const PUBLIC_PORTRAITS = Object.freeze({
   coscar: {src:'oscar-nordlander.png', name:'Oscar Nicolaus Sigfrid Nordlander', credit:'Svenskt porträttgalleri · Projekt Runeberg', source:'https://runeberg.org/spg/10-2/0013.html'},
   cfred6: {src:'frans-emil-fredriksson.jpg', name:'Frans Emil Fredriksson', width:540, height:710, caption:'Frans Emil Fredriksson, hemmansägare på Flittorps Skattegård.', credit:'Porträttgalleri från Skaraborgs län (1933), s. 712 · Projekt Runeberg · fotograf ej angiven', source:'https://runeberg.org/pgskarab/0714.html'},
   s18: {src:'karl-alfred-vilhelmsson.jpg', name:'Karl Alfred Vilhelmsson', credit:'Äldre porträtt ur familjens släktutredning · fotograf ej angiven'},
+  'gaxsjo-per-eriksson-1869': {src:'per-eriksson-gaxsjo.jpg', name:'Per Eriksson', width:337, height:480, caption:'Per Eriksson, byggmästare och hemmansägare, född den 29 november 1869 i Häggenås.', credit:'Svenskt Porträttarkiv · fotograf och ursprunglig publikation ej angivna', source:'https://portrattarkiv.se/details/TR3yO_GV8eAAAAAAAAAqzA', license:{name:'CC BY-SA 4.0', url:'https://creativecommons.org/licenses/by-sa/4.0/'}},
   'coliver-sylthe': {src:'oliver-sylthe-easel.jpg', name:'Oliver Sylthe', width:1140, height:1006, caption:'Oliver Sylthe målar vid staffliet.', credit:'P. Fiskergårds reportage · Tidens Krav, 17 november 1962, s. 7 · Nasjonalbiblioteket', source:'https://www.nb.no/items/27fed720609e5c208c9139045bd0fafd?page=6'},
   'oskar-foss': {src:'oskar-foss-portrait.jpg', name:'Oskar Foss', width:856, height:1655, caption:'Oskar Foss när Bødalen IF utsåg honom till hedersmedlem 1974. Beskuret ur ett gruppfoto.', credit:'Fremtiden, 29 april 1974, s. 6 · Nasjonalbiblioteket', source:'https://www.nb.no/items/6543115b6e04a48e33b7b96e89177b0f?page=5', license:NB_NONCOMMERCIAL_LICENSE},
   n25: {src:'hilda-marie-woien-portrait.jpg', name:'Hilda Marie Wøien', width:423, height:684, caption:'Hilda Marie Wøien, född Nilsen, inför sin 75-årsdag den 1 januari 1957. Beskuret ur tidningssidan.', credit:'Fremtiden, 31 december 1956, s. 2 · Nasjonalbiblioteket', source:'https://www.nb.no/items/fae531bbdfd260514251480814ffeaef?page=1', license:NB_NONCOMMERCIAL_LICENSE},
@@ -633,6 +634,7 @@ function viewPerson(id) {
         ${relLine(p) ? `<p class="focus-rel">${esc(relLine(p))}</p>` : ''}
         <h1 id="focus-name" class="focus-name" tabindex="-1">${esc(displayName(p))}</h1>
         ${publicPortrait(p)}
+        ${!p.private && !p.living ? storyPhoto(p.photo) : ''}
         ${!p.private && p.id === 'oskar-foss' ? OSKAR_ARCHIVE_PHOTOS.map(storyPhoto).join('') : ''}
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
