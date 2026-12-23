@@ -255,6 +255,12 @@ window.SLAKT_MAP_PLACES = {
     ['stanger-valer', 'Stanger i Våler', 59.48186, 10.89492, 488708, ['Stanger, Våler']],
     ['habbestad-fjaere', 'Håbbestad i Fjære', 58.39113, 8.64124, 546492, ['Håbbestad, Fjære']],
     ['ovnerud-royken', 'Ovnerud i Røyken', 59.72199, 10.34602, 853766, ['Ovnerud, Røyken']],
+    ['gjellum-royken', 'Gjellum i Røyken', 59.76202, 10.41528, 854610, ['Gjellum, Røyken', 'Jellum, Røyken']],
+    ['kjekstad-royken', 'Kjekstad i Røyken', 59.75296, 10.38754, 66630, ['Myra under Kjekstad, Røyken']],
+    ['nordre-heggum-royken', 'Nordre Heggum i Røyken', 59.74741, 10.40144, 488993, ['Nordre Heggum, Røyken', 'Heggum, Røyken']],
+    ['jaksland-royken', 'Jaksland i Røyken', 59.73572, 10.39298, 64961, ['Jaksland, Røyken', 'Jacobsland, Røyken']],
+    ['nordvestre-sorum-lier', 'Nordvestre Sørum i Lier', 59.76828, 10.29219, 446595, ['Nordvestre Sørum, Lier']],
+    ['ostre-lindset-hof', 'Østre Lindset i Hof', 59.53863, 10.06982, 1096141, ['Östra Lindset, Hof']],
     ['skryset-royken', 'Skryset i Røyken', 59.75714, 10.42914, 247626, ['Skryset, Røyken']],
     ['vadso', 'Vadsø', 70.08031, 29.73094, 80524, []],
     ['vestre-lovjomas-froland', 'Vestre Løvjomås i Froland', 58.55556, 8.60777, 388259, ['Vestre Løvjomås, Froland']],
@@ -490,6 +496,14 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Bråset och Ovnerud, Røyken': ['Bråset, Røyken', 'Ovnerud, Røyken'],
+  'Nordre Heggum och Jaksland, Røyken': ['Nordre Heggum, Røyken', 'Jaksland, Røyken'],
+  'Nordre Ølstad och Heggum, Røyken': ['Nordre Ølstad, Røyken', 'Heggum, Røyken'],
+  'Nordre Ølstad och Ovnerud, Røyken': ['Nordre Ølstad, Røyken', 'Ovnerud, Røyken'],
+  'Nordvestre Sørum, Lier och Skryset, Røyken': ['Nordvestre Sørum, Lier', 'Skryset, Røyken'],
+  'Skryset och Gjellum, Røyken': ['Skryset, Røyken', 'Gjellum, Røyken'],
+  'Vang och Nordre Heggum, Røyken': ['Vang, Røyken', 'Nordre Heggum, Røyken'],
+  'Östra Lindset, Hof och Vear, Røyken': ['Östra Lindset, Hof', 'Vear, Røyken'],
   'Bredgård i Ström och Floda, Dalarna': ['Bredgård i Ström', 'Floda, Dalarna'],
   'Bredgård i Ström och Torsång, Dalarna': ['Bredgård i Ström', 'Torsång, Dalarna'],
   'Klim Terp och Øslev, Kettrup, Jylland': ['Klim Terp', 'Øslev, Kettrup, Jylland'],
