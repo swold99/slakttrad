@@ -2069,6 +2069,31 @@ window.SLAKT = {
   "photos": [
     {
       "people": [
+        "august-bengtsson-norra-bjorke"
+      ],
+      "src": "august-bengtsson-hasten.jpg",
+      "href": "https://www.hembygd.se/asaka-bjorke/sida-147259#:~:text=August%20Bengtsson",
+      "alt": "August Bengtsson står med ett får framför en inhägnad på utställningen.",
+      "caption": "August Bengtsson från Håsten med ett av sina får vid en utställning på Kungsgatan i Trollhättan.",
+      "credit": "Åsaka-Björke Hembygdsförening · Bildarkiv 2023 · foto 180902_03",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
+    },
+    {
+      "people": [
+        "r18-farmor"
+      ],
+      "stories": [
+        "fridborg-annandagen"
+      ],
+      "href": "https://www.hembygd.se/asaka-bjorke/bildarkiv-2019#:~:text=Frideborg%20Ericsson",
+      "caption": "Två personer sitter vid väderkvarnen på Kvarnbacken i Norra Björke. Bildtexten namnger Frideborg Ericsson, som sannolikt är Fridborg, född Bengtsson.",
+      "credit": "Åsaka-Björke Hembygdsförening · Bildarkiv 2019"
+    },
+    {
+      "people": [
         "cfred6"
       ],
       "src": "frans-emil-fredriksson.jpg",
