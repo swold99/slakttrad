@@ -106,16 +106,22 @@ function birthCountryEstimate(person, events) {
   }
 
   if (births.size === 1) return [births.values().next().value, 'birth'];
-  if (births.size > 1 || person.bornPlace) return ['', 'unknown'];
-  if (otherPlaces.size === 1) return [otherPlaces.values().next().value, 'place'];
-  if (otherPlaces.size > 1) return ['', 'unknown'];
+  if (births.size > 1 || otherPlaces.size > 1) return ['', 'unknown'];
 
+  const placeCountry = otherPlaces.values().next().value;
+  if (placeCountry && !person.bornPlace) return [placeCountry, 'place'];
   const archives = new Set(person.sources.map(([, url]) => archiveCountry(url)).filter(Boolean));
+  if (person.bornPlace) {
+    // En oklar ort kräver samstämmiga platsuppgifter och arkivlänkar.
+    return !person.caution && placeCountry && archives.size === 1 && archives.has(placeCountry)
+      ? [placeCountry, 'place'] : ['', 'unknown'];
+  }
   return archives.size === 1 ? [archives.values().next().value, 'archive'] : ['', 'unknown'];
 }
 
-function renderBirthCountries(ancestors, confirmed, extra) {
+function renderBirthCountries(ancestors, confirmed, extra, esc) {
   const counts = new Map();
+  const citizenshipNotes = [];
   let total = 0, assigned = 0;
   for (const person of ancestors) {
     if (person.private || person.living || person.unknown || !confirmed.has(person.id)) continue;
@@ -126,6 +132,16 @@ function renderBirthCountries(ancestors, confirmed, extra) {
     count.total++;
     total++;
     if (country) assigned++;
+    const citizenship = person.citizenship;
+    const citizenshipCountry = countries[citizenship?.country];
+    if (evidence === 'birth' && citizenshipCountry && citizenship.country !== country) {
+      const source = person.sources.find(([title]) => title === citizenship.source);
+      if (source) citizenshipNotes.push(`<p class="atlas-citizenship">
+        <a href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
+        ${tr('föddes i {0}. En källa från {1} anger {2} som medborgarskapsland.', tr(countries[country]), citizenship.year, tr(citizenshipCountry))}
+        <a href="${esc(source[1])}" target="_blank" rel="noopener">${tr('Källa')}</a>
+      </p>`);
+    }
   }
   const percent = new Intl.NumberFormat(language.lang, { style: 'percent', maximumFractionDigits: 1 });
   const items = [...counts].sort(([a, x], [b, y]) => Number(!a) - Number(!b) || y.total - x.total);
@@ -143,6 +159,7 @@ function renderBirthCountries(ancestors, confirmed, extra) {
       </li>`).join('')}</ul>
       <p>${tr('Varje känd avliden ana med en säker släktlinje räknas en gång. Länderna följer dagens gränser. Översikten gäller alla år.')}</p>`
       : `<p>${tr('Det finns inga kända avlidna anor med en säker släktlinje.')}</p>`}
+    ${citizenshipNotes.join('')}
   </section>`;
 }
 
@@ -215,7 +232,7 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
   }
   const rows = collectEvents(ancestors, extra);
   const title = personal ? tr('Karta över dina anor') : tr('Karta över Simons anor');
-  const birthCountries = renderBirthCountries(ancestors, confirmed, extra);
+  const birthCountries = renderBirthCountries(ancestors, confirmed, extra, esc);
   if (!rows.length) {
     root.innerHTML = `<header class="page-head"><h1>${title}</h1></header><p>${tr('Inga platser finns registrerade ännu.')}</p>${birthCountries}`;
     return;

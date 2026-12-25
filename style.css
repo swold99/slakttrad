@@ -665,6 +665,7 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
   font-size: .82rem; font-variant-numeric: tabular-nums;
 }
 .atlas-origins small { grid-column: 1 / -1; color: var(--muted); }
+.atlas-origins .atlas-citizenship { margin-top: .7rem; }
 .atlas-origin-track { grid-column: 1 / -1; height: .3rem; background: #e1e9e2; border-radius: 99px; }
 .atlas-origin-track span { display: block; height: 100%; background: #557362; border-radius: inherit; }
 .atlas-note { margin-top: .8rem; color: var(--muted); font-size: .78rem; }

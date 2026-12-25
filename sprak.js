@@ -306,6 +306,7 @@ const bokmal = Object.freeze({
   "{0} med registrerad födelseplats": "{0} med registrert fødested",
   "{0} uppskattade från andra platser": "{0} anslått fra andre steder",
   "{0} uppskattade från arkivlänkar": "{0} anslått fra arkivlenker",
+  "föddes i {0}. En källa från {1} anger {2} som medborgarskapsland.": "ble født i {0}. En kilde fra {1} oppgir {2} som statsborgerskapsland.",
   "Varje känd avliden ana med en säker släktlinje räknas en gång. Länderna följer dagens gränser. Översikten gäller alla år.": "Hver kjent avdød ane med en sikker slektslinje telles én gang. Landene følger dagens grenser. Oversikten gjelder alle år.",
   "Det finns inga kända avlidna anor med en säker släktlinje.": "Det finnes ingen kjente avdøde aner med en sikker slektslinje.",
   "Båda sidor": "Begge sider",
