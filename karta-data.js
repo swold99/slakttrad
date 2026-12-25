@@ -144,6 +144,9 @@ window.SLAKT_MAP_PLACES = {
     ['sjogerstad-socken', 'Sjogerstad socken', 58.30943, 13.85546, 8128328, ['Sjogerstad']],
     ['sjoryd-i-as', 'Sjöryd i Ås', 58.4, 12.63333, 2678776, ['Olof Andersgård, Sjöryd, Ås']],
     ['skorstorp-socken', 'Skörstorp socken', 58.12317, 13.71681, 8128007, ['Skörstorp', 'Skrivaregården i Skörstorp']],
+    ['hangsdala-socken', 'Hångsdala socken', 58.12272, 13.77393, 8127995, ['Hångsdala', 'Kroksgården, Hångsdala', 'Krogsgården, Hångsdala', 'Gunnagården, Hångsdala', 'Backgården, Hångsdala']],
+    // Gårdens koordinater enligt Svenska ortnamn (nr 290833). GeoNames länkar till Otterstorp.
+    ['skultagarden-i-otterstorp', 'Skultagården i Otterstorp', 58.114485, 13.818025, 2685113, ['Skultagården, Otterstorp, Valstad']],
     ['sodra-lundby-socken', 'Södra Lundby socken', 58.19321, 13.03293, 8127173, ['Södra Lundby', 'Skattegården, Södra Lundby', 'Floen, Södra Lundby', 'Bosgården, Södra Lundby']],
     ['travad-socken', 'Tråvad socken', 58.24933, 13.09203, 8127182, ['Tråvad', 'Skattegården, Tråvad']],
     ['tumberg-socken', 'Tumberg socken', 58.05407, 12.83184, 8126269, ['Lund Västergård, Tumberg', 'Lund Västergård, Tumberg,']],
