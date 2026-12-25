@@ -250,6 +250,8 @@ window.SLAKT_MAP_PLACES = {
     ['vasterlosa', 'Västerlösa socken', 58.41979, 15.33645, 8126526, ['Västerlösa, Östergötlands län', 'Berget under Lycke, Västerlösa']],
     ['vastra-tunhem', 'Västra Tunhem socken', 58.3291, 12.41234, 8127028, ['Västra Tunhem, Älvsborgs län', 'Repelycke, Västra Tunhem', 'Lilla Lindås, Västra Tunhem', 'Storegården, Västra Tunhem']],
     ['ostbjorke-i-norra-bjorke', 'Östbjörke i Norra Björke', 58.28333, 12.5, 2686021, ['Östbjörke, Norra Björke']],
+    // Hjälmsäters gårdsläge enligt TORA 24895. Hjälmsäterstorp låg under gården.
+    ['hjalmsater-medelplana', 'Hjälmsäter i Medelplana', 58.5793, 13.3455, 2706272, ['Hjälmsäterstorp, Medelplana', 'Hjelmsäterstorp, Medelplana']],
     ['osterplana', 'Österplana', 58.56667, 13.41667, 2685809]
   ],
   n: [
