@@ -46,6 +46,10 @@ function yearNumber(str) {
   return match ? Number(match[1]) : null;
 }
 
+function placeNames(text, matches) {
+  return Object.hasOwn(placeLists, text) ? placeLists[text] : (matches(text) ? [text] : text.split(' och '));
+}
+
 function collectEvents(people, extra) {
   return people.flatMap(person => {
     const { id, side, private: isPrivate, living, unknown } = person;
@@ -67,10 +71,7 @@ function collectEvents(people, extra) {
     for (const [place, date, kind, detail, source] of extra[id] || []) add(place, date, kind, detail, source);
 
     // Dela listor över orter, men behåll gårdsnamn och socken som en uppgift.
-    const placeText = person.place || '';
-    const names = Object.hasOwn(placeLists, placeText) ? placeLists[placeText] :
-      (match(placeText) ? [placeText] : placeText.split(' och '));
-    for (const name of names) {
+    for (const name of placeNames(person.place || '', match)) {
       const place = match(name);
       if (!rows.some(row => row.place === place && (row.detail === name || (place && name === byId.get(place).name)))) {
         add(place, null, 'Plats i personkortet', name);
@@ -84,38 +85,63 @@ function uniquePeople(rows) {
   return new Set(rows.map(row => row.person.id)).size;
 }
 
-function birthCountry(person, extra) {
-  const matches = new Set((aliases.get(person.bornPlace) || []).map(place => place.country));
-  for (const [country, name] of Object.entries(countries)) {
-    if (name === person.bornPlace) matches.add(country);
+function countriesForPlace(name) {
+  const country = Object.keys(countries).find(key => countries[key] === name);
+  return country ? [country] : (aliases.get(name) || []).map(place => place.country);
+}
+
+function archiveCountry(url) {
+  const host = new URL(url).hostname;
+  if (host === 'sok.riksarkivet.se') return 's';
+  if (host === 'digitalarkivet.no' || host.endsWith('.digitalarkivet.no')) return 'n';
+}
+
+function birthCountryEstimate(person, events) {
+  const births = new Set(countriesForPlace(person.bornPlace));
+  const otherPlaces = new Set([person.diedPlace, ...placeNames(person.place || '', name => aliases.has(name))]
+    .flatMap(countriesForPlace));
+  for (const [id, , kind] of events) {
+    const place = byId.get(id);
+    if (place) (kind === 'Födelse' ? births : otherPlaces).add(place.country);
   }
-  for (const [place, , kind] of extra[person.id] || []) {
-    if (kind === 'Födelse' && byId.has(place)) matches.add(byId.get(place).country);
-  }
-  return matches.size === 1 ? matches.values().next().value : '';
+
+  if (births.size === 1) return [births.values().next().value, 'birth'];
+  if (births.size > 1 || person.bornPlace) return ['', 'unknown'];
+  if (otherPlaces.size === 1) return [otherPlaces.values().next().value, 'place'];
+  if (otherPlaces.size > 1) return ['', 'unknown'];
+
+  const archives = new Set(person.sources.map(([, url]) => archiveCountry(url)).filter(Boolean));
+  return archives.size === 1 ? [archives.values().next().value, 'archive'] : ['', 'unknown'];
 }
 
 function renderBirthCountries(ancestors, confirmed, extra) {
   const counts = new Map();
-  let total = 0;
+  let total = 0, assigned = 0;
   for (const person of ancestors) {
     if (person.private || person.living || person.unknown || !confirmed.has(person.id)) continue;
-    const country = birthCountry(person, extra);
-    counts.set(country, (counts.get(country) || 0) + 1);
+    const [country, evidence] = birthCountryEstimate(person, extra[person.id] || []);
+    if (!counts.has(country)) counts.set(country, { total: 0, birth: 0, place: 0, archive: 0, unknown: 0 });
+    const count = counts.get(country);
+    count[evidence]++;
+    count.total++;
     total++;
+    if (country) assigned++;
   }
   const percent = new Intl.NumberFormat(language.lang, { style: 'percent', maximumFractionDigits: 1 });
-  const items = [...counts].sort(([a, x], [b, y]) => Number(!a) - Number(!b) || y - x);
+  const items = [...counts].sort(([a, x], [b, y]) => Number(!a) - Number(!b) || y.total - x.total);
   return `<section class="atlas-origins" aria-labelledby="map-origins-title">
     <h2 id="map-origins-title">${tr('Anornas födelseländer')}</h2>
-    ${total ? `<p>${tr('Varje känd avliden ana med en säker släktlinje räknas en gång.')}</p>
+    ${total ? `<p><strong>${tr('Födelseland registrerat eller uppskattat för {0} av {1} anor ({2}).', assigned, total, percent.format(assigned / total))}</strong></p>
       <ul>${items.map(([country, count]) => `<li>
         <span>${tr(countries[country] || 'Okänt land')}</span>
-        <b>${percent.format(count / total)}</b>
-        <small>${count} ${count === 1 ? tr('ana') : tr('anor')}</small>
-        <span class="atlas-origin-track" aria-hidden="true"><span style="width:${count / total * 100}%"></span></span>
+        <b>${percent.format(count.total / total)}</b>
+        <span class="atlas-origin-track" aria-hidden="true"><span style="width:${count.total / total * 100}%"></span></span>
+        <small>${count.total} ${count.total === 1 ? tr('ana') : tr('anor')}</small>
+        ${count.birth ? `<small>${tr('{0} med registrerad födelseplats', count.birth)}</small>` : ''}
+        ${count.place ? `<small>${tr('{0} uppskattade från andra platser', count.place)}</small>` : ''}
+        ${count.archive ? `<small>${tr('{0} uppskattade från arkivlänkar', count.archive)}</small>` : ''}
       </li>`).join('')}</ul>
-      <p>${tr('Födelseplatserna grupperas efter dagens gränser. Översikten gäller hela trädet och alla år.')}</p>`
+      <p>${tr('Varje känd avliden ana med en säker släktlinje räknas en gång. Länderna följer dagens gränser. Översikten gäller alla år.')}</p>`
       : `<p>${tr('Det finns inga kända avlidna anor med en säker släktlinje.')}</p>`}
   </section>`;
 }

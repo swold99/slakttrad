@@ -656,15 +656,15 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 .atlas-origins h2 { margin: 0; font: 600 1.4rem/1.1 var(--serif); }
 .atlas-origins p { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; }
 .atlas-origins ul {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .55rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .55rem;
   list-style: none; margin: .8rem 0; padding: 0;
 }
 .atlas-origins li {
-  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .25rem .4rem;
+  display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; gap: .25rem .4rem;
   padding: .55rem .65rem; background: #fbf8f0; border: 1px solid var(--line); border-radius: 6px;
   font-size: .82rem; font-variant-numeric: tabular-nums;
 }
-.atlas-origins small { color: var(--muted); }
+.atlas-origins small { grid-column: 1 / -1; color: var(--muted); }
 .atlas-origin-track { grid-column: 1 / -1; height: .3rem; background: #e1e9e2; border-radius: 99px; }
 .atlas-origin-track span { display: block; height: 100%; background: #557362; border-radius: inherit; }
 .atlas-note { margin-top: .8rem; color: var(--muted); font-size: .78rem; }
