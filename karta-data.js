@@ -457,6 +457,7 @@ window.SLAKT_MAP_PLACES = {
     ['kabelvag', 'Kabelvåg', 68.21066, 14.47554, 927245, ['Kabelvåg, Vågan']],
     ['asker', 'Asker kyrka', 59.84332, 10.43631, 186793, ['Asker', 'Blegereie, Asker', 'Leangbråten, Asker', 'Økerieie, Asker', 'Sletten under Bleiker, Asker', 'Frognereie, Økerieie', 'Tangodden, Asker']],
     ['austre-moland', 'Austre Moland kyrka', 58.5464, 8.8119, 546634, ['Austre Moland']],
+    ['birkenes-kyrka', 'Birkenes kyrka', 58.3114, 8.19019, 182271, ['Lia, Birkenes']],
     ['birkenes', 'Birkenes kommun', 58.33488, 8.23297, 630405, ['Birkenes', 'Kobbestad, Birkenes', 'Slettane, Birkenes']],
     ['bodalen', 'Bødalen i Asker', 59.76035, 10.46395, 205258, ['Bødalen']],
     ['bringsvaermoen', 'Bringsværmoen', 58.37225, 8.62711, 119167, ['Bringsværmoen, Fjære']],
