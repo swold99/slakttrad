@@ -465,6 +465,7 @@ window.SLAKT_MAP_PLACES = {
     ['askestad', 'Askestad', 59.74496, 10.35553, 791993, ['Askestad, Røyken']],
     ['oslo', 'Oslo', 59.91273, 10.74609, 307915],
     ['baerum', 'Bærum', 59.89011, 10.52674, 207764, ['Sandvika']],
+    ['baerums-verk', 'Bærums verk', 59.94147, 10.50273, 854972, ['Bærums jernverk']],
     ['frogner-i-baerum', 'Frogner i Bærum', 59.92709, 10.45743, 186952, ['Frognereie, Bærum', 'Vestre Frognereie, Bærum']],
     ['daeli-i-asker', 'Dæli i Asker', 59.8374, 10.41949, 550754, ['Dæli, Asker', 'Dehli, Asker']],
     ['krakstad', 'Kråkstad', 59.68133, 10.88359, 307451],
