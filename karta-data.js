@@ -156,6 +156,9 @@ window.SLAKT_MAP_PLACES = {
     ['asle', 'Åsle', 58.18333, 13.68333, 2724710, ['Åsled', 'Åsle, Korsgården', 'Korsgården, Åsle', 'Åsle, Nya Åsled', 'Nya Åsled', 'Åsle, Bångegården', 'Åsled, Liljegården', 'Liljegården, Åsle', 'Åsled, Sörgården Svarttorp', 'Sörgården, Svarttorp', 'Åsle, Östgötagården', 'Åsle, Lilla Skattegården', 'Åsle, Arvidsgården Flittorp', 'Hofmansgården, Åsle', 'Lilla Kållan, Åsle', 'Åsle, Åsen under Nya Åsled', 'Åsle, Liljegården', 'Åsle, Sörgården Svarttorp', 'Bångegården, Åsle', 'Klövagården, Åsle', 'Svensholmen, Åsle', 'Sörgården, Svarttorp, Åsle', 'Jeansgården, Åsle', 'Lilla Skattegården, Åsle', 'Lilla Hallan, Åsle', 'Svarttorps säteri, Åsle', 'Kaggagården, Åsle', 'Karsgården, Åsle']],
     ['vara', 'Vara', 58.26234, 12.95413, 2665018, ['Vara, Skaraborgs län', 'Frostagården, Vara', 'Elisgården och Frostagården, Vara', 'Tomten, Vara', 'Håka Månsgården, Vara', 'Elisgården, Vara', 'Västergården, Vara', 'Elisgården (Frostagården), Vara', 'Håkan Månsgården, Vara', 'Bengt Månsgården, Nedervara, Vara', 'Torstensgården, Vara']],
     ['ryda', 'Ryda', 58.28545, 12.88404, 2680980, ['Ryda, Skaraborgs län', 'Lilla Attorp, Ryda', 'Storegården, Ryda', 'Halvås, Skaraborgs län', 'Storegården, Halvås', 'Åsen Kronogården, Halvås', 'Åsen Måns Tubbegården, Ryda', 'Måns Olofsgården, Ryda']],
+    // Koordinater från Svenska ortnamn (nr 388288 och 59101). GeoNames länkar till Ör i Mellerud.
+    ['or-dalsland-asane', 'Åsane, Ör', 58.672614, 12.368861, 8132261, ['Åsane, Ör, Dalsland']],
+    ['or-dalsland-eriksbyn', 'Eriksbyn, Ör', 58.695258, 12.368925, 8132261, ['Eriksbyn, Ör, Dalsland']],
     ['erska', 'Erska', 58.11667, 12.51667, 2716009, ['Erska, Älvsborgs län']],
     ['malma', 'Malma socken', 58.24797, 12.77277, 8128316, ['Malma, Skaraborgs län', 'Malma', 'Gerboda, Malma']],
     ['lidkoping', 'Lidköping', 58.50517, 13.15765, 2696329, ['Lasarettet i Lidköping']],
@@ -545,6 +548,7 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Eriksbyn och Åsane, Ör, Dalsland': ['Eriksbyn, Ör, Dalsland', 'Åsane, Ör, Dalsland'],
   'Tveter och Åspjøt, Svinndal': ['Tveter, Svinndal', 'Åspjøt, Svinndal'],
   'Rønnål och Årnesstua, Nes': ['Rønnål, Nes', 'Årnesstua, Nes'],
   'Yn och Rønnål, Nes': ['Yn, Nes', 'Rønnål, Nes'],
