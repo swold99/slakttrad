@@ -432,6 +432,8 @@ window.SLAKT_MAP_PLACES = {
     ['voyen-i-asker', 'Vøyen i Asker', 59.8492, 10.42399, 186795, ['Östra Vøyen, Asker', 'Vøyen, Asker']],
     ['hove-i-eide', 'Håve i Eide', 58.27161, 8.51779, 971091, ['Håve, Eide', 'Have, Eide', 'Hove, Eide']],
     ['hombor-i-eide', 'Hombor i Eide', 58.27858, 8.47107, 910968, ['Hombor, Eide']],
+    ['lindtveit-i-eide', 'Lindtveit i Eide', 58.28007, 8.45712, 850876, ['Lindtveit, Eide', 'Lindtveid, Eide', 'Lintved, Eide']],
+    ['florenes-i-vestre-moland', 'Flørenes i Vestre Moland', 58.24785, 8.41773, 121280, ['Flørenes, Vestre Moland', 'Flørenes, Lillesand']],
     ['bjoraa-i-evje', 'Bjorå i Evje', 58.54886, 7.80756, 304641, ['Bjorå, Evje', 'Bioraae, Evje']],
     ['lillesand', 'Lillesand', 58.24945, 8.37719, 485651, ['Lillesand, Vestre Moland']],
     ['froholt', 'Froholt i Lillesand', 58.32209, 8.32331, 546260, ['Froholt, Vestre Moland', 'Froholt, Vestre Moland,']],
@@ -461,7 +463,8 @@ window.SLAKT_MAP_PLACES = {
     ['vear', 'Vear i Røyken', 59.72044, 10.45122, 367778, ['Vear', 'Vear, Røyken']],
     ['auvi', 'Auvi', 59.73863, 10.37563, 549942, ['Auvi, Røyken']],
     ['hyggen', 'Hyggenstranda', 59.71658, 10.36838, 633846, ['Hygenstranden']],
-    ['bolstad', 'Bølstad', 59.73778, 10.33789, 329401],
+    ['bolstad', 'Bølstad', 59.73778, 10.33789, 329401, ['Bølstad, Røyken']],
+    ['rod-i-royken', 'Rød i Røyken', 59.76658, 10.42979, 672602, ['Rød, Røyken', 'Røed, Røyken', 'Røe, Røyken']],
     ['askestad', 'Askestad', 59.74496, 10.35553, 791993, ['Askestad, Røyken']],
     ['oslo', 'Oslo', 59.91273, 10.74609, 307915],
     ['baerum', 'Bærum', 59.89011, 10.52674, 207764, ['Sandvika']],
@@ -591,6 +594,7 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Flørenes, Vestre Moland och Håve, Eide': ['Flørenes, Vestre Moland', 'Håve, Eide'],
   'Eriksbyn och Åsane, Ör, Dalsland': ['Eriksbyn, Ör, Dalsland', 'Åsane, Ör, Dalsland'],
   'Tveter och Åspjøt, Svinndal': ['Tveter, Svinndal', 'Åspjøt, Svinndal'],
   'Rønnål och Årnesstua, Nes': ['Rønnål, Nes', 'Årnesstua, Nes'],
