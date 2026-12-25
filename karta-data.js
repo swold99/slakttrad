@@ -83,6 +83,8 @@ window.SLAKT_MAP_PLACES = {
     ['rannum-i-vastra-tunhem', 'Rånnum i Västra Tunhem', 58.35, 12.4, 2683206, ['Rånnum Olofsgården, Västra Tunhem', 'Rånnum Andersgården, Västra Tunhem', 'Rånnum Storegården, Västra Tunhem']],
     ['simonstorp-i-hallestad', 'Simonstorp i Hällestad', 58.8, 15.6, 2679121, ['Simonstorp, Hällestad']],
     ['snavlunda-socken', 'Snavlunda socken', 58.96348, 14.89939, 8132825, ['Snavlunda', 'Bölarna, Snavlunda']],
+    // Koordinater från Fornsök L1980:5862, GeoNames-länk till Karlslund.
+    ['snavlunda-hammare-i-ansta', 'Snavlunda hammare i Ånsta', 59.262245, 15.137809, 11837256, ['Snavlunda hammare, Ånsta']],
     ['sjogestad-socken', 'Sjögestad socken', 58.36365, 15.37793, 8126505, ['Sjögestad']],
     ['skarkind-socken', 'Skärkind socken', 58.47144, 16.0048, 8126509, ['Skärkind, Östergötlands län']],
     ['skogaholm-i-svennevad', 'Skogaholm i Svennevad', 59.01667, 15.25, 2677499, ['Skoga bruk, Svennevad']],
@@ -266,6 +268,8 @@ window.SLAKT_MAP_PLACES = {
     ['ostbjorke-i-norra-bjorke', 'Östbjörke i Norra Björke', 58.28333, 12.5, 2686021, ['Östbjörke, Norra Björke']],
     // Gårdsläget följer Sockipedia. GeoNames länkar till socknen.
     ['honsebo-i-norra-bjorke', 'Hönsebo i Norra Björke', 58.278603, 12.549582, 8126990, ['Hönsebo, Norra Björke']],
+    // Gårdsläge enligt Sockipedia, GeoNames-länk till Norra Björke socken.
+    ['vittene-i-norra-bjorke', 'Vittene i Norra Björke', 58.298170, 12.520573, 8126990, ['Vittene, Norra Björke', 'Hwijtene, Norra Björke']],
     // Hjälmsäters gårdsläge enligt TORA 24895. Hjälmsäterstorp låg under gården.
     ['hjalmsater-medelplana', 'Hjälmsäter i Medelplana', 58.5793, 13.3455, 2706272, ['Hjälmsäterstorp, Medelplana', 'Hjelmsäterstorp, Medelplana']],
     ['osterplana', 'Österplana', 58.56667, 13.41667, 2685809]
