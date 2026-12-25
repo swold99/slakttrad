@@ -212,7 +212,9 @@ window.SLAKT_MAP_PLACES = {
     ['bergsviken-pitea', 'Bergsviken i Piteå', 65.3, 21.38333, 606638, ['Bergsviken, Piteå landsförsamling']],
     ['rosvik-pitea', 'Rosvik i Piteå', 65.43333, 21.7, 603261, ['Rosvik, Piteå landsförsamling']],
     ['kortlanda-eda', 'Kortlanda i Eda', 59.83333, 12.28333, 2699572, ['Kortlanda, Eda', 'Kortlanda, Eda, Värmland']],
-    ['kungslena', 'Kungslena socken', 58.22752, 13.805, 8127865, ['Kungslena', 'Nedre Gravvagården, Kungslena']],
+    ['kungslena', 'Kungslena socken', 58.22752, 13.805, 8127865, ['Kungslena']],
+    // Gårdens nuvarande kartläge enligt Lantmäteriets ortnamn 4873708. GeoNames länkar till socknen.
+    ['kungslena-nedre-gravagarden', 'Nedre Gravagården i Kungslena', 58.22332, 13.83627, 8127865, ['Nedre Gravvagården, Kungslena', 'Nedre Gravagården, Kungslena']],
     ['larv', 'Larv', 58.19013, 13.12893, 2696908],
     ['levene', 'Levene socken', 58.33756, 12.91302, 8128512],
     ['lerot', 'Lerot i Eda', 59.83333, 12.35, 2696525, ['Lerot']],
