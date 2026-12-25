@@ -353,6 +353,7 @@ window.SLAKT_MAP_PLACES = {
     ['lademoen-i-trondheim', 'Lademoen i Trondheim', 63.43741, 10.42513, 785051, ['Lademoen, Strinda']],
     ['liverud-i-royken', 'Liverud i Røyken', 59.73604, 10.39739, 609966, ['Liverud', 'Liverud, Røyken']],
     ['lokoberg-i-valer', 'Lokoberg i Våler', 59.42283, 11.04345, 600350, ['Lokoberg, Våler']],
+    ['malme-i-fraena', 'Malme i Fræna', 62.80471, 7.21910, 194790, ['Malme, Fræna']],
     ['malmedalen-i-fraena', 'Malmedalen i Fræna', 62.79264, 7.2568, 133713, ['Malmedal, Fræna', 'Malmedal, Fræna,']],
     ['rosshol-i-vagoy', 'Røsshol i Vågøy', 62.79944, 7.22165, 558758, ['Røsshol, Vågøy', 'Refshol']],
     ['eikrem-i-aukra', 'Eikrem i Aukra', 62.8342, 6.9467, 679173, ['Eikrem, Aukra']],
