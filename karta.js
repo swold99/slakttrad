@@ -119,47 +119,87 @@ function birthCountryEstimate(person, events) {
   return archives.size === 1 ? [archives.values().next().value, 'archive'] : ['', 'unknown'];
 }
 
+// Samma ordning och mönster i täckningsstapeln, tabellhuvudet och landstaplarna.
+const evidenceTypes = {
+  birth: { label: 'Registrerad födelseplats', short: 'Registrerade' },
+  place: { label: 'Uppskattat från andra platser', short: 'Andra platser' },
+  archive: { label: 'Uppskattat från arkivlänkar', short: 'Arkivlänkar' },
+  unknown: { label: 'Okänt födelseland' }
+};
+const evidenceMark = type => `<span class="origin-mark origin-${type}" aria-hidden="true"></span>`;
+
+function evidenceBar(count, total) {
+  return `<span class="origin-bar" style="width:${count.total / total * 100}%" aria-hidden="true">${
+    Object.keys(evidenceTypes).filter(type => count[type])
+      .map(type => `<span class="origin-${type}" style="flex-grow:${count[type]}"></span>`).join('')}</span>`;
+}
+
 function renderBirthCountries(ancestors, confirmed, extra, esc) {
   const counts = new Map();
+  const emptyCount = () => ({ total: 0, birth: 0, place: 0, archive: 0, unknown: 0 });
+  const all = emptyCount();
   const citizenshipNotes = [];
-  let total = 0, assigned = 0;
   for (const person of ancestors) {
     if (person.private || person.living || person.unknown || !confirmed.has(person.id)) continue;
     const [country, evidence] = birthCountryEstimate(person, extra[person.id] || []);
-    if (!counts.has(country)) counts.set(country, { total: 0, birth: 0, place: 0, archive: 0, unknown: 0 });
-    const count = counts.get(country);
-    count[evidence]++;
-    count.total++;
-    total++;
-    if (country) assigned++;
+    if (!counts.has(country)) counts.set(country, emptyCount());
+    for (const count of [counts.get(country), all]) {
+      count[evidence]++;
+      count.total++;
+    }
     const citizenship = person.citizenship;
     const citizenshipCountry = countries[citizenship?.country];
     if (evidence === 'birth' && citizenshipCountry && citizenship.country !== country) {
       const source = person.sources.find(([title]) => title === citizenship.source);
-      if (source) citizenshipNotes.push(`<p class="atlas-citizenship">
-        <a href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
-        ${tr('föddes i {0}. En källa från {1} anger {2} som medborgarskapsland.', tr(countries[country]), citizenship.year, tr(citizenshipCountry))}
-        <a href="${esc(source[1])}" target="_blank" rel="noopener">${tr('Källa')}</a>
-      </p>`);
+      if (source) citizenshipNotes.push(`<li>
+        <a class="origin-person" href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
+        <dl>
+          <div><dt>${tr('Födelseland')}</dt><dd>${tr(countries[country])}</dd></div>
+          <div><dt>${tr('Medborgarskap {0}', citizenship.year)}</dt><dd>${tr(citizenshipCountry)}</dd></div>
+        </dl>
+        <a class="origin-source" href="${esc(source[1])}" target="_blank" rel="noopener">${tr('Källa från {0}', citizenship.year)}</a>
+      </li>`);
     }
   }
+  const { total } = all;
+  const assigned = total - all.unknown;
   const percent = new Intl.NumberFormat(language.lang, { style: 'percent', maximumFractionDigits: 1 });
   const items = [...counts].sort(([a, x], [b, y]) => Number(!a) - Number(!b) || y.total - x.total);
+  const estimates = ['birth', 'place', 'archive'];
+  // Rollerna behåller tabellens betydelse när raderna staplas på smala skärmar.
   return `<section class="atlas-origins" aria-labelledby="map-origins-title">
     <h2 id="map-origins-title">${tr('Anornas födelseländer')}</h2>
-    ${total ? `<p><strong>${tr('Födelseland registrerat eller uppskattat för {0} av {1} anor ({2}).', assigned, total, percent.format(assigned / total))}</strong></p>
-      <ul>${items.map(([country, count]) => `<li>
-        <span>${tr(countries[country] || 'Okänt land')}</span>
-        <b>${percent.format(count.total / total)}</b>
-        <span class="atlas-origin-track" aria-hidden="true"><span style="width:${count.total / total * 100}%"></span></span>
-        <small>${count.total} ${count.total === 1 ? tr('ana') : tr('anor')}</small>
-        ${count.birth ? `<small>${tr('{0} med registrerad födelseplats', count.birth)}</small>` : ''}
-        ${count.place ? `<small>${tr('{0} uppskattade från andra platser', count.place)}</small>` : ''}
-        ${count.archive ? `<small>${tr('{0} uppskattade från arkivlänkar', count.archive)}</small>` : ''}
-      </li>`).join('')}</ul>
+    ${total ? `<p class="origin-lead">${tr('Födelseland registrerat eller uppskattat för {0} av {1} anor ({2}).', assigned, total, percent.format(assigned / total))}</p>
+      <div class="origin-coverage">
+        ${evidenceBar(all, total)}
+        <dl>${Object.entries(evidenceTypes).map(([type, { label }]) => `<div>
+          <dt>${evidenceMark(type)}${tr(label)}</dt>
+          <dd><b>${all[type]}</b> <span>${percent.format(all[type] / total)}</span></dd>
+        </div>`).join('')}</dl>
+      </div>
+      <table class="origin-table" role="table">
+        <caption>${tr('Fördelning per land')}</caption>
+        <thead role="rowgroup"><tr role="row">
+          <th role="columnheader" scope="col">${tr('Land')}</th>
+          <th role="columnheader" scope="col">${tr('Andel av alla anor')}</th>
+          <th role="columnheader" scope="col">${tr('Antal anor')}</th>
+          ${estimates.map(type => `<th role="columnheader" scope="col">${evidenceMark(type)}${tr(evidenceTypes[type].label)}</th>`).join('')}
+        </tr></thead>
+        <tbody role="rowgroup">${items.map(([country, count]) => `<tr role="row">
+          <th role="rowheader" scope="row">${tr(countries[country] || 'Okänt land')}</th>
+          <td role="cell" class="origin-share"><span class="origin-track">${evidenceBar(count, total)}</span><b>${percent.format(count.total / total)}</b></td>
+          <td role="cell" class="origin-total">${count.total} <span class="origin-unit" aria-hidden="true">${count.total === 1 ? tr('ana') : tr('anor')}</span></td>
+          ${country ? estimates.map(type => `<td role="cell" class="origin-count${count[type] ? '' : ' is-zero'}">${evidenceMark(type)}${count[type]} <span class="origin-unit" aria-hidden="true">${tr(evidenceTypes[type].short)}</span></td>`).join('')
+            : `<td role="cell" class="origin-reason" colspan="${estimates.length}" aria-colspan="${estimates.length}">${tr('Uppgifterna räcker inte för att ange ett land.')}</td>`}
+        </tr>`).join('')}</tbody>
+      </table>
       <p>${tr('Varje känd avliden ana med en säker släktlinje räknas en gång. Länderna följer dagens gränser. Översikten gäller alla år.')}</p>`
       : `<p>${tr('Det finns inga kända avlidna anor med en säker släktlinje.')}</p>`}
-    ${citizenshipNotes.join('')}
+    ${citizenshipNotes.length ? `<div class="origin-citizenship">
+      <h3>${tr('Dokumenterat medborgarskap')}</h3>
+      <p>${tr('Visas när en källa anger ett annat land än födelselandet. Medborgarskapet påverkar inte siffrorna ovan.')}</p>
+      <ul>${citizenshipNotes.join('')}</ul>
+    </div>` : ''}
   </section>`;
 }
 

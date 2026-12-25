@@ -652,22 +652,97 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 .atlas-event-list .atlas-uncertain { color: #854702; }
 .atlas-place-source { margin: .2rem .65rem 0; padding: .65rem .35rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
 .atlas-empty { padding: .2rem 1rem; color: var(--muted); }
-.atlas-origins { margin-top: .85rem; padding: 1rem; }
-.atlas-origins h2 { margin: 0; font: 600 1.4rem/1.1 var(--serif); }
-.atlas-origins p { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; }
-.atlas-origins ul {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .55rem;
-  list-style: none; margin: .8rem 0; padding: 0;
+.atlas-origins { container-type: inline-size; margin-top: .85rem; font-variant-numeric: tabular-nums; }
+.atlas-origins > * { margin-inline: 1rem; }
+.atlas-origins h2 { margin-block: 1rem 0; font: 600 1.4rem/1.1 var(--serif); }
+.atlas-origins p { margin-block: .4rem 1rem; max-width: 75ch; color: var(--muted); font-size: .82rem; }
+.atlas-origins .origin-lead { color: var(--ink); font-size: .95rem; }
+.atlas-origins dl, .atlas-origins dd { margin: 0; }
+
+/* Mer ifyllt mönster betyder säkrare underlag. Mönstren fungerar utan färgseende. */
+.origin-birth, .origin-place, .origin-archive, .origin-unknown {
+  border: 1px solid #344c43; forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
-.atlas-origins li {
-  display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; gap: .25rem .4rem;
-  padding: .55rem .65rem; background: #fbf8f0; border: 1px solid var(--line); border-radius: 6px;
-  font-size: .82rem; font-variant-numeric: tabular-nums;
+.origin-birth { background: #344c43; }
+.origin-place { background: repeating-linear-gradient(135deg, #5f8370 0 2px, #dce8de 2px 5px); }
+.origin-archive { background: radial-gradient(circle, #5f8370 1px, transparent 1.3px) 0 0 / 5px 5px #fffdf8; }
+.origin-unknown { background: #fffdf8; border: 1px dashed #857c70; }
+.origin-mark { flex: none; display: inline-block; width: .95rem; height: .95rem; border-radius: 3px; }
+.origin-bar { display: flex; gap: 2px; min-width: 4px; height: 100%; }
+.origin-bar > span { flex: 0 1 0; min-width: 4px; border-radius: 2px; }
+
+.origin-coverage > .origin-bar { height: 1.6rem; }
+.origin-coverage dl { display: grid; gap: .3rem 1rem; margin-top: .6rem; }
+.origin-coverage dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0 .6rem; }
+.origin-coverage dt { display: flex; align-items: center; gap: .4rem; font-size: .82rem; }
+.origin-coverage dd { white-space: nowrap; }
+.origin-coverage dd span { color: var(--muted); font-size: .82rem; }
+
+/* Grundläget är staplat. Tabellen får kolumner när panelen är bred nog. */
+.origin-table { display: block; margin-block: 1.4rem 0; font-size: .88rem; }
+.origin-table caption { display: block; padding-bottom: .5rem; font: 600 1.1rem/1.2 var(--serif); text-align: left; }
+.origin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.origin-table tbody { display: block; }
+.origin-table tbody tr {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem .5rem;
+  padding-block: .65rem; border-top: 1px solid var(--line);
 }
-.atlas-origins small { grid-column: 1 / -1; color: var(--muted); }
-.atlas-origins .atlas-citizenship { margin-top: .7rem; }
-.atlas-origin-track { grid-column: 1 / -1; height: .3rem; background: #e1e9e2; border-radius: 99px; }
-.atlas-origin-track span { display: block; height: 100%; background: #557362; border-radius: inherit; }
+.origin-table th, .origin-table td { padding: 0; text-align: left; }
+.origin-table tbody th { grid-column: 1 / 3; font: 600 1.1rem/1.3 var(--serif); }
+.origin-table .origin-total { grid-area: 1 / 3; text-align: right; white-space: nowrap; }
+.origin-share { grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem; }
+.origin-share b { min-width: 3.6rem; text-align: right; white-space: nowrap; }
+.origin-track { flex: 1; min-width: 0; height: 1rem; background: #eee8dc; border-radius: 2px; }
+.origin-count .origin-mark { margin-right: .35rem; vertical-align: -.12rem; }
+.origin-count .origin-unit { display: block; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.origin-count.is-zero { color: var(--muted); }
+.origin-count.is-zero .origin-mark { opacity: .4; }
+.origin-reason { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; }
+
+.atlas-origins > .origin-citizenship { margin: 0; padding: .9rem 1rem; background: var(--fam-soft); border-top: 1px solid var(--line-2); }
+.origin-citizenship h3 { margin: 0; font: 600 1.1rem/1.2 var(--serif); }
+.atlas-origins .origin-citizenship p { margin-block: .3rem 0; color: #5c5247; }
+.origin-citizenship ul { list-style: none; margin: 0; padding: 0; }
+.origin-citizenship li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.6rem; padding-top: .7rem; }
+.origin-citizenship li + li { margin-top: .7rem; border-top: 1px solid var(--line-2); }
+.origin-citizenship dl { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; }
+.origin-citizenship dt { color: #5c5247; font-size: .78rem; }
+.origin-citizenship dd { font-weight: 650; }
+.origin-person { font: 600 1.1rem/1.3 var(--serif); }
+.origin-source { font-size: .82rem; }
+
+@container (max-width: 17rem) {
+  .origin-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+  .origin-count { grid-column: 1 / -1; }
+  .origin-count .origin-unit { display: inline; }
+}
+@container (min-width: 28rem) {
+  .origin-coverage dl { grid-template-columns: repeat(2, 1fr); }
+  .origin-coverage dl > div { display: block; }
+}
+@container (min-width: 40rem) {
+  .origin-coverage dl { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .origin-table { display: table; width: calc(100% - 2rem); border-collapse: collapse; }
+  .origin-table caption { display: table-caption; }
+  .origin-table thead { display: table-header-group; position: static; clip-path: none; }
+  .origin-table tbody { display: table-row-group; }
+  .origin-table tbody tr { display: table-row; }
+  .origin-table th, .origin-table td, .origin-table tbody th { padding: .55rem 0 .55rem 1rem; vertical-align: middle; }
+  .origin-table th:first-child { padding-left: 0; white-space: nowrap; }
+  .origin-table thead th { padding-top: 0; vertical-align: bottom; color: var(--muted); font-size: .76rem; font-weight: 600; line-height: 1.3; }
+  .origin-table thead th:nth-child(2) { width: 45%; }
+  .origin-table thead th:nth-child(n + 3), .origin-table .origin-count { text-align: right; }
+  .origin-table thead .origin-mark { display: block; margin: 0 0 .3rem auto; }
+  .origin-table td.origin-share { display: table-cell; }
+  .origin-share .origin-track { display: inline-block; width: calc(100% - 4.4rem); vertical-align: middle; }
+  .origin-share b { display: inline-block; width: 4.4rem; }
+  .origin-table .origin-unit, .origin-count .origin-mark { display: none; }
+  .origin-table .origin-reason { text-align: right; }
+}
+@media (forced-colors: active) {
+  .origin-birth, .origin-place, .origin-archive, .origin-unknown { border-color: CanvasText; }
+  .origin-unknown { background: Canvas; }
+}
 .atlas-note { margin-top: .8rem; color: var(--muted); font-size: .78rem; }
 .atlas-note p { max-width: 95ch; margin-block: .35rem; }
 
