@@ -238,10 +238,11 @@ window.SLAKT_MAP_PLACES = {
     ['lilla-kallstorp-tengene', 'Lilla Källstorp i Tengene', 58.304412, 12.691123, 2702316, ['Lilla Källstorp, Tengene']],
     ['tornsater-osterplana', 'Törnsäter i Österplana', 58.58333, 13.43333, 2668133, ['Sven Eriksgården, Törnsäter, Österplana', 'Törnsäter, Österplana']],
     ['trokorna', 'Trökörna kyrka', 58.28333, 12.63333, 2667353, ['Trökörna, Skaraborgs län', 'Qvinnebacken, Trökörna']],
-    ['vartofta-gard', 'Vartofta säteri', 58.08287, 13.67160, 2664776],
+    // Tången och Enetången hörde till Vartofta. Torpens exakta lägen är okända.
+    ['vartofta-gard', 'Vartofta säteri', 58.08287, 13.67160, 2664776, ['Tången, Vartofta-Åsaka', 'Stora Enetången, Vartofta-Åsaka']],
     // Gårdsläget följer Svenska ortnamn. GeoNames-länken går till Vartofta-Åsaka socken.
     ['svennagarden-vartofta', 'Svennagården i Vartofta-Åsaka', 58.06835, 13.68609, 8127159],
-    ['vartofta-asaka', 'Vartofta-Åsaka kyrka', 58.06667, 13.66667, 2664774, ['Vartofta-Åsaka', 'Dreven, Vartofta-Åsaka', 'Tången, Vartofta-Åsaka', 'Under Prästegården, Vartofta-Åsaka']],
+    ['vartofta-asaka', 'Vartofta-Åsaka kyrka', 58.06667, 13.66667, 2664774, ['Vartofta-Åsaka', 'Dreven, Vartofta-Åsaka', 'Under Prästegården, Vartofta-Åsaka']],
     ['vase', 'Väse', 59.38249, 13.85093, 2664704, ['Väse, Värmlands län', 'Solberg, Väse', 'Solberg, Väse, Värmlands län']],
     ['vane-asaka', 'Väne-Åsaka socken', 58.2276, 12.43208, 8127024, ['Väne-Åsaka, Älvsborgs län']],
     ['vasterlosa', 'Västerlösa socken', 58.41979, 15.33645, 8126526, ['Västerlösa, Östergötlands län', 'Berget under Lycke, Västerlösa']],
