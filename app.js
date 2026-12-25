@@ -630,7 +630,8 @@ function viewPerson(id) {
   }
 
   // partner, syskon, barn
-  const relatedStories = SRC.stories.filter(s => s.id && s.people[0] === id);
+  const relatedStories = SRC.stories.filter(s => s.id &&
+    (s.people[0] === id || (p.highlight && s.people.includes(id))));
   const photos = personPhotos.filter(photo => photo.people.includes(id));
   const partners = p.partners.filter(x => !P[x].unknown);
   const siblings = siblingsOf(p);

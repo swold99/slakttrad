@@ -9,7 +9,7 @@ const places = Object.entries(window.SLAKT_MAP_PLACES).flatMap(([country, rows])
   rows.map(([id, name, lat, lon, registryId, aliases = []]) =>
     ({ id, name, country, registryId, aliases, ...project(lon, lat) })));
 const byId = new Map(places.map(place => [place.id, place]));
-const countries = { s: 'Sverige', n: 'Norge', d: 'Danmark', fi: 'Finland', x: 'Tyskland' };
+const countries = { s: 'Sverige', n: 'Norge', d: 'Danmark', fi: 'Finland', x: 'Tyskland', us: 'USA' };
 const FATHER = 1, MOTHER = 2, BOTH = FATHER | MOTHER;
 const branches = {
   [FATHER]: { style: 'atlas-father', label: 'Pappas sida' },
@@ -27,12 +27,14 @@ const regions = {
   all: 'Hela kartan',
   west: 'Västergötland',
   oslo: 'Oslofjorden',
-  more: 'Møre og Romsdal'
+  more: 'Møre og Romsdal',
+  usa: 'USA'
 };
 const bounds = {
   west: [12.4, 57.65, 14, 58.6],
   oslo: [9.5, 59.35, 11.55, 60.15],
-  more: [5.9, 62.35, 7.5, 62.95]
+  more: [5.9, 62.35, 7.5, 62.95],
+  usa: [-119, 27, -72.5, 42]
 };
 const geography = window.SLAKT_MAP_GEOMETRY;
 const state = { viewerId: null, period: 'all', region: 'all', selected: null, group: null, manual: null, relatives: false };
@@ -285,13 +287,17 @@ function mount(root, { ancestors, relatives, commonAncestor, relationTo, confirm
     row.branch = (Object.hasOwn(fatherAncestors, line) ? FATHER : 0) |
       (Object.hasOwn(motherAncestors, line) ? MOTHER : 0);
   }
-  let events, unmapped, allPlaces, extent;
+  let events, unmapped, allPlaces, extent, hasUSA;
   function load() {
     const shown = state.relatives ? rows : ancestorRows;
     events = shown.filter(row => row.place);
     unmapped = shown.filter(row => !row.place);
     allPlaces = groupPlaces(events);
     extent = limits(allPlaces.length ? allPlaces : [project(15, 62)]);
+    hasUSA = allPlaces.some(place => place.country === 'us');
+    if (!hasUSA && (state.region === 'usa' || state.manual?.x < project(-60, 0).x)) {
+      Object.assign(state, { region: 'all', manual: null });
+    }
   }
   load();
   root.innerHTML = `
@@ -388,16 +394,21 @@ function mount(root, { ancestors, relatives, commonAncestor, relationTo, confirm
     find('.atlas-geography').setAttribute('transform', `translate(${offsetX} ${offsetY}) scale(${scale})`);
     pan.classList.toggle('is-zoomed', Boolean(region || state.manual));
     for (const button of root.querySelectorAll('[data-map-region]')) {
+      if (button.dataset.mapRegion === 'usa') button.hidden = !hasUSA;
       button.setAttribute('aria-pressed', String(button.dataset.mapRegion === state.region));
     }
 
-    const gridStep = scale < 1 ? 2 : scale < 4 ? 1 : .25;
+    const gridStep = scale < .35 ? 10 : scale < 1 ? 2 : scale < 4 ? 1 : .25;
+    const west = Math.max(-180, 12 - offsetX / (50 * scale));
+    const east = Math.min(180, 12 + (width - offsetX) / (50 * scale));
+    const south = Math.max(-90, 70 - (height - offsetY) / (100 * scale));
+    const north = Math.min(90, 70 + offsetY / (100 * scale));
     const grid = [];
-    for (let lat = 52; lat <= 72; lat += gridStep) {
+    for (let lat = Math.ceil(south / gridStep) * gridStep; lat <= north; lat += gridStep) {
       const { top } = screen(project(12, lat));
       if (top > 0 && top < height) grid.push(`M0,${top}H${width}`);
     }
-    for (let lon = -6; lon <= 34; lon += gridStep) {
+    for (let lon = Math.ceil(west / gridStep) * gridStep; lon <= east; lon += gridStep) {
       const { left } = screen(project(lon, 60));
       if (left > 0 && left < width) grid.push(`M${left},0V${height}`);
     }
@@ -436,13 +447,13 @@ function mount(root, { ancestors, relatives, commonAncestor, relationTo, confirm
     }).join('');
     if (focused) pins.querySelector(`[data-map-marker-key="${focused}"]`)?.focus({ preventScroll: true });
 
-    const labels = [['NORGE', 9.4, 63.8], ['SVERIGE', 17.4, 61.6], ['FINLAND', 25.8, 65.3], ['DANMARK', 9.2, 56.15],
+    const labels = [['NORGE', 9.4, 63.8], ['SVERIGE', 17.4, 61.6], ['FINLAND', 25.8, 65.3], ['DANMARK', 9.2, 56.15], ['USA', -96, 38],
       [tr('Nordsjön'), 4.1, 58.7], [tr('Bottenviken'), 22.2, 64.35], ['Vänern', 13.23, 58.85], ['Oslofjorden', 10.59, 59.49]];
     find('.atlas-labels').innerHTML = labels.map(([label, lon, lat], index) => {
       const { left, top } = screen(project(lon, lat));
       const half = label.length * 5.7;
       if (!fits([left - half, top - 10, left + half, top + 7])) return '';
-      return `<text class="${index >= 4 ? 'atlas-water-label' : ''}" x="${left}" y="${top}">${label}</text>`;
+      return `<text class="${index >= 5 ? 'atlas-water-label' : ''}" x="${left}" y="${top}">${label}</text>`;
     }).join('');
     const bar = scaleBar(scale, y);
     find('.atlas-scale').innerHTML = `<span style="width:${bar.width}px"></span>${bar.label}`;
