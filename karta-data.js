@@ -137,7 +137,7 @@ window.SLAKT_MAP_PLACES = {
     // Gårdsläget från Riksarkivets TORA 8062. GeoNames länkar till byn.
     ['vintorp-borstig', 'Övergården i Vintorp, Börstig', 58.0226, 13.5108, 2662760, ['Vintorp, Börstig', 'Övergården, Vintorp, Börstig']],
     ['oja-vid-asle', 'Öja vid Åsle', 58.25, 13.68333, 2687328, ['Öja, Arvid Svensgården', 'Öja']],
-    ['onum-socken', 'Önum socken', 58.24357, 13.00223, 8127193, ['Onum', 'Önum']],
+    ['onum-socken', 'Önum socken', 58.24357, 13.00223, 8127193, ['Onum', 'Önum', 'Stommen, Önum', 'Torpet, Önum']],
     ['radene-socken', 'Rådene socken', 58.33314, 13.77582, 8127835, ['Rännagården, Rådene']],
     ['rudberga-i-sarestad', 'Rudberga i Särestad', 58.38333, 12.71667, 2681302, ['Rudberga, Särestad']],
     ['siene-socken', 'Siene socken', 57.99186, 12.77139, 8127003, ['Vårgårda Västergård, Siene', 'Stora Svenstorp', 'Stora Svenstorp, Siene', 'Vårgårda, Siene']],
@@ -154,7 +154,7 @@ window.SLAKT_MAP_PLACES = {
     ['utvangstorp-socken', 'Utvängstorp socken', 58.01693, 13.9006, 8127188, ['Tavelhult, Utvängstorp', 'Tavelhult i Utvängstorp', 'Tavelhult, Utvängstorp (Sandhems pastorat)']],
     ['tiarp', 'Tiarp', 58.2, 13.71667, 2669142, ['Tiarp, Bredegården', 'Tiarp, Bredegården Flittorp', 'Tiarp, Stora Skattegården', 'Stora Skattegården, Tiarp', 'Tiarp, Nohlgården Thörestorp', 'Tiarp, Skattegården', 'Tiarp, Stommen', 'Tiarp, Kullagården Thörestorp', 'Tiarp, Skattegården Flittorp', 'Tiarp, Nolgården Thörestorp', 'Tiarp, Lilla Skattegården', 'Tiarp, Stugan', 'Tiarp, Nolgården', 'Törestorps Kullagård, Tiarp', 'Stommen, Tiarp', 'Hofmansgården, Flittorp, Tiarp']],
     ['asle', 'Åsle', 58.18333, 13.68333, 2724710, ['Åsled', 'Åsle, Korsgården', 'Korsgården, Åsle', 'Åsle, Nya Åsled', 'Nya Åsled', 'Åsle, Bångegården', 'Åsled, Liljegården', 'Liljegården, Åsle', 'Åsled, Sörgården Svarttorp', 'Sörgården, Svarttorp', 'Åsle, Östgötagården', 'Åsle, Lilla Skattegården', 'Åsle, Arvidsgården Flittorp', 'Hofmansgården, Åsle', 'Lilla Kållan, Åsle', 'Åsle, Åsen under Nya Åsled', 'Åsle, Liljegården', 'Åsle, Sörgården Svarttorp', 'Bångegården, Åsle', 'Klövagården, Åsle', 'Svensholmen, Åsle', 'Sörgården, Svarttorp, Åsle', 'Jeansgården, Åsle', 'Lilla Skattegården, Åsle', 'Lilla Hallan, Åsle', 'Svarttorps säteri, Åsle', 'Kaggagården, Åsle', 'Karsgården, Åsle']],
-    ['vara', 'Vara', 58.26234, 12.95413, 2665018, ['Vara, Skaraborgs län', 'Frostagården, Vara', 'Elisgården och Frostagården, Vara', 'Tomten, Vara', 'Håka Månsgården, Vara', 'Elisgården, Vara', 'Västergården, Vara', 'Elisgården (Frostagården), Vara', 'Håkan Månsgården, Vara', 'Bengt Månsgården, Nedervara, Vara']],
+    ['vara', 'Vara', 58.26234, 12.95413, 2665018, ['Vara, Skaraborgs län', 'Frostagården, Vara', 'Elisgården och Frostagården, Vara', 'Tomten, Vara', 'Håka Månsgården, Vara', 'Elisgården, Vara', 'Västergården, Vara', 'Elisgården (Frostagården), Vara', 'Håkan Månsgården, Vara', 'Bengt Månsgården, Nedervara, Vara', 'Torstensgården, Vara']],
     ['ryda', 'Ryda', 58.28545, 12.88404, 2680980, ['Ryda, Skaraborgs län', 'Lilla Attorp, Ryda', 'Storegården, Ryda', 'Halvås, Skaraborgs län', 'Storegården, Halvås', 'Åsen Kronogården, Halvås', 'Åsen Måns Tubbegården, Ryda', 'Måns Olofsgården, Ryda']],
     ['erska', 'Erska', 58.11667, 12.51667, 2716009, ['Erska, Älvsborgs län']],
     ['malma', 'Malma socken', 58.24797, 12.77277, 8128316, ['Malma, Skaraborgs län', 'Malma', 'Gerboda, Malma']],
