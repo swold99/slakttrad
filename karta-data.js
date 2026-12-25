@@ -505,6 +505,8 @@ window.SLAKT_MAP_PLACES = {
     ['hagestad', 'Hagestad i Birkenes', 58.36151, 8.24961, 243343, ['Hagestad, Birkenes', 'Hagestad, Birkenes,']],
     ['hjelvika-vestnes', 'Hjelvika i Vestnes', 62.60906, 7.23398, 146820, ['Hjelvika, Veøy', 'Hjelvika']],
     ['holte-birkenes', 'Holte i Birkenes', 58.36022, 8.26807, 971385, ['Holte, Håbesland, Birkenes']],
+    ['risla-i-birkenes', 'Rislå i Birkenes', 58.42388, 8.29829, 303387, ['Rislå, Birkenes', 'Riisløf', 'Risløw']],
+    ['leikarnes-i-vestnes', 'Leikarnes i Vestnes', 62.62433, 7.14957, 482989, ['Leikarnes, Vestnes', 'Leikenæs']],
     ['pramsnes-i-birkenes', 'Pråmsnes i Birkenes', 58.36447, 8.25406, 304348, ['Pråmsnes, Birkenes', 'Praamsnæs']],
     ['rugsland-i-birkenes', 'Rugsland i Birkenes', 58.28949, 8.17625, 121317, ['Rugsland, Birkenes', 'Tønnesøe under Rugsland, Birkenes']],
     ['holum', 'Holum kyrka', 58.09808, 7.51473, 838, ['Holum', 'Holum enligt folkräkningen', 'Lie, Holum']],
