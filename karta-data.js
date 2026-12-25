@@ -306,6 +306,7 @@ window.SLAKT_MAP_PLACES = {
     ['rotnes-i-nes', 'Rotnes i Nes', 60.12893, 11.44767, 5084, ['Nedre Røtnes, Nes']],
     ['nordre-mannerud-i-nes', 'Nordre Mannerud i Fenstad', 60.26643, 11.33536, 359912, ['Nordre Mannerud under Ile, Fenstad, Nes']],
     ['hovin-i-fenstad', 'Hovin i Fenstad', 60.22939, 11.36112, 187293, ['Hovin, Fenstad, Nes']],
+    ['nedre-holter-i-nes', 'Nedre Holter i Nes', 60.19871, 11.39449, 541774, ['Nedre Holter, Fenstad, Nes']],
     ['brustad-i-nes', 'Brustad i Nes', 60.17461, 11.40824, 126230, ['Brustad, Nes']],
     ['arnestad-i-nes', 'Arnestad i Nes', 60.17223, 11.42516, 479090, ['Arnestad, Nes']],
     ['hagset-pa-otroya', 'Hagset på Otrøya', 62.69626, 6.88125, 375034, ['Hagset, Otrøya']],
