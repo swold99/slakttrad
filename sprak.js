@@ -398,6 +398,28 @@ const bokmal = Object.freeze({
   "Familjeutgåva": "Familieutgave",
   "Publik utgåva": "Offentlig utgave",
 
+  // Sidogrenar
+  "{0} till {1}": "{0} til {1}",
+  "kusin": "søskenbarn",
+  "syssling": "tremenning",
+  "fyrmänning": "firmenning",
+  "femmänning": "femmenning",
+  "sexmänning": "seksmenning",
+  "Gemensam ana": "Felles ane",
+  "Gemensamma anor": "Felles aner",
+  "Rak linje": "Rett linje",
+  "Sidogren": "Sidegren",
+  "Den raka linjen fortsätter": "Den rette linjen fortsetter",
+  "Släktingar med en historia": "Slektninger med en historie",
+  "Visa fler ({0})": "Vis flere ({0})",
+  "Alla syskon och sidogrenar ({0})": "Alle søsken og sidegrener ({0})",
+  "Visa berättelser om": "Vis fortellinger om",
+  "Raka anor": "Direkte aner",
+  "Släktingar": "Slektninger",
+  "Inga berättelser passar det här urvalet.": "Ingen fortellinger passer til dette utvalget.",
+  "Visa sidogrenar": "Vis sidegrener",
+  "Bara sidogrenar": "Bare sidegrener",
+
   // Familjeutgåva
   "Privat familjeutgåva.": "Privat familieutgave.",
   "Innehåller namn på levande personer – dela bara inom familjen.": "Inneholder navn på nålevende personer. Del bare med familien.",

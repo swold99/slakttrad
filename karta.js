@@ -35,7 +35,7 @@ const bounds = {
   more: [5.9, 62.35, 7.5, 62.95]
 };
 const geography = window.SLAKT_MAP_GEOMETRY;
-const state = { viewerId: null, period: 'all', region: 'all', selected: null, group: null, manual: null };
+const state = { viewerId: null, period: 'all', region: 'all', selected: null, group: null, manual: null, relatives: false };
 
 function project(lon, lat) {
   return { x: (lon - 12) * 50, y: (70 - lat) * 100 };
@@ -266,28 +266,34 @@ function scaleBar(scale, y) {
   return { width: length / km, label: length < 1 ? `${Math.round(length * 1000)} m` : `${length} km` };
 }
 
-function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, esc, extra, id, personal }) {
+function mount(root, { ancestors, relatives, commonAncestor, relationTo, confirmed, fatherAncestors, motherAncestors, esc, extra, id, personal }) {
   if (state.viewerId !== id) {
-    Object.assign(state, { viewerId: id, period: 'all', region: 'all', selected: null, group: null, manual: null });
+    Object.assign(state, { viewerId: id, period: 'all', region: 'all', selected: null, group: null, manual: null, relatives: false });
   }
-  const rows = collectEvents(ancestors, extra);
+  const ancestorRows = collectEvents(ancestors, extra);
+  const relativeRows = collectEvents(relatives, extra);
+  for (const row of relativeRows) row.relative = true;
+  const rows = [...ancestorRows, ...relativeRows];
   const title = personal ? tr('Karta över dina anor') : tr('Karta över Simons anor');
   const birthCountries = renderBirthCountries(ancestors, confirmed, extra, esc);
   if (!rows.length) {
     root.innerHTML = `<header class="page-head"><h1>${title}</h1></header><p>${tr('Inga platser finns registrerade ännu.')}</p>${birthCountries}`;
     return;
   }
-  const events = rows.filter(row => row.place);
-  for (const row of events) {
-    row.branch = (Object.hasOwn(fatherAncestors, row.person.id) ? FATHER : 0) |
-      (Object.hasOwn(motherAncestors, row.person.id) ? MOTHER : 0);
+  for (const row of rows) {
+    const line = row.relative ? commonAncestor(row.person.id) : row.person.id;
+    row.branch = (Object.hasOwn(fatherAncestors, line) ? FATHER : 0) |
+      (Object.hasOwn(motherAncestors, line) ? MOTHER : 0);
   }
-  const unmapped = rows.filter(row => !row.place);
-  const allPlaces = groupPlaces(events);
-  const extent = limits(allPlaces.length ? allPlaces : [project(15, 62)]);
-  const mappedBranches = combinedBranch(events);
-  const shownBranches = [FATHER, MOTHER, BOTH].filter(branch => (mappedBranches & branch) === branch);
-  if (events.some(row => row.branch === 0)) shownBranches.push(0);
+  let events, unmapped, allPlaces, extent;
+  function load() {
+    const shown = state.relatives ? rows : ancestorRows;
+    events = shown.filter(row => row.place);
+    unmapped = shown.filter(row => !row.place);
+    allPlaces = groupPlaces(events);
+    extent = limits(allPlaces.length ? allPlaces : [project(15, 62)]);
+  }
+  load();
   root.innerHTML = `
     <header class="page-head map-head">
       <h1>${title}</h1>
@@ -297,6 +303,7 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
       <section class="atlas" aria-label="${tr('Karta och tidslinje')}">
         <div class="atlas-toolbar" role="group" aria-label="Kartutsnitt">
           ${Object.entries(regions).map(([id, label]) => `<button type="button" data-map-region="${id}" aria-pressed="false">${tr(label)}</button>`).join('')}
+          ${relativeRows.length ? `<label class="atlas-relatives"><input type="checkbox" data-map-relatives${state.relatives ? ' checked' : ''}> ${tr('Visa sidogrenar')}</label>` : ''}
         </div>
         <div class="atlas-stage">
           <div class="atlas-pan" tabindex="0" role="group" aria-label="${tr('Karta. Använd piltangenterna för att flytta och plus eller minus för att zooma.')}">
@@ -316,9 +323,7 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
             <button type="button" data-map-zoom="out" aria-label="${tr('Zooma ut')}">−</button>
           </div>
           <div class="atlas-scale" aria-hidden="true"></div>
-          <div class="atlas-key"${shownBranches.length ? '' : ' hidden'}>
-            ${shownBranches.map(branch => `<span class="${branches[branch].style}">${tr(branches[branch].label)}</span>`).join('')}
-          </div>
+          <div class="atlas-key"></div>
         </div>
         <div class="atlas-time">
           <div class="atlas-time-head">
@@ -359,6 +364,15 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
   const records = find('.atlas-records');
   const detailsTitle = find('#map-details-title');
   let activePlaces = [], viewport, groups, drag;
+
+  function drawKey() {
+    const mapped = combinedBranch(events);
+    const shown = [FATHER, MOTHER, BOTH].filter(branch => (mapped & branch) === branch);
+    if (events.some(row => row.branch === 0)) shown.push(0);
+    key.hidden = !shown.length;
+    key.innerHTML = shown.map(branch => `<span class="${branches[branch].style}">${tr(branches[branch].label)}</span>`).join('') +
+      (events.some(row => row.relative) ? `<span class="atlas-key-relative">${tr('Bara sidogrenar')}</span>` : '');
+  }
 
   function drawMap() {
     const { clientWidth: width, clientHeight: height } = stage;
@@ -416,8 +430,9 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
       const events = cluster.flatMap(p => p.events);
       const count = uniquePeople(events);
       const branch = branches[combinedBranch(events)];
+      const onlyRelatives = events.every(row => row.relative);
       const description = `${count} ${count === 1 ? 'person' : 'personer'} på ${cluster.length} ${cluster.length === 1 ? tr('plats') : tr('platser')}`;
-      return `<button type="button" class="atlas-pin ${branch.style}" data-map-marker="${index}" data-map-marker-key="${place.id}" style="left:${left}px;top:${top}px" aria-label="${count} ${esc(label)}" aria-description="${description} · ${tr(branch.label)}" aria-pressed="${selected}"><span>${count}</span> ${placement ? `<span class="atlas-pin-label ${placement[1]}" aria-hidden="true">${esc(label)}</span>` : ''}</button>`;
+      return `<button type="button" class="atlas-pin ${branch.style}${onlyRelatives ? ' is-relative' : ''}" data-map-marker="${index}" data-map-marker-key="${place.id}" style="left:${left}px;top:${top}px" aria-label="${count} ${esc(label)}" aria-description="${description} · ${tr(branch.label)}${onlyRelatives ? ` · ${tr('Bara sidogrenar')}` : ''}" aria-pressed="${selected}"><span>${count}</span> ${placement ? `<span class="atlas-pin-label ${placement[1]}" aria-hidden="true">${esc(label)}</span>` : ''}</button>`;
     }).join('');
     if (focused) pins.querySelector(`[data-map-marker-key="${focused}"]`)?.focus({ preventScroll: true });
 
@@ -461,10 +476,11 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
     const norwegian = place.country === 'n';
     const geodata = norwegian ? `https://stadnamn.kartverket.no/fakta/${place.registryId}`
       : `https://www.geonames.org/${place.registryId}`;
-    records.innerHTML = `<ol class="atlas-event-list">${sorted.map(({ person, date, kind, detail, source, branch }) => `
+    records.innerHTML = `<ol class="atlas-event-list">${sorted.map(({ person, date, kind, detail, source, branch, relative }) => `
       <li class="${branches[branch].style}">
         <span class="atlas-event-date">${esc(date ?? tr('År saknas'))} <span>·</span> ${esc(tr(kind))} <span>·</span> ${tr(branches[branch].label)}</span>
         <a class="atlas-person" href="#/person/${encodeURIComponent(person.id)}">${esc(person.name)}</a>
+        ${relative ? `<small class="atlas-relation">${tr('Sidogren')} · ${esc(relationTo(person.id))}</small>` : ''}
         ${confirmed.has(person.id) ? '' : `<small class="atlas-uncertain">${tr('Osäker släktlänk')}</small>`}
         ${person.caution ? `<small class="atlas-uncertain">${tr('Osäker personuppgift')}</small>` : ''}
         ${detail ? `<small>${esc(detail)}</small>` : ''}
@@ -559,6 +575,14 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
     }
   };
 
+  find('[data-map-relatives]')?.addEventListener('change', e => {
+    state.relatives = e.target.checked;
+    load();
+    drawKey();
+    drawTimeline();
+    refresh();
+  });
+
   pan.addEventListener('keydown', e => {
     if (e.key === '+' || e.key === '=') zoom(1.65);
     else if (e.key === '-') zoom(1 / 1.65);
@@ -591,6 +615,7 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
 
   const resize = new ResizeObserver(drawMap);
   resize.observe(stage);
+  drawKey();
   drawTimeline();
   refresh();
   return () => {

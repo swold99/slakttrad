@@ -229,6 +229,36 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 .focus-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem 1.5rem; margin-top: 1.5rem; }
 .focus-side:empty { display: none; }
 .tier-side .tier-label { justify-content: flex-start; }
+/* sidogrenar */
+.ladder { margin: 1rem 0 1.6rem; max-width: 40rem; }
+.ladder p, .ladder h2, .ladder ol { margin: 0; padding: 0; }
+.lad-common { text-align: center; padding: .55rem .8rem; background: var(--fam-soft); border: 1px solid var(--line-2); border-radius: 12px; }
+.lad-common small, .ladder li small { display: block; color: var(--muted); font-size: .8rem; }
+.lad-common span { font: 600 1.08rem/1.3 var(--serif); }
+.lad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.ladder .lad-head { padding-top: .8rem; margin-bottom: -.4rem; text-align: center; color: var(--muted); font: 650 .8rem/1.2 var(--sans); }
+.lad-grid ol { display: contents; list-style: none; }
+.lad-grid li { position: relative; }
+.lad-trunk { grid-column: 1; }
+.lad-side { grid-column: 2; }
+.lad-grid li + li::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 1rem; border-left: 2px solid var(--line-2); }
+.lad-grid li.lad-trunk + li::before { border-color: var(--fam); }
+.lad-grid li.lad-side + li::before { border-left-style: dashed; }
+.lad-grid a { display: block; height: 100%; padding: .5rem .7rem; background: var(--card); border: 1px solid var(--line-2); border-radius: 10px; text-decoration: none; overflow-wrap: anywhere; }
+.lad-grid a:hover { background: #fffaf0; border-color: var(--muted); }
+.lad-grid b { font: 600 1rem/1.25 var(--serif); }
+.lad-trunk a { background: var(--fam-soft); border-color: var(--fam); }
+.lad-side a { border-style: dashed; }
+.lad-side.is-current a { border: 2px solid var(--ink); }
+.ladder .lad-rest { margin: .8rem 0 0; }
+.notable-list { list-style: none; margin: 0; padding: 0; }
+.notable-list li { padding: .6rem 0; border-top: 1px solid var(--line); }
+.notable-list p { margin: .15rem 0 0; font-size: .93rem; }
+.notable-name { font: 600 1.08rem/1.25 var(--serif); }
+.notable-list small { color: var(--muted); }
+.side-more summary { cursor: pointer; padding: .35rem 0; font-weight: 650; }
+.side-more > .sib-list { margin-top: .4rem; }
+.sib-list .sib-list { margin: .4rem 0 0 1rem; }
 .sib-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
 .sib-list a {
   display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; padding: .6rem .85rem; min-height: 2.9rem;
@@ -505,7 +535,7 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
 .story.side-s { border-top: 5px solid var(--s); }
 .story.side-n { border-top: 5px solid var(--n); }
 .story-side { margin-left: .4rem; padding: .05rem .5rem; border-radius: 99px; font-size: .7rem; letter-spacing: .04em; color: var(--side-ink); background: var(--side-soft); }
-.story-filter { margin: 0 0 1.2rem; }
+.story-filters { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: 0 0 1.2rem; }
 .story-filter .muted { font-weight: 500; }
 .seg button[aria-pressed="true"] .muted { color: #d9cfbf; }
 
@@ -568,6 +598,9 @@ dialog::backdrop { background: rgb(43 36 30 / .45); backdrop-filter: blur(2px); 
   font: 750 12px var(--sans); box-shadow: 0 0 0 1px var(--side), 0 2px 6px #273c3c45;
 }
 .atlas-pin:hover, .atlas-pin[aria-pressed="true"] { z-index: 1; box-shadow: 0 0 0 3px var(--side), 0 3px 8px #273c3c76; }
+.atlas-pin.is-relative { border-style: dashed; border-color: var(--side); background: var(--card); color: var(--side-ink); }
+.atlas-relatives { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; padding: .3rem .5rem; font-size: .85rem; cursor: pointer; }
+.atlas-key .atlas-key-relative::before { background: var(--card); border: 1px dashed var(--ink); }
 .atlas-pin-label {
   position: absolute; left: calc(100% + 6px); border-radius: 4px; padding: 2px 4px;
   color: #363b31; background: #fffdf3ed; font-size: 11px; white-space: nowrap; pointer-events: none;

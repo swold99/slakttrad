@@ -13,6 +13,13 @@ Ett källbelagt släktträd med historiska grenar i Sverige och Norge, publicera
 
 Ingen byggprocess. Ändra `data.js`, ladda om sidan.
 
+### Sidogrenar
+
+Släktingar som inte är raka anor visas från den ana de hör ihop med. Hela kedjan
+av `parents` till en gemensam ana måste finnas i `data.js`. En avliden släkting lyfts fram
+på anans sida om personen är med i en berättelse eller har fältet `highlight`,
+en källbelagd mening om vad som är intressant: `"highlight":"Grundade idrottsföreningen 1917."`.
+
 ## Personlig länk
 
 Lägg till `?jag=` för att sidan ska tilltala besökaren direkt, t.ex. `…/?jag=mormor`

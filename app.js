@@ -312,6 +312,80 @@ function pathBetween(from, to) {
   return path;
 }
 
+/* ---- sidogrenar: släktingar som inte är raka anor */
+
+const treeCache = new Map(), linkCache = new Map();
+// varje ana pekar på det barn som leder ner till a
+function upTree(a) {
+  if (treeCache.has(a)) return treeCache.get(a);
+  const tree = { [a]: null };
+  for (const q = [a]; q.length;) {
+    const id = q.shift();
+    for (const par of P[id].parents) if (!(par in tree) && !P[par].unknown) { tree[par] = id; q.push(par); }
+  }
+  treeCache.set(a, tree); return tree;
+}
+
+// Blodsband via närmaste gemensamma ana. trunk och side går från den anan och nedåt.
+// peer är personen i den raka linjen i samma generation som släktingen.
+function sideLink(id, a = anchor()) {
+  const key = a + '>' + id;
+  if (linkCache.has(key)) return linkCache.get(key);
+  let link = null;
+  const tree = upTree(a);
+  if (!(id in tree) && !(id in downs(a))) {
+    const prev = { [id]: null };
+    let common = null;
+    for (const q = [id]; q.length && !common;) {
+      const x = q.shift();
+      if (x in tree) { common = x; break; }
+      for (const par of P[x].parents) if (!(par in prev) && !P[par].unknown) { prev[par] = x; q.push(par); }
+    }
+    if (common) {
+      const chain = next => { const path = []; for (let x = common; x != null; x = next[x]) path.push(x); return path; };
+      const trunk = chain(tree), side = chain(prev);
+      const other = P[trunk[1]].parents.find(x => x !== common && !P[x].unknown && P[side[1]].parents.includes(x));
+      link = { common, other, trunk, side, peer: trunk[Math.min(side.length, trunk.length) - 1] };
+    }
+  }
+  linkCache.set(key, link);
+  return link;
+}
+
+const isTentative = (child, parent) => Boolean(P[child].tentative?.includes(parent));
+const COUSINS = ['kusin', 'syssling', 'fyrmänning', 'femmänning', 'sexmänning'];
+
+// "Kusin till Gabriel Wøien", eller tomt när det vanliga släktskapsordet är tydligare
+function peerRelation(id, link = sideLink(id)) {
+  if (!link || link.peer === anchor()) return '';
+  const depth = link.side.length - 1;
+  let word;
+  if (depth === 1) {
+    const complete = [id, link.peer].every(x => P[x].parents.length === 2 && P[x].parents.every(par => !P[par].unknown));
+    word = (complete && !isFullSibling(id, link.peer) ? 'halv' : '') + (P[id].sex === 'f' ? tr('syster') : 'bror');
+  } else word = COUSINS[depth - 2] && tr(COUSINS[depth - 2]);
+  return word ? cap(tr('{0} till {1}', word, displayName(P[link.peer]))) : '';
+}
+function sideRelation(id) {
+  const relation = peerRelation(id);
+  if (!relation) return relPhrase(id);
+  const { peer } = sideLink(id);
+  const role = P[peer].private ? '' : relPhrase(peer);
+  return role ? `${relation}, ${role.replace(/^Di(n|tt) /, match => match.toLowerCase())}` : relation;
+}
+
+const isPublicRelative = p => historic(p) && !p.living;
+const relatives = () => ALL.filter(p => isPublicRelative(p) && sideLink(p.id));
+
+// Släktingar med en berättelse eller en egen rad i data.js (highlight)
+function notableRelatives(peer) {
+  return relatives().filter(p => sideLink(p.id).peer === peer).flatMap(p => {
+    const story = SRC.stories.find(s => s.people[0] === p.id) || SRC.stories.find(s => s.people.includes(p.id));
+    const text = p.highlight || story?.title;
+    return text ? [{ id: p.id, text, story }] : [];
+  });
+}
+
 // vilka barn leder vidare ner mot betraktaren
 function leadsTo(id) {
   const a = anchor();
@@ -540,6 +614,10 @@ function viewPerson(id) {
     trail = `<nav class="trail" aria-label="${tr('Släktkedja')}"><span class="trail-label">${viewer?.id ? tr('Så hänger ni ihop') : tr('Från Simon')}:</span><ol data-full="${esc(JSON.stringify(path.map(trailItem)))}">${items.join('')}</ol></nav>`;
   }
 
+  const link = isPublicRelative(p) ? sideLink(id) : null;
+  if (link) trail = sideLadder(link);
+  const relation = link ? sideRelation(id) : relLine(p);
+
   // föräldrar
   const known = p.parents;
   let parents;
@@ -617,7 +695,7 @@ function viewPerson(id) {
 
     <div class="focus-row">
       <article class="focus side-${p.side || 'x'} st-${st}" ${vt(id)} aria-labelledby="focus-name">
-        ${relLine(p) ? `<p class="focus-rel">${esc(relLine(p))}</p>` : ''}
+        ${relation ? `<p class="focus-rel">${esc(relation)}</p>` : ''}
         <h1 id="focus-name" class="focus-name" tabindex="-1">${esc(displayName(p))}</h1>
         ${photos.length ? `<div class="profile-photos">${photos.map(storyPhoto).join('')}</div>` : ''}
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
@@ -636,7 +714,7 @@ function viewPerson(id) {
             <h2 class="tier-label" id="pt-h"><span>${partners.length > 1 ? tr('Partners') : partnerHeading(p, partners[0])}</span></h2>
             <div class="tier-cards">${partners.map(x => card(x)).join('')}</div>
           </section>` : ''}
-        ${siblings.length ? `
+        ${id in ups(a) ? sideBranches(p, siblings) : siblings.length ? `
           <section class="tier tier-side" aria-labelledby="sb-h">
             <h2 class="tier-label" id="sb-h"><span>${tr('Syskon')} <span class="muted">(${siblings.length})</span></span></h2>
             <ul class="sib-list">${siblings.map(s => `<li><a href="#/person/${s}" ${vt(s)}><span>${esc(displayName(P[s]))}</span><small>${esc(sibNote(p, P[s]))}</small></a></li>`).join('')}</ul>
@@ -647,6 +725,62 @@ function viewPerson(id) {
     ${childrenBlock}
   </div>`;
 }
+// rak linje till vänster, sidogren till höger, från den gemensamma anan
+function sideLadder({ common, other, trunk, side }) {
+  const paired = Math.min(trunk.length, side.length);
+  const item = (path, i, cls) => `<li class="${cls}${i === path.length - 1 && cls === 'lad-side' ? ' is-current' : ''}" style="grid-row:${i + 1}">
+    <a href="#/person/${path[i]}"${i === path.length - 1 && cls === 'lad-side' ? ' aria-current="page"' : ''}><b>${esc(trailName(path[i]))}</b>
+    <small>${esc([lifeShort(P[path[i]]), isTentative(path[i], path[i - 1]) ? tr('Sannolik släktlänk') : ''].filter(Boolean).join(' · '))}</small></a></li>`;
+  const rest = trunk.slice(paired);
+  return `<nav class="ladder" aria-label="${tr('Släktkedja')}">
+    <p class="lad-common"><small>${other ? tr('Gemensamma anor') : tr('Gemensam ana')}</small>
+      <span>${[common, other].filter(Boolean).map(x => `<a href="#/person/${x}">${esc(trailName(x))}</a>`).join(' & ')}</span></p>
+    <div class="lad-grid">
+      <h2 class="lad-head">${tr('Rak linje')}</h2><h2 class="lad-head">${tr('Sidogren')}</h2>
+      <ol role="list" aria-label="${tr('Rak linje')}">${trunk.slice(1, paired).map((_, i) => item(trunk, i + 1, 'lad-trunk')).join('')}</ol>
+      <ol role="list" aria-label="${tr('Sidogren')}">${side.slice(1).map((_, i) => item(side, i + 1, 'lad-side')).join('')}</ol>
+    </div>
+    ${rest.length ? `<div class="trail lad-rest"><span class="trail-label">${tr('Den raka linjen fortsätter')}:</span><ol>${rest.map(x => `<li><a href="#/person/${x}">${esc(trailName(x))}</a></li>`).join('')}</ol></div>` : ''}
+  </nav>`;
+}
+
+// på en rak anas sida: några utvalda släktingar, och alla syskon med ättlingar hopfällda
+function sideBranches(p, siblings) {
+  const notable = notableRelatives(p.id);
+  const entry = ({ id, text, story }) => `<li>
+    <a class="notable-name" href="#/person/${id}">${esc(displayName(P[id]))}</a> <small>· ${esc(peerWord(id).toLowerCase())}</small>
+    <p lang="sv">${story ? `<a href="#/berattelser/${esc(story.id || '')}">${esc(text)}</a>` : esc(text)}</p></li>`;
+  const seen = new Set();
+  const rows = (id, level) => {
+    if (seen.has(id)) return '';
+    seen.add(id);
+    const s = P[id];
+    const children = s.children.filter(c => isPublicRelative(P[c]) && !(c in ups(anchor())));
+    return `<li><a href="#/person/${id}"><span>${esc(displayName(s))}</span><small>${esc(level ? lifeShort(s) : sibNote(p, s))}</small></a>
+      ${children.length ? `<ul class="sib-list">${children.map(c => rows(c, level + 1)).join('')}</ul>` : ''}</li>`;
+  };
+  const list = siblings.map(id => rows(id, 0)).join('');
+  const branched = seen.size > siblings.length;
+  return `${notable.length ? `
+    <section class="tier tier-side" aria-labelledby="nr-h">
+      <h2 class="tier-label" id="nr-h"><span>${tr('Släktingar med en historia')}</span></h2>
+      <ul class="notable-list">${notable.slice(0, 3).map(entry).join('')}</ul>
+      ${notable.length > 3 ? `<details class="side-more"><summary>${tr('Visa fler ({0})', notable.length - 3)}</summary><ul class="notable-list">${notable.slice(3).map(entry).join('')}</ul></details>` : ''}
+    </section>` : ''}
+    ${siblings.length ? `
+    <section class="tier tier-side">
+      <details class="side-more"${notable.length ? '' : ' open'}>
+        <summary>${branched ? tr('Alla syskon och sidogrenar ({0})', seen.size) : `${tr('Syskon')} (${siblings.length})`}</summary>
+        <ul class="sib-list">${list}</ul>
+      </details>
+    </section>` : ''}`;
+}
+function peerWord(id) {
+  const link = sideLink(id);
+  const text = peerRelation(id, link) || relPhrase(id);
+  return text.replace(tr('{0} till {1}', '', displayName(P[link.peer])), '');
+}
+
 function siblingsOf(p) {
   const shared = new Set(p.parents.flatMap(par => P[par].unknown ? [] : P[par].children));
   shared.delete(p.id);
@@ -1290,7 +1424,7 @@ function storySide(s) {
   for (const id of s.people) if (P[id]?.side) n[P[id].side]++;
   return n.s === n.n ? null : n.s > n.n ? 's' : 'n';
 }
-let storyFilter = 'all';
+let storyFilter = 'all', storyKindFilter = 'all';
 
 function storyAncestor(story, ancestors) {
   return story.people.find(id => id in ancestors && !P[id].unknown);
@@ -1299,6 +1433,20 @@ function storyAncestor(story, ancestors) {
 function viewerStories() {
   const ancestors = ups(anchor());
   return SRC.stories.filter(story => storyAncestor(story, ancestors));
+}
+
+// Berättelser om raka anor först, sedan de som handlar om släktingar.
+const storyKind = story => {
+  const lead = story.people[0], ancestors = ups(anchor());
+  return !(lead in ancestors) && (storyRelative(story) === lead || !storyAncestor(story, ancestors)) ? 'relatives' : 'direct';
+};
+function pageStories() {
+  const ancestors = ups(anchor());
+  const linked = SRC.stories.filter(story => storyAncestor(story, ancestors) || storyRelative(story));
+  return ['direct', 'relatives'].flatMap(kind => linked.filter(story => storyKind(story) === kind));
+}
+function storyRelative(story) {
+  return story.people.find(id => isPublicRelative(P[id]) && sideLink(id));
 }
 
 function viewGallery() {
@@ -1336,7 +1484,8 @@ function storyBranches(stories) {
     const ancestors = ups(id);
     const sex = P[id].sex;
     const label = sex === 'm' ? tr('Pappas sida') : sex === 'f' ? tr('Mammas sida') : tr('Föräldragren {0}', i + 1);
-    return { id, label, stories: stories.filter(story => storyAncestor(story, ancestors)) };
+    return { id, label, stories: stories.filter(story => storyAncestor(story, ancestors) ||
+      story.people.some(id => isPublicRelative(P[id]) && sideLink(id)?.common in ancestors)) };
   }).filter(branch => branch.stories.length);
   return [{ id: 'all', label: tr('Alla'), stories }, ...branches];
 }
@@ -1348,6 +1497,12 @@ function storyPersonLabel(p) {
 
 function storyConnection(story, ancestors, confirmed) {
   const ancestor = storyAncestor(story, ancestors);
+  const relativeId = story.people[0] in ancestors ? null : storyRelative(story);
+  if (relativeId && (!ancestor || relativeId === story.people[0])) {
+    const { common, side } = sideLink(relativeId);
+    const certain = confirmed.has(common) && side.every((id, i) => !i || !isTentative(id, side[i - 1]));
+    return [shortName(P[relativeId]), sideRelation(relativeId), certain ? '' : tr('Sannolik släktlänk')].filter(Boolean).join(' · ');
+  }
   if (!ancestor) return '';
   const relative = P[ancestor];
   return [
@@ -1385,7 +1540,7 @@ function storyGrid(stories) {
 
 function viewStories(storyId, branches) {
   const story = storyId && SRC.stories.find(s => s.id === storyId);
-  const stories = story ? [story] : (branches.find(branch => branch.id === storyFilter) || branches[0]).stories;
+  const stories = story ? [story] : filteredStories(branches);
   const empty = viewer?.id ? tr('Det finns inga berättelser med koppling till dina anor ännu.')
     : tr('Det finns inga berättelser med koppling till Simons anor ännu.');
   return `
@@ -1398,18 +1553,39 @@ function viewStories(storyId, branches) {
     ${story ? '' : storyFilterBar(branches)}
     <section class="stories" aria-label="${tr('Berättelser ur arkiven')}" id="story-list">${stories.length ? storyGrid(stories) : `<p>${empty}</p>`}</section>`;
 }
+function filteredStories(branches, side = storyFilter, kind = storyKindFilter) {
+  const { stories } = branches.find(branch => branch.id === side) || branches[0];
+  return kind === 'all' ? stories : stories.filter(story => storyKind(story) === kind);
+}
 function storyFilterBar(branches) {
-  if (branches.length <= 1 || (branches.length === 2 && branches[0].stories.length === branches[1].stories.length)) return '';
-  return `<div class="seg story-filter" role="group" aria-label="${tr('Visa berättelser från')}">
-    ${branches.map(({ id, label, stories }) => `<button type="button" data-story-side="${id}" aria-pressed="${storyFilter === id}">${esc(label)} <span class="muted">${stories.length}</span></button>`).join('')}
+  if (!branches.some(branch => branch.id === storyFilter)) storyFilter = 'all';
+  const button = (attr, id, label, pressed, count) => `<button type="button" ${attr}="${id}" aria-pressed="${pressed}">${esc(label)} <span class="muted">${count}</span></button>`;
+  const all = branches[0].stories;
+  const sides = branches.length > 2 || (branches.length === 2 && all.length !== branches[1].stories.length);
+  const kinds = new Set(all.map(storyKind)).size > 1;
+  if (!kinds) storyKindFilter = 'all';
+  return `<div class="story-filters">
+    ${sides ? `<div class="seg story-filter" role="group" aria-label="${tr('Visa berättelser från')}">
+      ${branches.map(({ id, label }) => button('data-story-side', id, label, storyFilter === id, filteredStories(branches, id).length)).join('')}</div>` : ''}
+    ${kinds ? `<div class="seg story-filter" role="group" aria-label="${tr('Visa berättelser om')}">
+      ${[['all', tr('Alla')], ['direct', tr('Raka anor')], ['relatives', tr('Släktingar')]]
+        .map(([id, label]) => button('data-story-kind', id, label, storyKindFilter === id, filteredStories(branches, storyFilter, id).length)).join('')}</div>` : ''}
   </div>`;
 }
 function wireStoryFilter(root, branches) {
-  root.querySelectorAll('[data-story-side]').forEach(b => b.addEventListener('click', () => {
-    storyFilter = b.dataset.storySide;
-    root.querySelectorAll('[data-story-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('#story-list', root).innerHTML = storyGrid(branches.find(branch => branch.id === storyFilter).stories);
-  }));
+  const bar = $('.story-filters', root);
+  bar?.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const { storySide, storyKind: kind } = button.dataset;
+    if (storySide) storyFilter = storySide; else storyKindFilter = kind;
+    const next = document.createElement('div');
+    next.innerHTML = storyFilterBar(branches);
+    bar.innerHTML = next.firstElementChild.innerHTML;
+    $(storySide ? `[data-story-side="${storySide}"]` : `[data-story-kind="${kind}"]`, bar)?.focus();
+    const stories = filteredStories(branches);
+    $('#story-list', root).innerHTML = stories.length ? storyGrid(stories) : `<p>${tr('Inga berättelser passar det här urvalet.')}</p>`;
+  });
 }
 
 function viewAbout() {
@@ -1529,14 +1705,20 @@ function render(opts = {}) {
     else if (r.name === 'map') {
       const id = anchor();
       const [father, mother] = ['m', 'f'].map(sex => P[id].parents.find(parent => P[parent].sex === sex));
+      const confirmed = confirmedAncestors(id), side = relatives();
+      for (const p of side) {
+        const link = sideLink(p.id);
+        if (confirmed.has(link.common) && link.side.every((x, i) => !i || !isTentative(x, link.side[i - 1]))) confirmed.add(p.id);
+      }
       closeMap = window.SLAKT_MAP.mount(m, {
-        ancestors: ancestorPeople(id), confirmed: confirmedAncestors(id),
+        ancestors: ancestorPeople(id), confirmed,
+        relatives: side, commonAncestor: x => sideLink(x).common, relationTo: sideRelation,
         fatherAncestors: father ? ups(father) : {}, motherAncestors: mother ? ups(mother) : {},
         esc, extra: SRC.mapEvents || {}, id, personal: !!viewer?.id
       });
     }
     else if (r.name === 'stories') {
-      const branches = storyBranches(viewerStories());
+      const branches = storyBranches(pageStories());
       m.innerHTML = viewStories(r.id, branches);
       wireStoryFilter(m, branches);
     }
