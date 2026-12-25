@@ -169,7 +169,7 @@ window.SLAKT_MAP_PLACES = {
     ['bolum', 'Bolum', 58.31667, 13.58333, 2720632, ['Säckesten, Bolum', 'Västorp, Bolum', 'Törnagården, Bolumstorp, Bolum', 'Bolum, Olof Esbjörnsgården', 'Bolum, Garpegården', 'Korsbacken, Bolum']],
     ['toarp', 'Toarps socken', 57.73333, 13.1, 8133298, ['Toarp', 'Toarp, Bredegården']],
     ['dimbo', 'Dimbo', 58.16667, 13.81667, 2717737, ['Dimbo, Aggetomten']],
-    ['varv', 'Varv', 58.2, 13.8, 2664770, ['Varv, Tomten', 'Varv enligt husförhörslängden', 'Långgården, Varv', 'Tomten, Varv', 'Ödegården, Varv']],
+    ['varv', 'Varv', 58.2, 13.8, 2664770, ['Varv, Tomten', 'Varv enligt husförhörslängden', 'Långgården, Varv', 'Tomten, Varv', 'Ödegården, Varv', 'Torfvegården, Varv']],
     ['orebro', 'Örebro', 59.27412, 15.2066, 2686657],
     ['runtuna', 'Runtuna', 58.88333, 17.03333, 2681152, ['Runtuna, Södermanland']],
     ['alga', 'Älgå socken', 59.62625, 12.40029, 8127245, ['Älgå', 'Älgå, Värmland']],
