@@ -433,6 +433,8 @@ window.SLAKT_MAP_PLACES = {
     ['lillesand', 'Lillesand', 58.24945, 8.37719, 485651, ['Lillesand, Vestre Moland']],
     ['froholt', 'Froholt i Lillesand', 58.32209, 8.32331, 546260, ['Froholt, Vestre Moland', 'Froholt, Vestre Moland,']],
     ['villa-tresfjord', 'Villa i Tresfjord', 62.57037, 7.15545, 484232, ['Villa, Tresfjord']],
+    ['krokset-i-vestnes', 'Krokset i Vestnes', 62.60035, 7.13602, 497972, ['Krokset, Vestnes', 'Krogsæt, Vestnes']],
+    ['gjelstein-i-vestnes', 'Gjelstein i Vestnes', 62.63937, 6.81553, 679020, ['Gjelstein, Vestnes', 'Gjelsten, Vestnes']],
     ['ytre-eidhammar-tresfjord', 'Ytre Eidhammar i Tresfjord', 62.53592, 7.13039, 375804, ['Ytre Eidhammar, Tresfjord']],
     ['skjegstad-tresfjord', 'Skjegstad i Tresfjord', 62.58484, 7.1463, 497874, ['Skjegstad, Tresfjord', 'Skjeggstad, Tresfjord']],
     ['lid-tomrefjord', 'Lid i Tomrefjord', 62.60067, 6.93189, 11952, ['Lid, Tomrefjord']],
