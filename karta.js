@@ -84,6 +84,42 @@ function uniquePeople(rows) {
   return new Set(rows.map(row => row.person.id)).size;
 }
 
+function birthCountry(person, extra) {
+  const matches = new Set((aliases.get(person.bornPlace) || []).map(place => place.country));
+  for (const [country, name] of Object.entries(countries)) {
+    if (name === person.bornPlace) matches.add(country);
+  }
+  for (const [place, , kind] of extra[person.id] || []) {
+    if (kind === 'Födelse' && byId.has(place)) matches.add(byId.get(place).country);
+  }
+  return matches.size === 1 ? matches.values().next().value : '';
+}
+
+function renderBirthCountries(ancestors, confirmed, extra) {
+  const counts = new Map();
+  let total = 0;
+  for (const person of ancestors) {
+    if (person.private || person.living || person.unknown || !confirmed.has(person.id)) continue;
+    const country = birthCountry(person, extra);
+    counts.set(country, (counts.get(country) || 0) + 1);
+    total++;
+  }
+  const percent = new Intl.NumberFormat(language.lang, { style: 'percent', maximumFractionDigits: 1 });
+  const items = [...counts].sort(([a, x], [b, y]) => Number(!a) - Number(!b) || y - x);
+  return `<section class="atlas-origins" aria-labelledby="map-origins-title">
+    <h2 id="map-origins-title">${tr('Anornas födelseländer')}</h2>
+    ${total ? `<p>${tr('Varje känd avliden ana med en säker släktlinje räknas en gång.')}</p>
+      <ul>${items.map(([country, count]) => `<li>
+        <span>${tr(countries[country] || 'Okänt land')}</span>
+        <b>${percent.format(count / total)}</b>
+        <small>${count} ${count === 1 ? tr('ana') : tr('anor')}</small>
+        <span class="atlas-origin-track" aria-hidden="true"><span style="width:${count / total * 100}%"></span></span>
+      </li>`).join('')}</ul>
+      <p>${tr('Födelseplatserna grupperas efter dagens gränser. Översikten gäller hela trädet och alla år.')}</p>`
+      : `<p>${tr('Det finns inga kända avlidna anor med en säker släktlinje.')}</p>`}
+  </section>`;
+}
+
 function combinedBranch(rows) {
   return rows.reduce((branch, row) => branch | row.branch, 0);
 }
@@ -153,8 +189,9 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
   }
   const rows = collectEvents(ancestors, extra);
   const title = personal ? tr('Karta över dina anor') : tr('Karta över Simons anor');
+  const birthCountries = renderBirthCountries(ancestors, confirmed, extra);
   if (!rows.length) {
-    root.innerHTML = `<header class="page-head"><h1>${title}</h1></header><p>${tr('Inga platser finns registrerade ännu.')}</p>`;
+    root.innerHTML = `<header class="page-head"><h1>${title}</h1></header><p>${tr('Inga platser finns registrerade ännu.')}</p>${birthCountries}`;
     return;
   }
   const events = rows.filter(row => row.place);
@@ -221,6 +258,7 @@ function mount(root, { ancestors, confirmed, fatherAncestors, motherAncestors, e
         <div class="atlas-records"></div>
       </aside>
     </div>
+    ${birthCountries}
     <details class="atlas-unmapped" hidden>
       <summary></summary>
       <ul></ul>
