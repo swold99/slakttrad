@@ -126,7 +126,9 @@ window.SLAKT_MAP_PLACES = {
     ['hortlax', 'Hortlax', 65.28188, 21.40544, 605647, ['Hortlax, Piteå landsförsamling']],
     ['karlanda-socken', 'Karlanda socken', 59.55252, 12.11771, 8127199, ['Karlanda, Värmland', 'Sörboheden, Karlanda, Värmland']],
     ['lekasa-socken', 'Lekåsa socken', 58.1311, 12.89807, 8128484, ['Östergården, Lekåsa']],
-    ['ljunghem-socken', 'Ljunghem socken', 58.26109, 13.90042, 8127868, ['Ljunghem', 'Rumpegården, Ljunghem']],
+    ['ljunghem-socken', 'Ljunghem socken', 58.26109, 13.90042, 8127868, ['Ljunghem']],
+    // Gårdens koordinater enligt Svenska ortnamn (nr 264410). GeoNames länkar till socknen.
+    ['rumpegarden-ljunghem', 'Rumpegården, Ljunghem', 58.255066, 13.866498, 8127868],
     ['long-socken', 'Long socken', 58.30271, 12.96849, 8127128, ['Long']],
     ['norra-asarp-socken', 'Norra Åsarp socken', 58.01964, 13.58836, 8126957],
     ['stora-fageras', 'Stora Fagerås i Norra Åsarp', 58.03658, 13.60087, 2673315, ['Fagerås, Norra Åsarp', 'Stora Fagerås, Norra Åsarp']],
