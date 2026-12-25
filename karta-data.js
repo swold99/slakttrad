@@ -377,6 +377,7 @@ window.SLAKT_MAP_PLACES = {
     ['ovre-bleiker-i-asker', 'Övre Bleiker i Asker', 59.82942, 10.45191, 247715, ['Övre Bleiker']],
     ['oyestad-kyrka', 'Øyestad kyrka', 58.4117, 8.64901, 728554, ['Øyestad']],
     ['oynes-i-kvaefjord', 'Øynes i Kvæfjord', 68.78672, 16.06957, 657418, ['Øynes, Kvæfjord', 'Øynes']],
+    ['brastad-i-oyestad', 'Bråstad i Øyestad', 58.46881, 8.68377, 425644, ['Bråstad, Øyestad', 'Braastad, Øyestad']],
     ['rise-i-oyestad', 'Rise i Øyestad', 58.46642, 8.6287, 304657, ['Riise, Øyestad']],
     ['runni-i-nes', 'Runni i Nes', 60.12946, 11.48796, 369624, ['Runni, Nes,', 'Runni, Nes']],
     ['rygg-i-hornindal', 'Rygg i Hornindal', 61.99707, 6.59778, 638351, ['Rygg, Hornindal', 'Rygg']],
