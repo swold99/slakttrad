@@ -511,7 +511,10 @@ window.SLAKT_MAP_PLACES = {
     ['ullermoen', 'Ullermoen i Sør-Odal', 60.21739, 11.64298, 483166, ['Ullermoen']],
     ['vagoy', 'Vågøy kyrka i Hustadvika', 62.82261, 7.02947, 375750, ['Bringsli, Vågøy', 'Bringsli']],
     ['vagan', 'Vågan kommun', 68.23219, 14.56226, 146465, ['Vågan']],
-    ['valer-ostfold', 'Våler kyrka i Østfold', 59.4886, 10.86813, 731675, ['Åsbjut, Våler']],
+    ['valer-ostfold', 'Våler kyrka i Østfold', 59.4886, 10.86813, 731675],
+    ['aspjot-i-svinndal', 'Åspjøt i Svinndal', 59.46315, 10.96289, 366734, ['Åspjøt, Svinndal', 'Åsbjut, Våler']],
+    ['tveter-i-svinndal', 'Tveter i Svinndal', 59.45332, 11.02642, 2729, ['Tveter, Svinndal']],
+    ['langrod-i-svinndal', 'Langrød i Svinndal', 59.46295, 11.05898, 427712, ['Langerød, Svinndal']],
     ['valerenga', 'Vålerenga i Oslo', 59.90787, 10.78871, 915110, ['Vålerenga, Oslo']],
     ['vardoe', 'Vardø', 70.37052, 31.10954, 263614],
     ['vadsoe', 'Vadsø', 70.08031, 29.73094, 80524],
@@ -539,6 +542,7 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Tveter och Åspjøt, Svinndal': ['Tveter, Svinndal', 'Åspjøt, Svinndal'],
   'Rønnål och Årnesstua, Nes': ['Rønnål, Nes', 'Årnesstua, Nes'],
   'Yn och Rønnål, Nes': ['Yn, Nes', 'Rønnål, Nes'],
   'Frognereie i Bærum, Økerieie och Blegereie': ['Frognereie, Bærum', 'Økerieie, Asker', 'Blegereie, Asker'],
