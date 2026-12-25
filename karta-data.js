@@ -241,6 +241,9 @@ window.SLAKT_MAP_PLACES = {
     ['tengene', 'Tengene socken', 58.30392, 12.65852, 8127177, ['Tengene', 'Tengene, Skaraborgs län', 'Källbo, Tengene', 'Gistorp, Tengene, Skaraborgs län', 'Gistorp, Tengene', 'Kolsbogården, Tengene', 'Bäckgården, Tengene']],
     // Gårdsläget följer Svenska ortnamn. GeoNames-länken går till Källstorp.
     ['lilla-kallstorp-tengene', 'Lilla Källstorp i Tengene', 58.304412, 12.691123, 2702316, ['Lilla Källstorp, Tengene']],
+    // Gårdslägen enligt Svenska ortnamn. GeoNames anger ungefärliga lägen för Källstorp och Eklanda.
+    ['stora-kallstorp-tengene', 'Stora Källstorp i Tengene', 58.301902, 12.697999, 2702316, ['Stora Källstorp, Tengene']],
+    ['eklanda-tengene', 'Eklanda i Tengene', 58.282725, 12.673874, 2716505, ['Eklanda, Tengene']],
     ['tornsater-osterplana', 'Törnsäter i Österplana', 58.58333, 13.43333, 2668133, ['Sven Eriksgården, Törnsäter, Österplana', 'Törnsäter, Österplana']],
     ['trokorna', 'Trökörna kyrka', 58.28333, 12.63333, 2667353, ['Trökörna, Skaraborgs län', 'Qvinnebacken, Trökörna']],
     // Tången och Enetången hörde till Vartofta. Torpens exakta lägen är okända.
