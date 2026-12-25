@@ -428,7 +428,7 @@ window.SLAKT_MAP_PLACES = {
     ['landvik', 'Landvik', 58.34102, 8.52289, 425981, ['Østerland, Landvik']],
     ['tvedestrand', 'Tvedestrand', 58.62267, 8.93106, 851324],
     ['alesund', 'Ålesund', 62.47226, 6.1549, 192945],
-    ['aukra', 'Aukra', 62.78983, 6.91624, 981245, ['Madberg, Aukra', 'Madbjerg', 'Landre, Aukra']],
+    ['aukra', 'Aukra', 62.78983, 6.91624, 981245, ['Madberg, Aukra', 'Madbjerg']],
     ['bolsoy', 'Bolsøy', 62.73021, 7.32708, 496813, ['Bolsø']],
     ['eiskrem', 'Eiskrem', 62.75928, 7.00025, 945164, ['Eidskrem', 'Eidskrem, Aukra']],
     ['hollingen', 'Hollingen', 62.77594, 6.9931, 618838, ['Hollingen, Aukra']],
@@ -457,6 +457,13 @@ window.SLAKT_MAP_PLACES = {
     ['lovjomas-froland', 'Løvjomås i Froland', 58.55804, 8.61237, 971476, ['Løvjomås, Froland', 'Vestre Løvjomås']],
     ['lystvet', 'Løstvet i Skiptvet', 59.49086, 11.16169, 124089, ['Lystvet, Skiptvet', 'Lystvet']],
     ['molde', 'Molde', 62.73752, 7.15913, 375055],
+    ['landre-i-veoy', 'Landre i Veøy', 62.62604, 7.46775, 861618, ['Landre, Veøy']],
+    ['eide-i-eid', 'Eide i Eid', 62.59081, 7.49581, 740585, ['Eide, Eid i Romsdal', 'Nedre Eide, Eid i Romsdal']],
+    ['hagen-i-eid', 'Hagen i Eid', 62.55854, 7.56708, 194498, ['Hagen, Eid i Romsdal']],
+    ['tokle-i-hen', 'Tokle i Hen', 62.57884, 7.76527, 158463, ['Øvre Tokle, Hen']],
+    ['ovre-frisvoll-i-eid', 'Øvre Frisvoll i Eid', 62.58329, 7.49542, 748646, ['Øvre Frisvoll, Eid i Romsdal']],
+    ['rodven-i-veoy', 'Rødven i Veøy', 62.62374, 7.49532, 155457, ['Rødven, Veøy']],
+    ['ytre-ottestad-i-veoy', 'Ytre Ottestad i Veøy', 62.63965, 7.47612, 496668, ['Ytre Ottestad, Veøy']],
     ['nesseby', 'Nesseby', 70.15198, 28.8648, 262651],
     ['nordre-li-holum', 'Nordre Li i Holum', 58.10058, 7.48888, 977857, ['Nordre Lie, Holum']],
     ['roeykas', 'Røykås i Sør-Odal', 60.1476, 11.68872, 360195, ['Røgaas, Sør-Odal', 'Røgaas']],
@@ -503,6 +510,7 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Haukebø och Mevold, Aukra': ['Haukebø, Aukra', 'Mevold, Aukra'],
   'Bråset och Ovnerud, Røyken': ['Bråset, Røyken', 'Ovnerud, Røyken'],
   'Nordre Heggum och Jaksland, Røyken': ['Nordre Heggum, Røyken', 'Jaksland, Røyken'],
   'Nordre Ølstad och Heggum, Røyken': ['Nordre Ølstad, Røyken', 'Heggum, Røyken'],
