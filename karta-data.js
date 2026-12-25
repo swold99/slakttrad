@@ -498,6 +498,7 @@ window.SLAKT_MAP_PLACES = {
     ['tokle-i-hen', 'Tokle i Hen', 62.57884, 7.76527, 158463, ['Øvre Tokle, Hen']],
     ['ovre-frisvoll-i-eid', 'Øvre Frisvoll i Eid', 62.58329, 7.49542, 748646, ['Øvre Frisvoll, Eid i Romsdal']],
     ['rodven-i-veoy', 'Rødven i Veøy', 62.62374, 7.49532, 155457, ['Rødven, Veøy']],
+    ['veoy-gamle-kyrkje', 'Veøy gamle kyrkje', 62.67454, 7.42778, 1083323],
     ['ytre-ottestad-i-veoy', 'Ytre Ottestad i Veøy', 62.63965, 7.47612, 496668, ['Ytre Ottestad, Veøy']],
     ['nesseby', 'Nesseby', 70.15198, 28.8648, 262651],
     ['nordre-li-holum', 'Nordre Li i Holum', 58.10058, 7.48888, 977857, ['Nordre Lie, Holum']],
