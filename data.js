@@ -2720,10 +2720,18 @@ window.SLAKT = {
   "photos": [
     {
       "people": ["arne-john-eriksen"],
+      "stories": ["ingrid-woien-efter-grini"],
       "href": "https://krigsseilerregisteret.no/sjofolk/37647/bilder",
       "label": "Se Arne John Eriksens porträtt",
       "caption": "Arne John Eriksen i uniform. Han var skytt på fartyg i den norska handelsflottan under andra världskriget.",
       "credit": "Krigsseilerregisteret · Nortrashipflåtens skyttere 1941–1946 · skytt nr 528"
+    },
+    {
+      "people": ["gerhard-salthammer"],
+      "stories": ["gerhards-raddningsforsok"],
+      "href": "https://www.nb.no/items/1c07f69c062aa274e730a45a8f135305?page=1",
+      "label": "Läs notisen om livräddningsmedaljen",
+      "credit": "Fosens Blad, 8 december 1932, s. 2 · Nasjonalbiblioteket"
     },
     {
       "people": ["walter-andreas-salthammer"],
@@ -3492,6 +3500,30 @@ window.SLAKT = {
       "href": "https://www.nb.no/items/7ef6e7578fdf99bd027016c52aaca3de?page=2",
       "label": "Läs om kvinnogruppens tjugoårsjubileum",
       "credit": "Fremtiden, 23 februari 1948, s. 3 · Nasjonalbiblioteket"
+    }
+  },
+  {
+    "id": "ingrid-woien-efter-grini",
+    "place": "Grini · Bødalen · Oslo",
+    "title": "Ingrid Wøien efter Grini",
+    "text": "Ingrid Marie Wøien arbetade som bokbindare i Oslo när tysk polis grep henne den 1 december 1944. Som förklaring till gripandet skrev hon efter kriget att någon hade lagt nyheter i brevlådan. Hon uppgav att hon satt en dag på Victoria Terrasse och sedan på Grini till början av maj 1945.\n\nIngrids mor Hilda hade varit den första ordföranden för Arbeiderpartiets kvinnogrupp i Bødalen. I mars 1948 rapporterade Fremtiden att gruppen hade gett Ingrid i uppdrag att förmedla tidskriften Arbeiderkvinnen.\n\nI juli 1954 publicerade Fremtiden lysningen för Ingrid och metallarbetaren Arne John Eriksen. Under kriget hade Arne utbildats till skytt i Kanada och tjänstgjort på norska handelsfartyg. Hans dödsannons från 1985 namnger Ingrid som hans hustru. Båda ligger begravda på Grefsen kyrkogård i Oslo.",
+    "people": ["ingrid-marie-woien", "arne-john-eriksen"],
+    "photo": {
+      "href": "https://media.digitalarkivet.no/view/135990/349",
+      "label": "Läs Ingrids eget frågeformulär",
+      "credit": "Nasjonalarkivet · Rikspolitisjefen · frågeformulär för tidigare politiska fångar, s. 349"
+    }
+  },
+  {
+    "id": "gerhards-raddningsforsok",
+    "place": "Charlottenlund · Strinda",
+    "title": "Gerhards räddningsförsök vid Skovgårdsdammen",
+    "text": "I november 1932 föll två bröder genom isen på Skovgårdsdammen vid Charlottenlund. Gerhard Salthammer var tjugo år. Han tog sig ut i det iskalla vattnet två gånger och förde båda pojkarna i land. Båda dog trots räddningsförsöken.\n\nNidaros rapporterade om olyckan den 21 november. I december skrev Fosens Blad att Trondheims sim- och livräddningsklubb hade tilldelat Gerhard sin lilla guldmedalj för hans insats.\n\nGerhard växte upp i Strinda med sin mor Kaia Andersen och hennes man Karl Oskar Salthammer. I folkräkningen 1920 står han som son i hushållet. När Gerhard gifte sig med Lovise Lydia Stokke i Oslo 1937 arbetade han som portör. Vigselboken namnger ångbåtskaptenen Anton Berg som Gerhards far.",
+    "people": ["gerhard-salthammer", "kaia-andersen-salthammer", "karl-oskar-julius-salthammer"],
+    "photo": {
+      "href": "https://www.nb.no/items/98c81f8cf606450fe64b196d2d993b80?page=0",
+      "label": "Läs tidningens rapport om räddningsförsöket",
+      "credit": "Nidaros, 21 november 1932, s. 1 · Nasjonalbiblioteket"
     }
   },
   {
