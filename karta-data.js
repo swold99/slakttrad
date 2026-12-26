@@ -472,6 +472,8 @@ window.SLAKT_MAP_PLACES = {
     ['tolga', 'Tolga', 62.40899, 10.99877, 11131],
     ['royken', 'Røyken', 59.74781, 10.39667, 731993, ['Dalbø, Røyken', 'Kindertangen, Røyken']],
     ['overn', 'Overn i Lier', 59.79884, 10.25744, 202747, ['Overn, Lier']],
+    ['ski-i-royken', 'Ski i Røyken', 59.72799, 10.47913, 1072730, ['Ski, Røyken', 'Schie, Røyken']],
+    ['viulstad-i-lier', 'Viulstad i Lier', 59.77304, 10.22510, 610212, ['Viulstad, Lier']],
     ['grini', 'Vestre Grini', 59.74586, 10.37019, 488992, ['Vestre Grini, Røyken']],
     ['yggeset', 'Yggeset i Asker', 59.7923, 10.46215, 186744, ['Yggeseteje i Asker', 'Yggeset, Asker', 'Yggeset']],
     ['fossum', 'Fossum i Røyken', 59.76369, 10.44435, 247608, ['Fossum', 'Fossum, Røyken']],
@@ -484,6 +486,10 @@ window.SLAKT_MAP_PLACES = {
     ['rod-i-royken', 'Rød i Røyken', 59.76658, 10.42979, 672602, ['Rød, Røyken', 'Røed, Røyken', 'Røe, Røyken']],
     ['askestad', 'Askestad', 59.74496, 10.35553, 791993, ['Askestad, Røyken']],
     ['oslo', 'Oslo', 59.91273, 10.74609, 307915],
+    ['smestad-i-aker', 'Smestad i Aker', 59.93693, 10.68465, 186963, ['Smestad, Aker', 'Smedstad, Aker']],
+    ['stovi-i-baerum', 'Stovi i Bærum', 59.91176, 10.45894, 186899, ['Stovi, Bærum']],
+    ['brostad-i-nannestad', 'Brøstad i Nannestad', 60.13461, 11.05989, 478662, ['Brustad, Nannestad']],
+    ['holter-i-nes', 'Holter i Nes', 60.19746, 11.40176, 734319, ['Holter, Nes']],
     ['baerum', 'Bærum', 59.89011, 10.52674, 207764, ['Sandvika']],
     ['baerums-verk', 'Bærums verk', 59.94147, 10.50273, 854972, ['Bærums jernverk']],
     ['frogner-i-baerum', 'Frogner i Bærum', 59.92709, 10.45743, 186952, ['Frognereie, Bærum', 'Vestre Frognereie, Bærum']],
@@ -619,6 +625,9 @@ window.SLAKT_MAP_PLACES = {
 
 // Uttryck där kommatecken skiljer flera orter i personkortet.
 window.SLAKT_MAP_PLACE_LISTS = {
+  'Ski och Vestre Grini, Røyken': ['Ski, Røyken', 'Vestre Grini, Røyken'],
+  'Viulstad, Lier och Ski, Røyken': ['Viulstad, Lier', 'Ski, Røyken'],
+  'Rød, Haug och Skryset, Røyken': ['Rød, Røyken', 'Haug, Røyken', 'Skryset, Røyken'],
   'Flørenes, Vestre Moland och Håve, Eide': ['Flørenes, Vestre Moland', 'Håve, Eide'],
   'Eriksbyn och Åsane, Ör, Dalsland': ['Eriksbyn, Ör, Dalsland', 'Åsane, Ör, Dalsland'],
   'Tveter och Åspjøt, Svinndal': ['Tveter, Svinndal', 'Åspjøt, Svinndal'],
