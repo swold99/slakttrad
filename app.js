@@ -95,6 +95,7 @@ function lifeYears(p) {
   if (p.private) return p.born ? tr('Född ') + p.born : '';
   const born = p.born || p.bornDate?.slice(0, 4);
   const died = p.died || p.diedDate?.slice(0, 4);
+  if (p.stillborn) return born ? tr('Dödfödd {0}', born) : tr('Dödfödd');
   if (born && died) return born === died ? tr('Född och död ') + born : born + '–' + died;
   if (born) return tr('Född ') + born;
   if (died) return tr('Död ') + died;
@@ -641,8 +642,8 @@ function viewPerson(id) {
   if (p.private && p.born) facts.push([tr('Född'), esc(p.born)]);
   if (!p.private && !p.unknown) {
     const when = (date, year, place) => esc(date ? fmtDate(date) : year) + (place ? ` <span class="muted">i ${esc(place)}</span>` : '');
-    facts.push([tr('Född'), p.born || p.bornDate ? when(p.bornDate, p.born, p.bornPlace) : tr('Okänt år')]);
-    if (p.died || p.diedDate) facts.push([tr('Död'), when(p.diedDate, p.died, p.diedPlace) + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
+    facts.push([tr(p.stillborn ? 'Dödfödd' : 'Född'), p.born || p.bornDate ? when(p.bornDate, p.born, p.bornPlace) : tr('Okänt år')]);
+    if (!p.stillborn && (p.died || p.diedDate)) facts.push([tr('Död'), when(p.diedDate, p.died, p.diedPlace) + (ageText(p) ? ` <span class="muted">· ${ageText(p)}</span>` : '')]);
     if (p.occupation) facts.push(['Yrke', esc(p.occupation)]);
     if (p.place && !p.bornPlace && !p.diedPlace) facts.push([tr('Orter'), esc(p.place)]);
     if (p.side) facts.push([tr('Släktgren'), SIDE[p.side]]);
