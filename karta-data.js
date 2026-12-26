@@ -3,6 +3,9 @@
 // En socken eller ort kan representera flera äldre gårdsnamn.
 window.SLAKT_MAP_PLACES = {
   s: [
+    ['koppom', 'Koppom, Värmland', 59.70348, 12.1542, 2699727, ['Koppom']],
+    // Herrgårdens läge enligt Wikidata. GeoNames för samma gård använder namnet Kesäter.
+    ['kjesater', 'Kjesäter, Södermanland', 59.045146, 15.914469, 2701009, ['Kjesäter']],
     ['hammerdal-jamtland', 'Hammerdal, Jämtland', 63.57615, 15.36516, 2708135, ['Hammerdal']],
     ['sikas-i-hammerdal', 'Sikås i Hammerdal', 63.63333, 15.23333, 2679289, ['Sikås, Hammerdal']],
     ['sikaskalen-i-hammerdal', 'Sikåskälen i Hammerdal', 63.61667, 15.1, 2679288, ['Sikåskälen, Hammerdal']],
@@ -526,6 +529,12 @@ window.SLAKT_MAP_PLACES = {
     ['eiskrem', 'Eiskrem', 62.75928, 7.00025, 945164, ['Eidskrem', 'Eidskrem, Aukra']],
     ['hollingen', 'Hollingen', 62.77594, 6.9931, 618838, ['Hollingen, Aukra']],
     ['kabelvag', 'Kabelvåg', 68.21066, 14.47554, 927245, ['Kabelvåg, Vågan']],
+    ['svinoya-i-svolvaer', 'Svinøya, Svolvær', 68.23342, 14.57806, 17307],
+    ['bjornevatn', 'Bjørnevatn', 69.66745, 29.98722, 869112],
+    ['bergen', 'Bergen', 60.39323, 5.3245, 551660],
+    ['trondenes', 'Trondenes', 68.81777, 16.55049, 363468],
+    ['kvaefjord', 'Kvæfjord', 68.77201, 16.17294, 86927],
+    ['kveoya', 'Kveøya', 68.76402, 16.10962, 563404],
     ['asker', 'Asker kyrka', 59.84332, 10.43631, 186793, ['Asker', 'Blegereie, Asker', 'Leangbråten, Asker', 'Økerieie, Asker', 'Sletten under Bleiker, Asker', 'Frognereie, Økerieie', 'Tangodden, Asker']],
     ['austre-moland', 'Austre Moland kyrka', 58.5464, 8.8119, 546634, ['Austre Moland']],
     ['lia-i-birkenes', 'Lia i Birkenes', 58.37828, 8.25181, 979571, ['Lia, Birkenes', 'Lien, Birkenes']],
