@@ -46,6 +46,10 @@ window.SLAKT = {
     {"terms":["”Forraadnelsesfeber”"],"text":"En äldre samlingsbeteckning för febersjukdomar som tyfoidfeber och paratyfoidfeber. Den exakta infektionen är okänd.","source":["Salmonsens konversationsleksikon","https://runeberg.org/salmonsen/2/8/0535.html"]}
   ],
   "people": [
+    {"id":"johan-artur-johansson-erska","name":"Johan Artur Johansson","sex":"m","side":"s","collateral":true,"parents":["s20","s21"],"born":"1906","bornPlace":"Erska, Älvsborgs län","occupation":"Jordbrukare","caution":true,"note":"Tage Bertil Rygells äldre bror. Folkräkningen 1910 skriver John Artur och tar upp honom i föräldrarnas hushåll i Erska. Folkräkningen 1930 skriver Johan Artur Johansson. Då arbetade han i jordbruket och bodde hos modern på Måns Tubbesgården i Ryda. Enligt församlingsboken fick Tage och hans bröder släktnamnet Rygell godkänt 1937. Swedish Vallhund Society berättar att man fann vallhunden Bella hos en Artur Rygell i Salstad i mars 1943. Namnet och trakten stämmer med Johan Artur. En källa som knyter honom till Salstad vid den tiden saknas ännu.","sources":[["Folkräkningen 1910: John Artur hos föräldrarna i Erska","https://sok.riksarkivet.se/folkrakningar/?Fornamn=Aron&Efternamn=Johansson&Folk1860=true&Folk1870=true&Folk1880=true&Folk1890=true&Folk1900=true&Folk1910=true&Folk1930=true&Hemforsamling=Erska&AvanceradSok=False&page=2&postid=Folk_124556356&tab=post#tab"],["Folkräkningen 1930: Johan Artur i Ryda","https://sok.riksarkivet.se/folkrakningar/?Fornamn=Anna+Josefina&Efternamn=Johansson&Folk1860=true&Folk1870=true&Folk1880=true&Folk1890=true&Folk1900=true&Folk1910=true&Folk1930=true&Hemforsamling=Ryda&page=1&postid=Folk_131685599&tab=post#tab"],["Ryda församlingsbok 1926–1950, s. 294: namnbytet 1937","https://sok.riksarkivet.se/bildvisning/00076134_00300"],["Chris Millard, Swedish Vallhund Society: Bella hos Artur Rygell i Salstad","https://www.swedishvallhunds.co.uk/a-swedish-vallhund-history-by-chris-millard"],["Svenska Kennelklubben: västgötaspetsens historia","https://www.skk.se/swedish-dog-breeds/vastgotaspets/"],["Familjefoto i Sollebrunn 1915: bildtexten namnger Aron","https://stiglundin.se/jarnvag/18109566/vgj/linje/solleb21.htm"]]},
+    {"id":"arne-reinhold-johansson-erska","name":"Arne Reinhold Johansson","sex":"m","side":"s","collateral":true,"parents":["s20","s21"],"born":"1908","bornPlace":"Erska, Älvsborgs län","occupation":"Jordbruksbiträde","note":"Tage Bertil Rygells äldre bror. Folkräkningen 1910 tar upp Arne Reinhold i föräldrarnas hushåll i Erska. År 1930 bodde han hos modern på Måns Tubbesgården i Ryda och står som assistent i jordbruket. Enligt församlingsboken fick Tage och hans bröder släktnamnet Rygell godkänt 1937.","sources":[["Folkräkningen 1910: Arne Reinhold hos föräldrarna i Erska","https://sok.riksarkivet.se/folkrakningar/?Fornamn=Aron&Efternamn=Johansson&Folk1860=true&Folk1870=true&Folk1880=true&Folk1890=true&Folk1900=true&Folk1910=true&Folk1930=true&Hemforsamling=Erska&AvanceradSok=False&page=2&postid=Folk_124556357&tab=post#tab"],["Folkräkningen 1930: Arne Reinhold i Ryda","https://sok.riksarkivet.se/folkrakningar/?Fornamn=Anna+Josefina&Efternamn=Johansson&Folk1860=true&Folk1870=true&Folk1880=true&Folk1890=true&Folk1900=true&Folk1910=true&Folk1930=true&Hemforsamling=Ryda&AvanceradSok=False&page=1&postid=Folk_131685600&tab=post#tab"],["Ryda församlingsbok 1926–1950, s. 294: namnbytet 1937","https://sok.riksarkivet.se/bildvisning/00076134_00300"],["Familjefoto i Sollebrunn 1915: bildtexten namnger Aron","https://stiglundin.se/jarnvag/18109566/vgj/linje/solleb21.htm"]]},
+    {"id":"ebba-gunhild-johansson-erska","name":"Ebba Gunhild Johansson","sex":"f","side":"s","collateral":true,"parents":["s20","s21"],"tentative":["s20"],"born":"1913","bornPlace":"Erska, Älvsborgs län","occupation":"Hushållsbiträde","note":"Tage Bertil Rygells yngre syster. Folkräkningen 1930 anger att Ebba föddes i Erska. Hon står som dotter och hushållsbiträde hos Anna Josefina på Måns Tubbesgården i Ryda. Aron var gift med Anna Josefina när Ebba föddes. Kopplingen till Aron är sannolik och väntar på kontroll i födelseboken.","sources":[["Folkräkningen 1930: Ebba Gunhild i Ryda","https://sok.riksarkivet.se/folkrakningar/?Fornamn=Anna+Josefina&Efternamn=Johansson&Folk1860=true&Folk1870=true&Folk1880=true&Folk1890=true&Folk1900=true&Folk1910=true&Folk1930=true&Hemforsamling=Ryda&AvanceradSok=False&page=1&postid=Folk_131685602&tab=post#tab"],["Familjefoto i Sollebrunn 1915: bildtexten namnger Aron","https://stiglundin.se/jarnvag/18109566/vgj/linje/solleb21.htm"]]},
+    {"id":"anne-maj-erska","name":"Anne Maj","sex":"f","side":"s","collateral":true,"parents":["s21"],"born":"1917","bornPlace":"Erska, Älvsborgs län","note":"Tage Bertil Rygells yngre syster på moderns sida. Folkräkningen 1930 skriver Anne Maj utan efternamn och tar upp henne som dotter till Anna Josefina i hushållet på Måns Tubbesgården i Ryda. Hon föddes året efter att Aron Johansson dog den 22 september 1916. Hennes far är ännu okänd.","sources":[["Folkräkningen 1930: Anne Maj i Ryda","https://sok.riksarkivet.se/folkrakningar/?Fornamn=Anna+Josefina&Efternamn=Johansson&Folk1860=true&Folk1870=true&Folk1880=true&Folk1890=true&Folk1900=true&Folk1910=true&Folk1930=true&Hemforsamling=Ryda&AvanceradSok=False&page=1&postid=Folk_131685603&tab=post#tab"],["Göteborgs-Posten den 25 september 1916: Arons dödsannons","https://tidningar.kb.se/5p38px163vsrgmgt/part/1/page/1?q=%22Aron%20Johansson%22"],["Familjefoto i Sollebrunn 1915, två år före Anne Majs födelse","https://stiglundin.se/jarnvag/18109566/vgj/linje/solleb21.htm"]]},
     {"id":"kasper-sylte","name":"Kasper Mathiasen Sylte","sex":"m","side":"n","collateral":true,"parents":["n52","n53"],"born":"1901","bornDate":"1901-07-27","bornPlace":"Fræna","died":"1990","diedDate":"1990-08-15","diedPlace":"Molde","occupation":"Timmerman och författare","caution":true,"note":"Marius Syltes yngre bror. Folkräkningen 1910 och dödsregistret anger den 27 juli 1901 som födelsedatum. I Borgunds vigselbok står Kasper som timmerman i Bolsøy och son till Matias M. Sylte. Han gifte sig med Olga Marie Hanken den 24 september 1938. Vigselregistrets avskrift anger födelseåret 1907. Romsdals indremission redovisade 147 möten som Kasper höll under omkring fyra och en halv månad. År 1979 gav han själv ut den religiösa diktsamlingen Kontakt i Molde.","sources":[["Folkräkningen 1910: Kasper hos familjen i Fræna","https://www.digitalarkivet.no/census/person/pf01036782002127"],["Borgund: vigselboken 1938, s. 294 nr 60","https://media.digitalarkivet.no/kb20050414010737"],["Borgund: avskrift av Kaspers vigselnotis","https://www.digitalarkivet.no/view/327/pv00000006148401"],["Rauma Indremisjonsblad, juni 1935, s. 2","https://www.nb.no/items/f02fb2c975978bfe38d500806a40c2a0?page=1"],["Nasjonalbiblioteket: Kontakt, Molde 1979","https://www.nb.no/items/6587db895b7aada962d3842933a37b5a"],["Dödsregistret: Kasper Sylte, Molde 1990","https://www.digitalarkivet.no/view/387/pc00000003464732"]]},
     {"id":"knut-mathiasen-sylte","name":"Knut Andreas Mathiasen Sylte","sex":"m","side":"n","collateral":true,"parents":["n52","n53"],"born":"1889","bornDate":"1889-01-24","bornPlace":"Aukra","died":"1959","diedPlace":"Bolsøy","place":"Kringstad, Bolsøy","occupation":"Skeppstimmerman","note":"Marius Syltes äldre bror. I dopboken står han som Knudt Andreas. Emigrantprotokollet i Trondheim skrev in honom den 1 juni 1909 som lantarbetare med New York som resmål. Han uppgav att han hade svårt att få avlönat arbete. Hans ankomst till New York är obekräftad. Vid sonen Oles dop 1918 står Knut och Elisabet Olsdatter som föräldrar. År 1920 bodde de med Ole på Kringstad i Bolsøy. Knut arbetade som skeppstimmerman. Dödsregistret anger maj 1959.","sources":[["Aukra: Knudt Andreas födelse och dop 1889","https://www.digitalarkivet.no/view/255/pd00000042813707"],["Trondheim: emigrantprotokollet den 1 juni 1909","https://www.digitalarkivet.no/view/557/pe00000000183939"],["Bolsøy: sonen Oles födelse och dop 1918","https://www.digitalarkivet.no/view/255/pd00000034374085"],["Folkräkningen 1920: Knuts hushåll på Kringstad","https://www.digitalarkivet.no/census/person/pf01074107000062"],["Dödsregistret: Knut Sylte, Bolsøy 1959","https://www.digitalarkivet.no/view/387/pc00000001480125"]]},
     {"id":"ole-knutsen-sylte","name":"Ole Knutsen Sylte","sex":"m","side":"n","collateral":true,"parents":["knut-mathiasen-sylte"],"born":"1918","bornDate":"1918-05-31","bornPlace":"Molde","died":"1974","diedDate":"1974-04-25","diedPlace":"Moldefjorden","place":"Kringstad, Bolsøy","occupation":"Sjöman","cause":"Drunkning","caution":true,"note":"Son till Knut Sylte och Elisabet Olsdatter och kusin till Mary Ynnej Sylte. Dopboken och dödsregistret anger den 31 maj som födelsedag. Folkräkningen 1920 anger den 30 maj. Ole arbetade som sjöman. I april 1974 välte båten under en fisketur mellan Molde och Vestnes. Romsdalsposten rapporterade att Ole hittades sydost om Reknestangen.","sources":[["Bolsøy: Oles födelse och dop 1918","https://www.digitalarkivet.no/view/255/pd00000034374085"],["Folkräkningen 1920: Ole med föräldrarna på Kringstad","https://www.digitalarkivet.no/census/person/pf01074107000064"],["Dödsregistret: Ole Sylte, 25 april 1974","https://www.digitalarkivet.no/view/387/pc00000002175300"],["Romsdalsposten den 27 april 1974, s. 31","https://www.nb.no/items/9ca7c5068556d6a7069373749230605c?page=30"]]},
@@ -2284,6 +2288,18 @@ window.SLAKT = {
   // Kartan läser också födelse- och dödsorter från personposterna ovan.
   // Kompletterande notiser: [kartpunkt, år, händelse, uppgift, del av källans titel].
   "mapEvents": {
+    "johan-artur-johansson-erska": [
+      ["ryda", 1930, "Folkräkning", "Jordbrukare i moderns hushåll på Måns Tubbesgården", "Folkräkningen 1930"]
+    ],
+    "arne-reinhold-johansson-erska": [
+      ["ryda", 1930, "Folkräkning", "Assistent i jordbruket i moderns hushåll på Måns Tubbesgården", "Folkräkningen 1930"]
+    ],
+    "ebba-gunhild-johansson-erska": [
+      ["ryda", 1930, "Folkräkning", "Hushållsbiträde i moderns hushåll på Måns Tubbesgården", "Folkräkningen 1930"]
+    ],
+    "anne-maj-erska": [
+      ["ryda", 1930, "Folkräkning", "Dotter i Anna Josefinas hushåll på Måns Tubbesgården", "Folkräkningen 1930"]
+    ],
     "kasper-sylte": [
       ["bolsoy", 1938, "Arbete", "Timmerman i Bolsøy enligt vigselboken", "Borgund: vigselboken"],
       ["borgund-alesund", 1938, "Vigsel", "Vigseln med Olga Marie Hanken registrerades i Borgund", "Borgund: vigselboken"],
@@ -2974,13 +2990,14 @@ window.SLAKT = {
         "s20"
       ],
       "stories": [
-        "anna-fran-sollebrunn"
+        "anna-fran-sollebrunn",
+        "artur-rygell-och-bella"
       ],
       "src": "aron-johansson-sollebrunn-1915.jpg",
       "href": "https://stiglundin.se/jarnvag/18109566/vgj/linje/solleb21.htm",
       "alt": "Familjen Johansson i en öppen bil utanför Sollebrunns hotell 1915",
       "label": "Öppna originalets bildtext",
-      "caption": "Aron Johansson med familjen i sin Studebaker utanför Sollebrunns hotell 1915, enligt bildtexten.",
+      "caption": "Aron Johansson med familjen i sin Studebaker utanför Sollebrunns hotell 1915, enligt bildtexten. Källan namnger Aron. Barnen i bilden är oidentifierade.",
       "credit": "Livet i Sollebrunn · Bjärke Hembygdsförening och Bjärke Fotoklubb · digital kopia märkt Anten–Gräfsnäs Järnväg · fotograf okänd"
     },
     {
@@ -3667,6 +3684,21 @@ window.SLAKT = {
       "s20",
       "s10"
     ]
+  },
+  {
+    "id": "artur-rygell-och-bella",
+    "place": "Sollebrunn · Ryda · Salstad",
+    "title": "Artur Rygell och vallhunden Bella",
+    "text": "Folkräkningen 1910 placerar hotellägaren Aron Johansson och hans familj i Erska. Där står äldste sonen som John Artur. På familjefotot utanför hotellet 1915 sitter familjen i Arons Studebaker. Bildtexten namnger Aron.\n\nÅr 1930 står sonen som Johan Artur Johansson, jordbrukare på Måns Tubbesgården i Ryda. Där bodde han med sin mor Anna Josefina och fyra syskon. Enligt församlingsboken fick Tage och hans bröder namnet Rygell godkänt 1937.\n\nPå 1940-talet letade Björn von Rosen och Karl-Gustaf Zetterstén efter gårdshundar på Varaslätten. Syftet var att bevara den lilla vallhund som nästan hade försvunnit. Enligt Swedish Vallhund Society fann de Bella hos Artur Rygell i Salstad i mars 1943. Bella hörde till de hundar som de fann under arbetet med att bevara rasen. Svenska Kennelklubben erkände rasen samma år. Sedan 1953 heter den västgötaspets.\n\nArtur i berättelsen om Bella är sannolikt Tages bror. Förnamnet, släktnamnet och trakten stämmer. Folkräkningen placerar honom i Ryda 1930. En källa som placerar honom i Salstad 1943 saknas ännu.",
+    "people": [
+      "johan-artur-johansson-erska",
+      "s20"
+    ],
+    "photo": {
+      "href": "https://www.swedishvallhunds.co.uk/a-swedish-vallhund-history-by-chris-millard",
+      "label": "Läs hur Bella hittades i Salstad",
+      "credit": "Chris Millard · Swedish Vallhund Society"
+    }
   },
   {
     "id": "oskar-foss",
