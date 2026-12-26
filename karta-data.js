@@ -3,6 +3,23 @@
 // En socken eller ort kan representera flera äldre gårdsnamn.
 window.SLAKT_MAP_PLACES = {
   s: [
+    ['skarstad-socken', 'Skarstad socken', 58.28597, 13.03323, 8128329, ['Skarstad, Skaraborgs län']],
+    ['svenstorp-holmestad', 'Svenstorp, Holmestad', 58.51667, 13.56667, 2669928],
+    ['holmestad-socken', 'Holmestad socken', 58.54406, 13.60852, 8127106, ['Holmestad']],
+    ['gokhem-socken', 'Gökhem socken', 58.17183, 13.4155, 8127994, ['Gökhem']],
+    ['klaverod-konga', 'Klåveröd, Konga', 56.03333, 13.13333, 2700597, ['Kloveröd, Konga']],
+    ['sondraby-vedby', 'Söndraby, Vedby', 56.13333, 13.18333, 2675322],
+    ['vedby-kyrka', 'Vedby kyrka', 56.14227, 13.18883, 8129979],
+    ['klippan-skane', 'Klippan', 56.13559, 13.13086, 2700487],
+    ['svalov-skane', 'Svalöv', 55.9134, 13.10762, 2670542],
+    ['vetlanda', 'Vetlanda', 57.42887, 15.07762, 2663293],
+    ['vassanda-naglum', 'Vassända-Naglums kyrka', 58.33388, 12.26774, 12382173, ['Vassända-Naglum']],
+    ['harplinge', 'Harplinge', 56.74491, 12.72758, 2707664],
+    ['mariestad', 'Mariestad', 58.70971, 13.82367, 2692613],
+    ['leksberg', 'Leksberg', 58.68333, 13.81667, 2696647],
+    ['fornasa-socken', 'Fornåsa socken', 58.4829, 15.21497, 8127452, ['Fornåsa']],
+    ['sankta-klara-stockholm', 'S:ta Clara kyrka, Stockholm', 59.33119, 18.06171, 10345658, ['Sankt Klara, Stockholm']],
+    ['appelviken-bromma', 'Äppelviken, Bromma', 59.32772, 17.97569, 2725542],
     ['koppom', 'Koppom, Värmland', 59.70348, 12.1542, 2699727, ['Koppom']],
     // Herrgårdens läge enligt Wikidata. GeoNames för samma gård använder namnet Kesäter.
     ['kjesater', 'Kjesäter, Södermanland', 59.045146, 15.914469, 2701009, ['Kjesäter']],
@@ -221,7 +238,7 @@ window.SLAKT_MAP_PLACES = {
     ['ostra-harg-socken', 'Östra Harg socken', 58.48665, 15.73921, 8128411, ['Östra Harg, Östergötlands län']],
     ['normstorp-slaka', 'Normstorp i Slaka', 58.33333, 15.51667, 2689235, ['Normstorp, Slaka']],
     ['ojebro-herrberga', 'Öjebro i Herrberga', 58.36667, 15.18333, 2687293, ['Öjebro Aspegård, Herrberga']],
-    ['skeda-socken', 'Skeda socken', 58.30515, 15.58683, 8126504, ['Skeda, Östergötlands län']],
+    ['skeda-socken', 'Skeda socken', 58.30515, 15.58683, 8126504, ['Skeda, Östergötlands län', 'Skeda prästgård']],
     ['linghem', 'Linghem', 58.43333, 15.78333, 2694779, ['Linghems mejeri, Törnevalla']],
     ['vist-socken', 'Vist socken i Östergötland', 58.29248, 15.74723, 8126522, ['Mörketorp, Vist']],
     ['rada-socken-skaraborg', 'Råda socken i Skaraborg', 58.49843, 13.08199, 8127140, ['Råda, Skaraborgs län']],

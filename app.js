@@ -24,14 +24,17 @@ if (PRIV) {
   for (const r of PRIV.add || []) SRC.people.push({ ...r, living: true });
 }
 const P = {};
-for (const r of SRC.people) P[r.id] = { ...r, parents: r.parents || [], sources: r.sources || [], children: [], partners: [] };
+for (const r of SRC.people) P[r.id] = { ...r, parents: r.parents || [], fosterParents: r.fosterParents || [], sources: r.sources || [], children: [], fosterChildren: [], partners: [] };
 const ALL = Object.values(P);
 const ROOT = 'root';
 
 const yearOf = p => { const m = /\d{4}/.exec(p.born || ''); return m ? +m[0] : null; };
 const diedYear = p => { const m = /\d{4}/.exec(p.died || ''); return m ? +m[0] : null; };
 
-for (const p of ALL) for (const id of p.parents) P[id].children.push(p.id);
+for (const p of ALL) {
+  for (const id of p.parents) P[id].children.push(p.id);
+  for (const id of p.fosterParents) P[id].fosterChildren.push(p.id);
+}
 for (const p of ALL) p.children.sort((a, b) => (yearOf(P[a]) ?? 9999) - (yearOf(P[b]) ?? 9999));
 
 function addPartner(a, b) { if (a !== b && !P[a].partners.includes(b)) P[a].partners.push(b); }
@@ -632,7 +635,8 @@ function viewPerson(id) {
 
   // partner, syskon, barn
   const relatedStories = SRC.stories.filter(s => s.id &&
-    (s.people[0] === id || (p.highlight && s.people.includes(id))));
+    (s.people[0] === id || (s.people.includes(id) &&
+      (p.highlight || p.fosterChildren.some(child => s.people.includes(child))))));
   const photos = personPhotos.filter(photo => photo.people.includes(id));
   const partners = p.partners.filter(x => !P[x].unknown);
   const siblings = siblingsOf(p);
@@ -672,14 +676,14 @@ function viewPerson(id) {
       <p>${tr('Anenummer är släktforskarnas sätt att numrera anor. Simon har nummer 1, hans far 2 och mor 3. En persons far har dubbla numret och mor dubbla numret plus ett.')}${multi ? tr(' Den här personen har flera nummer eftersom hon eller han är ana i mer än en linje: två av barnen finns båda i Simons släkt.') : ''}</p>
     </details>` : '';
 
-  const childrenBlock = `
+  const childrenBlock = children.length || !p.fosterChildren.length ? `
     <section class="tier tier-children" aria-labelledby="ch-h">
       <h2 class="tier-label" id="ch-h">${ICON.down}<span>${children.length <= 1 ? 'Barn' : `Barn <span class="muted">(${children.length})</span>`}</span><small>${tr('närmare vår tid')}</small></h2>
       ${children.length ? `<div class="tier-cards kids">${children.map(c => card(c, {
         cls: leadsTo(c) ? 'on-line' : '',
         flag: leadsTo(c) ? (viewer?.id ? (c === a ? tr('Det är du') : tr('Leder till dig')) : (c === ROOT ? 'Simon' : tr('Leder till Simon'))) : (P[c].tentative?.includes(id) ? tr('Sannolikt barn') : '')
       })).join('')}</div>` : `<p class="tier-empty">${PRIV ? tr('Inga barn finns med i trädet.') : tr('Inga barn visas för den här personen i den publika utgåvan.')}</p>`}
-    </section>`;
+    </section>` : '';
 
   return `
   <div class="walk">
@@ -690,10 +694,14 @@ function viewPerson(id) {
     </div>
     ${trail}
 
-    <section class="tier tier-parents" aria-labelledby="pa-h">
+    ${known.length || !p.fosterParents.length ? `<section class="tier tier-parents" aria-labelledby="pa-h">
       <h2 class="tier-label" id="pa-h">${ICON.up}<span>${tr('Föräldrar')}</span><small>${tr('längre bakåt i tiden')}</small></h2>
       ${parents}
-    </section>
+    </section>` : ''}
+    ${p.fosterParents.length ? `<section class="tier tier-parents" aria-labelledby="foster-pa-h">
+      <h2 class="tier-label" id="foster-pa-h">${ICON.up}<span>${tr('Fosterföräldrar')}</span></h2>
+      <div class="tier-cards parents-${p.fosterParents.length}">${p.fosterParents.map(parent => card(parent, { rel: '' })).join('')}</div>
+    </section>` : ''}
 
     <div class="focus-row">
       <article class="focus side-${p.side || 'x'} st-${st}" ${vt(id)} aria-labelledby="focus-name">
@@ -725,6 +733,10 @@ function viewPerson(id) {
     </div>
 
     ${childrenBlock}
+    ${p.fosterChildren.length ? `<section class="tier tier-children" aria-labelledby="foster-ch-h">
+      <h2 class="tier-label" id="foster-ch-h">${ICON.down}<span>${tr('Fosterbarn')}</span></h2>
+      <div class="tier-cards kids">${p.fosterChildren.map(child => card(child, { rel: '' })).join('')}</div>
+    </section>` : ''}
   </div>`;
 }
 // rak linje till vänster, sidogren till höger, från den gemensamma anan
@@ -849,6 +861,8 @@ function viewCloseFamily(p) {
   }
   const groups = [
     { title: 'Barn', ids: p.children },
+    { title: tr('Fosterbarn'), ids: p.fosterChildren },
+    { title: tr('Fosterföräldrar'), ids: p.fosterParents },
     { title: tr('Syskon'), ids: siblingsOf(p) },
     { title: 'Partner', ids: partners, relation: 'Partner' },
     { title: tr('Medföräldrar'), ids: coParents, relation: tr('Medförälder') }

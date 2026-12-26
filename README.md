@@ -20,6 +20,9 @@ av `parents` till en gemensam ana måste finnas i `data.js`. En avliden släktin
 på anans sida om personen är med i en berättelse eller har fältet `highlight`,
 en källbelagd mening om vad som är intressant: `"highlight":"Grundade idrottsföreningen 1917."`.
 
+Ange fosterföräldrar som person-id i `fosterParents`. Personkorten visar länken
+från båda håll. Anlistor, släktskapsberäkningar och GEDCOM använder `parents`.
+
 ## Personlig länk
 
 Lägg till `?jag=` för att sidan ska tilltala besökaren direkt, t.ex. `…/?jag=mormor`
