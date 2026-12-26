@@ -230,6 +230,12 @@ window.SLAKT_MAP_PLACES = {
     ['rystad', 'Rystad socken', 58.46688, 15.6714, 8126503, ['Rystad, Östergötlands län', 'Malma ägor, Rystad']],
     ['harna-vreta-kloster', 'Härna i Vreta kloster', 58.46667, 15.53333, 2707699, ['Härna, Vreta kloster']],
     ['myra-vreta-kloster', 'Myra i Vreta kloster', 58.46667, 15.43333, 2690698, ['Myra, Vreta kloster']],
+    ['klostergarden-vreta-kloster', 'Klostergården vid Vreta kloster', 58.48333, 15.51667, 2662344, ['Klostergården, Vreta kloster']],
+    ['backgarden-tjallmo', 'Backgården i Tjällmo', 58.71667, 15.35, 2723883, ['Backgården, Tjällmo']],
+    ['vilkhyttan-tjallmo', 'Vilkhyttan i Tjällmo', 58.75, 15.28333, 2662927, ['Vilkhyttan, Tjällmo']],
+    ['gryteback-tjallmo', 'Grytebäck i Tjällmo', 58.75, 15.41667, 2710151, ['Grytebäck, Tjällmo']],
+    // Gårdens läge enligt Lantmäteriets ortnamn (364972). GeoNames anger Godegårds socken.
+    ['uppsala-godegard', 'Uppsala i Godegård', 58.713364, 15.162264, 8131622, ['Uppsala, Godegård']],
     ['rokinge-vreta-kloster', 'Rökinge i Vreta kloster', 58.46667, 15.48333, 2681985, ['Rökinge, Vreta kloster', 'Sörgården, Rökinge, Vreta kloster']],
     ['vreta-kloster', 'Vreta kloster socken', 58.48932, 15.50276, 8126518, ['Vreta kloster, Östergötlands län', 'Marieborg, Vreta kloster', 'Linderyd, Vreta kloster', 'Hagaborg, Vreta kloster', 'Sjögestads Postgård, Vreta kloster', 'Hagegården, Vreta kloster', 'Brunsholm, Vreta kloster', 'Fattighuset, Vreta kloster']],
     ['slaka', 'Slaka socken', 58.3642, 15.54401, 8128106, ['Slaka, Östergötlands län', 'Åsmestad rusthåll, Slaka', 'Åsmestad, Slaka']],
