@@ -707,7 +707,7 @@ function viewPerson(id) {
         <h1 id="focus-name" class="focus-name" tabindex="-1">${esc(displayName(p))}</h1>
         ${photos.length ? `<div class="profile-photos">${photos.map(storyPhoto).join('')}</div>` : ''}
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
-        ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+        ${p.note ? p.note.split(/\n{2,}/).map(part => `<p class="note">${esc(part)}</p>`).join('') : ''}
         <div class="status-box st-${st}">${ICON[st]}<p><b>${tr(STATUS[st].label)}.</b> ${tr(STATUS[st].text)}</p></div>
         ${multi ? `<p class="callout">${tr('Den här personen är ana till Simon på {0} olika sätt, eftersom två av barnen båda finns i släkten.', p.ahnen.length)}</p>` : ''}
         ${hasKnownParents(id) ? `<p><a class="btn btn-ghost btn-small" href="#/oversikt${id === a ? '' : '/' + id}">${id === a ? tr('Visa alla anor i översikten') : tr('Visa anorna i översikten')}</a></p>` : ''}
@@ -1392,7 +1392,7 @@ function exportGedcom() {
     if (p.born || p.bornDate) { L.push('1 BIRT', `2 DATE ${gDate(p.born, p.bornDate)}`); if (p.bornPlace) L.push(`2 PLAC ${p.bornPlace}`); }
     if (p.died || p.diedDate) { L.push('1 DEAT', `2 DATE ${gDate(p.died, p.diedDate)}`); if (p.diedPlace) L.push(`2 PLAC ${p.diedPlace}`); if (p.cause) L.push(`2 CAUS ${p.cause}`); }
     const notes = [p.place && `Orter: ${p.place}.`, p.note, p.caution && 'Osäker uppgift.', !p.sources.length && 'Källa: familjens sammanställning.'].filter(Boolean).join(' ');
-    if (notes) long(1, 'NOTE', notes);
+    if (notes) long(1, 'NOTE', notes.replace(/[\r\n]+/g, ' '));
     for (const s of p.sources) L.push(`1 SOUR ${sref(s)}`, `2 PAGE ${s[0]}`);
     for (const F of fams.values()) {
       if (F.kids.includes(p.id)) L.push(`1 FAMC ${F.id}`);
