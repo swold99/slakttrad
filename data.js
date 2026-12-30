@@ -3187,6 +3187,24 @@ window.SLAKT = {
   ],
   "stories": [
   {
+    "id": "marius-julafton",
+    "place": "Familjen Sylte · Marys barndom",
+    "title": "Julaftonen då Marius välte bordet",
+    "text": "Mary Sylte berättade för sin dotter om en julafton hemma hos familjen. Maten stod redan på bordet när hennes pappa Marius kom hem med en kamrat. Barnen såg att båda männen var berusade och blev rädda. Alla utom de två yngsta, Arne och Karsten, försökte sitta alldeles stilla.\n\nJohn, den äldste av pojkarna, viskade till sina syskon: ”Vi må sitte stille, for far er full.” Han viskade lite för högt.\n\nMarius hörde vartenda ord. Han reste sig i ilska och skrek: ”Jaså, så dere tror jeg er full!” Sedan tog han tag i ena kortänden av bordet och välte det. Julsteken och potatisen for åt alla håll tillsammans med tallrikar, glas och bestick.\n\nKamraten försökte stoppa honom, men som Mary berättade var julaftonen redan förstörd.",
+    "people": [
+      "n26",
+      "n13",
+      "john-magnus-sylte",
+      "carne-sylte",
+      "ckarsten-sylte"
+    ],
+    "sources": [
+      [
+        "Familjens minnesbok · Marys berättelse om julaftonen, återgiven av hennes dotter"
+      ]
+    ]
+  },
+  {
     "id": "elna-fonstret",
     "place": "Oslo",
     "title": "Rösten från bakgården",
