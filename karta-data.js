@@ -609,6 +609,8 @@ window.SLAKT_MAP_PLACES = {
     ['svinoya-i-svolvaer', 'Svinøya, Svolvær', 68.23342, 14.57806, 17307],
     ['bjornevatn', 'Bjørnevatn', 69.66745, 29.98722, 869112],
     ['bergen', 'Bergen', 60.39323, 5.3245, 551660],
+    ['store-skanland', 'Store Skånland', 68.58121, 16.58043, 986232],
+    ['afjord', 'Åfjord', 63.96068, 10.22468, 195386],
     ['trondenes', 'Trondenes', 68.81777, 16.55049, 363468],
     ['kvaefjord', 'Kvæfjord', 68.77201, 16.17294, 86927],
     ['kveoya', 'Kveøya', 68.76402, 16.10962, 563404],
