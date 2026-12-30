@@ -258,7 +258,7 @@ function computeRel(id, a) {
     if (st.length === 1) return { t: pre + half + (st[0] === 'f' ? (f ? 'moster' : 'morbror') : (f ? 'faster' : 'farbror')) };
     return { t: pre + upTerm(st) + 's ' + half + (f ? tr('syster') : 'bror') };
   }
-  for (const par of p.parents) { const r = rel(par, a); if (r?.t) return { t: gen(r.t) + ' ' + (p.sex === 'f' ? tr('dotter') : tr('son')) }; }
+  for (const par of p.parents) { const r = rel(par, a); if (r?.t) return { t: gen(r.t) + ' ' + (p.sex === 'f' ? tr('dotter') : p.sex === 'm' ? tr('son') : tr('barn')) }; }
   for (const pa of p.partners) {
     if (P[pa].unknown) continue;
     const r = rel(pa, a);
@@ -1337,11 +1337,17 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Ett ensamt föräldra-id kan tillhöra modern.
+function exportParents(p) {
+  const [first, second] = p.parents;
+  return first && !second && P[first].sex === 'f' ? [null, first] : [first, second];
+}
+
 function exportCsv() {
   const cols = ['id', 'anenummer', 'generation', 'namn', 'kön', 'född', 'död', 'orter', 'gren', 'underlag', 'far', 'mor', 'anteckning', 'källor'];
   const q = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
   const rows = ALL.filter(historic).map(p => [p.id, (p.ahnen || []).join(' '), p.gen ?? '', p.name, p.sex, p.bornDate || p.born, p.diedDate || p.died, p.place, SIDE[p.side], STATUS[status(p)].label,
-    P[p.parents[0]] && historic(P[p.parents[0]]) ? P[p.parents[0]].name : '', P[p.parents[1]] && historic(P[p.parents[1]]) ? P[p.parents[1]].name : '',
+    ...exportParents(p).map(id => P[id] && historic(P[id]) ? P[id].name : ''),
     p.note, p.sources.map(([t, u]) => `${t} <${u}>`).join(' | ')].map(q).join(','));
   download('simons-slakt.csv', '﻿' + cols.join(',') + '\n' + rows.join('\n'), 'text/csv;charset=utf-8');
 }
@@ -1373,7 +1379,7 @@ function exportGedcom() {
     return fams.get(k);
   };
   for (const p of people) {
-    const [f, m] = p.parents.map(x => ok.has(x) ? x : null);
+    const [f, m] = exportParents(p).map(x => ok.has(x) ? x : null);
     if (f || m) fam(f, m).kids.push(p.id);
   }
   // par utan historiska barn (t.ex. föräldrar till en nutida person) blir egna familjer
