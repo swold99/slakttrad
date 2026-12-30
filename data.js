@@ -3212,6 +3212,32 @@ window.SLAKT = {
   ],
   "stories": [
   {
+    "id": "alkohol-i-familjen",
+    "place": "Ålesund · Bødalen · Oslo",
+    "title": "Alkoholen i familjen – från julbordet till Alternativ jul",
+    "text": "I familjens minnesbok berättar Mary och Gabriel Wøiens dotter om hur alkoholen påverkade hennes familj. Ett av minnena handlar om hennes mormor, Jenny Sylte. När Jenny hade dött hittade familjen ett hemligt fack i hennes handväska. Där hade hon gömt hushållspengarna. Enligt dotterdottern ville Jenny vara säker på att pengarna räckte till det som behövdes hemma. Hennes man Marius ville gärna använda dem till sprit.\n\nDottern Mary berättade om en julafton i Ålesund. Maten stod på bordet när Marius kom hem med en kamrat. Båda var berusade. John Sylte, den äldste av pojkarna, viskade till syskonen att de måste sitta stilla för att pappa var full. Marius hörde honom. Han tog tag i bordet och välte det så att steken, potatisen, tallrikarna och glasen for åt alla håll. Kamraten försökte hejda honom.\n\nMary mindes också hur Marius en gång jagade Jenny med en yxa eller en kniv. Mary ställde sig mellan dem och fick honom att lugna sig. När hon själv hade fått en dotter önskade hon att dottern skulle träffa en snäll man med fast arbete som inte drack.\n\nI ett brev till sonen Arne den 24 oktober 1945 skrev Jenny om sin oro för hans lillebror Karsten. Han var borta varje natt och drack, skrev hon. Jenny hoppades att Marius skulle få ordning på saken när han kom hem från sjön. John svarade att pappa nog själv skulle hamna där. Brevet berättar om den hösten. Hur länge Karsten drack på det sättet vet vi inte.\n\nPå andra sidan släkten, i Bødalen, visste barnen hur helgkvällarna brukade sluta för farbror Einar Wøien. När han hade druckit sig full satte han sig vid köksbordet med pannan i händerna. Först gled den ena armbågen över bordskanten, sedan den andra. Barnen väntade på att han skulle börja sjunga ”Sangen om piken i dalen”. De såg honom gråta. Efteråt undrade de om han skulle klara de tjugofem metrarna hem till sitt lilla hus.\n\nEinars bror Halvdan blev hård i tonen när han drack och kom gång på gång med anklagelser mot sin hustru Ragnhild. Brorsdottern mindes att hon ofta såg Ragnhild berusad. Hon mindes också att Ragnhild alltid var vänlig mot henne och att hon kunde slappna av i hennes sällskap.\n\nNär Halvdan och Ragnhild drack kunde de både gräla och slåss. En natt sprang ett barn barfota över det vassa gruset för att hämta hjälp. Gabriel drog på sig byxorna och gick ner till huset i äppelträdgården. Han hade fått gå emellan förr.\n\nGabriels dotter mindes lättnaden över att hennes egen pappa aldrig kom hem full. Han kunde ta en öl efter jobbet på lördagar. När de vuxna drack karsk, kaffe med sprit och socker, höll sig Mary till kaffet.\n\nI Oslo brukade Gabriels syster Elna och hennes man Erling Henriksen fira lördagskvällarna med Erlings bror och hans hustru. Då kom ”blåkorken” fram, en flaska med 60-procentig sprit. I ett annat minne beskriver författaren hustrun till Erlings bror som en kvinna med stor livserfarenhet och ett stort behov av alkohol. Om de övriga berättar hon att de gärna drack tillsammans. Det säger oss inte om de var beroende.\n\nMarys syster Esther var gift med John Nesset. Enligt författaren uteslöt Jehovas vittnen honom en tid. Hon förknippar det både med hur han behandlade sin styvson Erling Nesset och med att han gärna tog sig en sup. Efter några år fick han komma tillbaka. Hur mycket han drack framgår inte.\n\nFörfattarens förste man, Bjørn Johansen, växte upp med en far som enligt hennes berättelse drack mycket och var våldsam. Efter Bjørns konfirmation lämnade hans mor fadern. Att bo kvar ensam med honom var otänkbart för Bjørn. Han började på en sjömansskola med internat. I sitt eget hem hade paret ingen alkohol.\n\nNär hon senare lärde känna Erik Lian berättade han att han var nykter alkoholist. Han hade fått behandling i nio månader på Eina. De gifte sig 1974. Några år senare började Erik dricka igen. Han gömde sig med alkoholen i båten eller på lagret. Hon beskriver hur bitter och grälsjuk han kunde bli och hur hon själv letade efter gömda flaskor, också under de veckor då han var nykter.\n\nI minnestalet över Erik finns ett datum för den dag då han blev nykter igen, den 16 april 1986. Han började träna, dansa och sjunga i kör.\n\nUnder många år hjälpte Erik till på Alternativ jul i Oslo. Dit kom människor som själva kämpade med missbruk. Han sa en gång att om han inte hade slutat dricka hade han kanske själv varit en av dem som behövde få en måltid där.",
+    "people": [
+      "n26",
+      "n27",
+      "john-magnus-sylte",
+      "n13",
+      "carne-sylte",
+      "ckarsten-sylte",
+      "einar-woien",
+      "halvdan-emanuel-woien",
+      "n12",
+      "erna-lovise-fossum",
+      "john-henry-nesset",
+      "esther-andrea-sylte",
+      "erling-jarle-nesset"
+    ],
+    "sources": [
+      [
+        "Familjens minnesbok · Marys berättelser, Jennys brev till Arne den 24 oktober 1945, minnen från Bødalen och Oslo, avsnittet ”Erik og alkoholen” och minnestalet över Erik Lian."
+      ]
+    ]
+  },
+  {
     "id": "arne-breven",
     "place": "Norge och Kalifornien",
     "title": "Breven från morbror Arne",
