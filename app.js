@@ -634,9 +634,7 @@ function viewPerson(id) {
   }
 
   // partner, syskon, barn
-  const relatedStories = SRC.stories.filter(s => s.id &&
-    (s.people[0] === id || (s.people.includes(id) &&
-      (p.highlight || p.fosterChildren.some(child => s.people.includes(child))))));
+  const relatedStories = SRC.stories.filter(s => s.id && s.people.includes(id));
   const photos = personPhotos.filter(photo => photo.people.includes(id));
   const partners = p.partners.filter(x => !P[x].unknown);
   const siblings = siblingsOf(p);
@@ -713,7 +711,10 @@ function viewPerson(id) {
         <div class="status-box st-${st}">${ICON[st]}<p><b>${tr(STATUS[st].label)}.</b> ${tr(STATUS[st].text)}</p></div>
         ${multi ? `<p class="callout">${tr('Den här personen är ana till Simon på {0} olika sätt, eftersom två av barnen båda finns i släkten.', p.ahnen.length)}</p>` : ''}
         ${hasKnownParents(id) ? `<p><a class="btn btn-ghost btn-small" href="#/oversikt${id === a ? '' : '/' + id}">${id === a ? tr('Visa alla anor i översikten') : tr('Visa anorna i översikten')}</a></p>` : ''}
-        ${relatedStories.map(s => `<p><a class="btn btn-ghost btn-small" href="#/berattelser/${esc(s.id)}">${tr('Läs berättelsen')}</a></p>`).join('')}
+        ${relatedStories.length ? `<section class="sources" aria-labelledby="related-stories-h">
+          <h2 id="related-stories-h">${tr('Berättelser')}</h2>
+          <ul>${relatedStories.map(s => `<li><a href="#/berattelser/${esc(s.id)}" lang="sv">${esc(s.title)}</a></li>`).join('')}</ul>
+        </section>` : ''}
         ${sources}
         ${meta}
       </article>
@@ -1545,6 +1546,9 @@ function storyGrid(stories) {
           ${photosForStory(s).map(storyPhoto).join('')}
           ${storyPhoto(s.photo)}
           ${s.text.split('\n\n').map(paragraph => `<p lang="sv">${esc(paragraph)}</p>`).join('')}
+          ${s.sources?.length ? `<p class="muted"><small><b>${tr('Källor')}</b><br>${s.sources.map(([label, url]) =>
+            url ? `<a lang="sv" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : `<span lang="sv">${esc(label)}</span>`
+          ).join('<br>')}</small></p>` : ''}
           <p class="story-links">
             ${s.people.map(id => `<a class="btn btn-small" href="#/person/${id}">${tr('Visa {0} i trädet', esc(storyPersonLabel(P[id])))}</a>`).join(' ')}
           </p>

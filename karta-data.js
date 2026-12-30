@@ -339,6 +339,14 @@ window.SLAKT_MAP_PLACES = {
     ['osterplana', 'Österplana', 58.56667, 13.41667, 2685809]
   ],
   n: [
+    ['heggedal', 'Heggedal', 59.79178, 10.44811, 689694],
+    ['slemmestad', 'Slemmestad', 59.78074, 10.49701, 4674],
+    ['geiranger', 'Geiranger', 62.10186, 7.20719, 617420],
+    ['ostre-gravlund', 'Østre gravlund i Oslo', 59.91360, 10.80769, 308081],
+    ['ulleval-sjukhus', 'Ullevåls sjukhus i Oslo', 59.93697, 10.73682, 509709],
+    ['akershus-fastning', 'Akershus fästning i Oslo', 59.90750, 10.73703, 1094639],
+    ['enerhaugen', 'Enerhaugen i Oslo', 59.91287, 10.76908, 1086994],
+    ['brandval', 'Brandval', 60.31592, 12.01838, 758252],
     ['arvoll-oslo', 'Årvoll i Oslo', 59.94611, 10.81527, 611038, ['Årvoll']],
     ['grefsen-kapell', 'Grefsen kyrkogård', 59.95538, 10.77105, 144704, ['Grefsen kapell']],
     ['grini-fangeleir', 'Grini fångläger i Bærum', 59.95445, 10.58295, 368995, ['Grini fangeleir']],
@@ -697,6 +705,7 @@ window.SLAKT_MAP_PLACES = {
     ['hamburg', 'Hamburg', 53.55073, 9.99302, 2911298, ['Hamburg, Tyskland']]
   ],
   us: [
+    ['fremont', 'Fremont, Kalifornien', 37.54827, -121.98857, 5350734, ['Fremont']],
     ['new-york-city', 'New York (staden)', 40.71427, -74.00597, 5128581],
     ['weston-connecticut', 'Weston, Connecticut', 41.22839, -73.37253, 4845581],
     ['norwalk-connecticut', 'Norwalk, Connecticut', 41.11760, -73.40790, 4839822],

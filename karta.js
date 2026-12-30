@@ -34,7 +34,7 @@ const bounds = {
   west: [12.4, 57.65, 14, 58.6],
   oslo: [9.5, 59.35, 11.55, 60.15],
   more: [5.9, 62.35, 7.5, 62.95],
-  usa: [-119, 27, -72.5, 42]
+  usa: [-123, 27, -72.5, 42]
 };
 const geography = window.SLAKT_MAP_GEOMETRY;
 const state = { viewerId: null, period: 'all', region: 'all', selected: null, group: null, manual: null, relatives: false };
