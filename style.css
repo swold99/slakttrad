@@ -266,7 +266,7 @@ a.pcard:hover .pc-name { text-decoration: underline; text-decoration-thickness: 
 }
 .sib-list a:hover { border-color: var(--line-2); background: #fffaf0; }
 .sib-list span { font: 600 1.02rem/1.25 var(--serif); }
-.sib-list small { color: var(--muted); white-space: nowrap; font-size: .84rem; }
+.sib-list small { color: var(--muted); overflow-wrap: anywhere; font-size: .84rem; }
 
 .tier-children { margin-top: 1.6rem; position: relative; padding-top: 1.8rem; }
 .tier-children::before { content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 1.3rem; margin-left: -1px; background: var(--line-2); }
