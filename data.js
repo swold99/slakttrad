@@ -2691,6 +2691,7 @@ window.SLAKT = {
     "coliver-sylthe": [
       ["molde", 1920, "Bostad", "Hotellbud i folkräkningen", "Oliver i folkräkningen 1920"],
       ["kopenhamn", 1928, "Studier", "Konstakademien 1928–1929", "Norsk kunstnerleksikon"],
+      ["oslo", null, "Arbete", "Drev en fotobutik där brorsdottern Mary arbetade under kriget enligt familjens minnesbok"],
       ["kristiansund", "ca 1944", "Yrke", "Gesällbrev som fotograf", "Norsk kunstnerleksikon"],
       ["stockholm", 1955, "Vistelse", "Uppges ha vistats i Stockholm", "Norsk kunstnerleksikon"]
     ],
@@ -2822,6 +2823,7 @@ window.SLAKT = {
     "n13": [
       ["alesund", 1917, "Dop", "Ålesunds dopbok", "Dopboken"],
       ["kabelvag", null, "Bostad", "Bodde hos sin morfar som femtonåring enligt familjens minnesbok"],
+      ["oslo", null, "Arbete", "Retuschör i farbror Olivers fotobutik under kriget enligt familjens minnesbok"],
       ["akershus-fastning", null, "Arbete", "Städade på Akershus fästning enligt familjens minnesbok"],
       ["heggedal", 1946, "Vistelse", "Tillbringade sommaren i Heggedal enligt familjens minnesbok"],
       ["roros", 1957, "Flytt", "Bodde i Røros 1957–1967 enligt familjens minnesbok"],
@@ -3186,6 +3188,29 @@ window.SLAKT = {
     }
   ],
   "stories": [
+  {
+    "id": "mary-olivers-fotobutik",
+    "place": "Oslo · Andra världskriget",
+    "title": "Mary i farbror Olivers fotobutik",
+    "text": "Under kriget arbetade Mary Sylte en tid som retuschör i sin farbrors fotobutik i Oslo. Hennes uppgift var att göra små korrigeringar i fotografier för hand. Farbrodern var Marius yngre bror Oliver, både fotograf och målare. Som konstnär skrev han sitt namn Sylthe.\n\nI familjens minnesbok berättar Marys dotter om Olivers gripande och tiden i häktet i Oslo. Han misstänktes för att ha tillverkat falska identitetshandlingar åt den norska motståndsrörelsen. Enligt dottern stängde Oliver butiken och flydde till Sverige.\n\nFör Mary tog arbetet som retuschör slut när butiken stängde. Hon blev hemmafru igen. När Gabriels verkstad senare gick dåligt tog hon städjobb för att hjälpa till med försörjningen.\n\nMånga år senare undrade dottern hur det hade gått om Mary hade vågat söka sig till en annan fotobutik. Hon mindes retuschering som ett viktigt och välbetalt arbete i många år efter kriget.",
+    "people": [
+      "n13",
+      "coliver-sylthe"
+    ],
+    "sources": [
+      [
+        "Familjens minnesbok · Marys arbete som retuschör och farbrodern Olivers flykt"
+      ],
+      [
+        "Anders Dedekam jr., Oliver Sylthe – frem fra glemselen (2011), s. 45–46 · vidare läsning",
+        "https://www.nb.no/items/URN:NBN:no-nb_digibok_2015091148021?page=46"
+      ],
+      [
+        "Norsk kunstnerleksikon · Oliver Sylthes utbildning och arbete som fotograf och konstnär",
+        "https://nkl.snl.no/Oliver_Sylthe"
+      ]
+    ]
+  },
   {
     "id": "marius-julafton",
     "place": "Familjen Sylte · Marys barndom",
