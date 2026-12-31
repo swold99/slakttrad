@@ -596,6 +596,16 @@ const personPhotos = SRC.photos.filter(photo => photo.people.every(id => {
   return person && historic(person) && !person.living;
 }));
 
+// Endast den upplåsta familjeutgåvan har inbäddade fotografier.
+// Skapa en lokal bildadress per foto för både miniatyr och full storlek.
+const familyImages = new WeakMap();
+for (const photo of PRIV?.photos || []) {
+  if (!photo.people.every(id => P[id] && historic(P[id]))) continue;
+  const bytes = Uint8Array.from(atob(photo.jpeg), c => c.charCodeAt(0));
+  familyImages.set(photo, URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })));
+  personPhotos.push(photo);
+}
+
 function photosForStory(story) {
   return personPhotos.filter(photo => photo.stories?.includes(story.id));
 }
@@ -635,7 +645,7 @@ function viewPerson(id) {
 
   // partner, syskon, barn
   const relatedStories = SRC.stories.filter(s => s.id && s.people.includes(id));
-  const photos = personPhotos.filter(photo => photo.people.includes(id));
+  const photos = personPhotos.filter(photo => photo.people.includes(id) || photo.relatedProfiles?.includes(id));
   const partners = p.partners.filter(x => !P[x].unknown);
   const siblings = siblingsOf(p);
   const children = p.children;
@@ -1421,10 +1431,11 @@ function exportGedcom() {
 const PHOTO_ICON = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2"/><circle cx="11.5" cy="13" r="2"/><path d="m5 23 8-7 4 3 4-5 6 6"/></svg>';
 function storyPhoto(photo) {
   if (!photo) return '';
-  const safeLocal = /^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(photo.src || '');
+  const embedded = familyImages.get(photo);
+  const safeLocal = embedded || /^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(photo.src || '');
   const hasSource = /^https:\/\//i.test(photo.href || '');
   if (!safeLocal && !hasSource) return '';
-  const src = PRIV ? `../${photo.src}` : photo.src;
+  const src = embedded || (PRIV ? `../${photo.src}` : photo.src);
   const href = hasSource ? photo.href : src;
   const label = photo.label || (hasSource ? 'Se originalfotot' : 'Visa bilden i full storlek');
   const license = photo.license ? ` · <a href="${esc(photo.license.url)}" target="_blank" rel="noopener noreferrer">${esc(photo.license.name)}</a>` : '';
@@ -1478,7 +1489,7 @@ function viewGallery() {
   const stories = viewerStories();
   const photos = [];
   for (const photo of personPhotos) {
-    if (!photo.src || !photo.people.some(isAncestor)) continue;
+    if ((!photo.src && !familyImages.has(photo)) || !photo.people.some(isAncestor)) continue;
     const story = stories.find(story => photo.stories?.includes(story.id));
     photos.push({ photo, people: photo.people, story });
   }

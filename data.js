@@ -2891,6 +2891,15 @@ window.SLAKT = {
   },
   // people anger vilka profiler bilden ska visas på. stories anger berättelser som visar samma bild.
   "photos": [
+    {"people":["ase-guro-woien","n13","n12"],"stories":["mary-gabriel-annonsen"],"alt":"Mary och Gabriel med lilla Åse Guro","caption":"Mary Sylte till vänster. Gabriel Wøien håller deras första barn Åse Guro i famnen, 1944.","credit":"Familjens minnesbok · familjens fotosamling","src":"mary-gabriel-ase-guro.jpg"},
+    {"people":["n12"],"stories":["namnet-woien"],"alt":"Gabriel i mössa","caption":"Gabriel Wøien, 19 år.","credit":"Familjens minnesbok · familjens fotosamling","src":"gabriel-19.jpg"},
+    {"people":["n12"],"stories":["gabriel-vid-oslofjord"],"alt":"Gabriel i väst och slips","caption":"Gabriel Wøien, 23 år. Porträttet togs långt före räddningen i Oslo hamn.","credit":"Familjens minnesbok · familjens fotosamling","src":"gabriel-23.jpg"},
+    {"people":["n25","n24","aslaug-helene-gudem","harald-kristoffer-woyen","halvdan-emanuel-woien","einar-woien","n12","hildur-elfrida-woien","erna-lovise-fossum","ingrid-marie-woien"],"stories":["hilda-i-malet"],"alt":"Hilda och Edvard med åtta av sina barn","caption":"Hilda och Edvard firar diamantbröllop. Bakre raden från vänster är Vesla, Halvdan, Gabriel, Einar, Harald och Hildur. Framför dem sitter Elna, Hilda, Edvard och Ingrid.","credit":"Familjens minnesbok, s. 44 · familjens fotosamling","src":"diamantbrollop-woien.jpg"},
+    {"people":["n24"],"stories":[],"alt":"Edvard med mustasch i mörk kostym","caption":"Edvard Halvorsen Fossum, senare Wøien, Gabriels far.","credit":"Familjens minnesbok · familjens fotosamling","src":"edvard-fossum.jpg"},
+    {"people":["n13"],"stories":["mary-ynnej","mary-olivers-fotobutik"],"alt":"Mary i profil","caption":"Mary Ynnej Sylte. Hennes andra namn är moderns namn Jenny läst baklänges.","credit":"Familjens minnesbok · familjens fotosamling","src":"mary-sylte.jpg"},
+    {"people":["john-magnus-sylte","esther-andrea-sylte","carne-sylte","n13","ckarsten-sylte"],"stories":["musiken-i-jennys-kok","arne-breven"],"alt":"De fem syskonen Sylte tillsammans","caption":"Från vänster John, Esther, Arne, Mary och Karsten Sylte.","credit":"Familjens minnesbok · familjens fotosamling","src":"syskonen-sylte.jpg"},
+    {"people":["n26"],"stories":["marius-sylte-i-kriget","marius-julafton","jenny-brevet-och-lyra"],"alt":"Porträtt av Marius Sylte","caption":"Marius Mathiassen Sylte, maskinist och far till de fem syskonen Sylte.","credit":"Familjens minnesbok · familjens fotosamling","src":"marius-sylte.jpg"},
+    {"people":["n54","n27"],"stories":["jenny-hos-slaktaren"],"alt":"Johan Petter Salthammer med dottern Jenny i vit klänning","caption":"Johan Petter Andreassen Salthammer och hans dotter Jenny Andrea Salthammer.","credit":"Familjens minnesbok, s. 75 · familjens fotosamling","src":"johan-petter-jenny.jpg"},
     {
       "people": ["arne-john-eriksen"],
       "stories": ["ingrid-woien-efter-grini"],
