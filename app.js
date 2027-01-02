@@ -1700,11 +1700,58 @@ function bookText(text) {
 const bookWords = {
   och: 'og', före: 'før', efter: 'etter', senast: 'senest', tidigast: 'tidligst',
   uppgivet: 'oppgitt', mellan: 'mellom', januari: 'januar', enligt: 'ifølge',
-  senare: 'senere', husförhörslängder: 'husforhørslister'
+  senare: 'senere', husförhörslängder: 'husforhørslister', äldre: 'eldre',
+  Familjens: 'Familiens', familjens: 'familiens', minnesbok: 'minnebok',
+  december: 'desember', båda: 'begge', numren: 'utgavene',
+  Kristianiapolisen: 'Kristiania-politiet', okänd: 'ukjent', bild: 'bilde'
 };
 function bookDetail(value) {
   if (!value || window.SLAKT_LANG.lang !== 'nb') return value;
-  return String(value).replace(/[\p{L}]+/gu, word => Object.hasOwn(bookWords, word) ? bookWords[word] : word);
+  return String(value)
+    .replace(/[\p{L}]+/gu, word => Object.hasOwn(bookWords, word) ? bookWords[word] : word)
+    .replace(/\b(\d{1,2}) (januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember)\b/g, '$1. $2')
+    .replace(/\bca (?=\d)/g, 'ca. ');
+}
+
+// I bokmål anges släktsidan uttryckligen. Följ blodsbandet även när
+// den första föräldern i registret är ingift.
+function bookRelation(p) {
+  const role = overviewRelation(p) || sideRelation(p.id);
+  if (window.SLAKT_LANG.lang !== 'nb') return role;
+  const link = sideLink(p.id);
+  if (link?.trunk.length === 3 && [3, 4].includes(link.side.length)) {
+    const parent = P[link.trunk[1]], peer = P[link.side[2]];
+    const cousin = peer.sex === 'f' ? 'kusine' : peer.sex === 'm' ? 'fetter' : 'søskenbarn';
+    const branch = parent.sex === 'f' ? ' på morssiden' : parent.sex === 'm' ? ' på farssiden' : '';
+    if (peer.id === p.id) return cap(cousin) + branch;
+    const child = p.sex === 'f' ? 'Datter' : p.sex === 'm' ? 'Sønn' : 'Barn';
+    return child + ' av ' + cousin + branch;
+  }
+  if (P[anchor()].partners.includes(p.id)) {
+    const children = p.children.filter(id => P[id].parents.includes(anchor()));
+    if (children.length === 1 && p.sex && P[children[0]].sex) {
+      return (p.sex === 'f' ? 'Mor' : 'Far') + (P[children[0]].sex === 'f' ? ' til datteren din' : ' til sønnen din');
+    }
+    return 'Partner';
+  }
+  // Ett gemensamt barn styrker inte i sig att föräldrarna var gifta.
+  if (!link && !(p.id in ups(anchor())) && p.children.length === 1 && p.sex) {
+    const child = P[p.children[0]];
+    const relative = sideLink(child.id);
+    if (relative?.side.length === 2 && relative.trunk.length === 3) {
+      return (p.sex === 'f' ? 'Mor' : 'Far') + ' til ' + bookRelation(child).toLowerCase();
+    }
+  }
+  const terms = {
+    Halvfaster: 'Fars halvsøster', Faster: 'Fars søster', Farbror: 'Fars bror',
+    Halvmorbror: 'Mors halvbror', Morbror: 'Mors bror', Moster: 'Mors søster',
+    Halvfarbror: 'Fars halvbror', Halvmoster: 'Mors halvsøster',
+    'Søsters datter': 'Niese', 'Søsters sønn': 'Nevø', 'Søsters datters sønn': 'Grandnevø',
+    'Søsters datters datter': 'Grandniese', 'Farfars fru': 'Farfars kone'
+  };
+  if (Object.hasOwn(terms, role)) return terms[role];
+  return role.replace(/^(Halvmorbror|Halvfaster|Halvfarbror|Halvmoster|Faster|Farbror|Moster|Morbror)s /,
+    (_, key) => terms[key] + 's ').replace(/ fru$/, ' kone');
 }
 
 // Följ varje anas familj ned till läsaren och vidare till yngre generationer.
@@ -1731,8 +1778,12 @@ function bookProfiles(ancestors) {
     const p = P[id];
     for (const other of [...p.partners, ...p.fosterParents]) if (!P[other].unknown) members.add(other);
   }
-  const name = p => p.private && p.id !== anchor() && p.id !== ROOT
-    ? overviewRelation(p) || displayName(p) : personName(p);
+  const name = p => {
+    if (p.private && p.id !== anchor() && p.id !== ROOT) {
+      return (window.SLAKT_LANG.lang === 'nb' ? bookRelation(p) : overviewRelation(p)) || displayName(p);
+    }
+    return p.private || p.living ? personName(p) : tr(p.name);
+  };
   const known = ids => ids.filter(id => !P[id].unknown);
   const profiles = [];
   for (const id of members) {
@@ -1757,11 +1808,11 @@ function bookProfiles(ancestors) {
     }).join(', '));
     relatives('Föräldrar', p.parents);
     relatives('Fosterföräldrar', p.fosterParents);
-    relatives('Partners', p.partners);
+    relatives(window.SLAKT_LANG.lang === 'nb' && known(p.partners).length === 1 ? 'Partner' : 'Partners', p.partners);
     relatives('Syskon', siblingsOf(p));
     relatives('Barn', p.children);
     relatives('Fosterbarn', p.fosterChildren);
-    const title = name(p), role = overviewRelation(p) || sideRelation(id);
+    const title = name(p), role = bookRelation(p);
     profiles.push({ id, title, role: [role !== title && role, p.caution && tr('Osäker uppgift')].filter(Boolean).join(' · '),
       rows, note: p.private ? '' : bookText(p.note || p.highlight),
       order: id === anchor() ? -Infinity : yearOf(p) ?? Number(p.bornDate?.slice(0, 4) || Infinity) });

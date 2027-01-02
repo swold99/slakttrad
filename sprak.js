@@ -269,7 +269,7 @@ const bokmal = Object.freeze({
   "Öppna katalogposten för Hamburgs födelseindex": "Åpne katalogposten for Hamburgs fødselsregister",
   "Pappas sida": "Pappas side",
   "Mammas sida": "Mammas side",
-  "Sannolik släktlänk": "Sannsynlig slektskapslenke",
+  "Sannolik släktlänk": "Sannsynlig slektskap",
   "Visa {0} i trädet": "Vis {0} i treet",
   "Det finns inga berättelser med koppling till dina anor ännu.": "Det finnes ennå ingen fortellinger om anene dine.",
   "Det finns inga berättelser med koppling till Simons anor ännu.": "Det finnes ennå ingen fortellinger knyttet til Simons aner.",
@@ -371,6 +371,8 @@ const bokmal = Object.freeze({
   "Vigsel": "Vielse",
 
   // PDF
+  "Tvilling 1 till Esther och John": "Esther og Johns tvilling nr. 1",
+  "Tvilling 2 till Esther och John": "Esther og Johns tvilling nr. 2",
   "Skapar PDF …": "Lager PDF …",
   "PDF klar.": "PDF-en er klar.",
   "Det gick inte att skapa PDF-filen. Försök igen.": "Kunne ikke lage PDF-filen. Prøv igjen.",
@@ -387,8 +389,8 @@ const bokmal = Object.freeze({
   "Fullständig anlista": "Fullstendig aneliste",
   "Utgångspunkt nr 1  /  Far 2, mor 3": "Utgangspunkt nr. 1  /  Far 2, mor 3",
   "Inga anor finns registrerade för den här personen ännu.": "Ingen aner er registrert for denne personen ennå.",
-  "En fars nummer är dubbelt barnets nummer. En mors nummer är dubbelt plus ett.": "Farens nummer er det dobbelte av barnets. Morens nummer er det dobbelte pluss én.",
-  " * markerar en osäker länk på vägen.": " * markerer en usikker lenke på veien.",
+  "En fars nummer är dubbelt barnets nummer. En mors nummer är dubbelt plus ett.": "Farens nummer er det dobbelte av barnets nummer. Moren har nummeret etter faren.",
+  " * markerar en osäker länk på vägen.": " En stjerne (*) betyr at ett eller flere slektsledd er usikre.",
   "NR OCH SLÄKTSKAP": "NR. OG SLEKTSKAP",
   "NAMN": "NAVN",
   "FÖDD": "FØDT",
