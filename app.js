@@ -1689,9 +1689,28 @@ function ancestorPeople(id, ancestors = ups(id)) {
   return Object.keys(ancestors).filter(ancestor => ancestor !== id).map(ancestor => P[ancestor]);
 }
 
+// Släktbokens berättelser och persontexter har egna översättningar.
+// Slå upp hela originaltexten så att ändrade uppgifter aldrig får en gammal översättning.
+function bookText(text) {
+  if (!text || window.SLAKT_LANG.lang !== 'nb') return text;
+  return window.SLAKT_BOOK_NB?.[text] ?? tr(text);
+}
+
+// Behåll stavningen av platsnamn. Översätt bara orden som binder ihop uppgifterna.
+const bookWords = {
+  och: 'og', före: 'før', efter: 'etter', senast: 'senest', tidigast: 'tidligst',
+  uppgivet: 'oppgitt', mellan: 'mellom', januari: 'januar', enligt: 'ifølge',
+  senare: 'senere', husförhörslängder: 'husforhørslister'
+};
+function bookDetail(value) {
+  if (!value || window.SLAKT_LANG.lang !== 'nb') return value;
+  return String(value).replace(/[\p{L}]+/gu, word => Object.hasOwn(bookWords, word) ? bookWords[word] : word);
+}
+
 // Följ varje anas familj ned till läsaren och vidare till yngre generationer.
-// Ta också med syskon och kusiner vid den fjärde generationens gräns.
+// Ta också med syskon och kusiner vid den tredje generationens gräns.
 function bookProfiles(ancestors) {
+  const limit = 3;
   const members = new Set();
   function descend(id) {
     const p = P[id];
@@ -1701,7 +1720,7 @@ function bookProfiles(ancestors) {
     p.fosterChildren.forEach(descend);
   }
   for (const [id, path] of Object.entries(ancestors)) {
-    if (path.length > 4 || P[id].unknown) continue;
+    if (path.length > limit || P[id].unknown) continue;
     descend(id);
     siblingsOf(P[id]).forEach(descend);
     for (const parent of P[id].parents) {
@@ -1718,9 +1737,9 @@ function bookProfiles(ancestors) {
   const profiles = [];
   for (const id of members) {
     const p = P[id];
-    if (ancestors[id]?.length > 4) continue;
+    if (ancestors[id]?.length > limit) continue;
     const rows = [];
-    const fact = (key, value) => { if (value) rows.push(tr(key) + ' · ' + value); };
+    const fact = (key, value) => { if (value) rows.push(tr(key) + ' · ' + bookDetail(value)); };
     const event = (date, year, place) => [date ? fmtDate(date) : year, place].filter(Boolean).join(' · ');
     if (p.private) fact('Född', p.born);
     else {
@@ -1728,8 +1747,8 @@ function bookProfiles(ancestors) {
       if (!p.stillborn) fact('Död', event(p.diedDate, p.died, p.diedPlace));
       if (p.place !== p.bornPlace && p.place !== p.diedPlace) fact('Orter', p.place);
       if (!p.place && !p.bornPlace && !p.diedPlace) fact('Orter', eventPlaces(p).join(', '));
-      fact('Yrke', p.occupation);
-      fact('Dödsorsak', p.cause);
+      fact('Yrke', bookText(p.occupation));
+      fact('Dödsorsak', bookText(p.cause));
     }
     const relatives = (key, ids) => fact(key, known(ids).map(other => {
       const q = P[other];
@@ -1743,10 +1762,12 @@ function bookProfiles(ancestors) {
     relatives('Barn', p.children);
     relatives('Fosterbarn', p.fosterChildren);
     const title = name(p), role = overviewRelation(p) || sideRelation(id);
-    profiles.push({ title, role: [role !== title && role, p.caution && tr('Osäker uppgift')].filter(Boolean).join(' · '),
-      rows, note: p.private ? '' : p.note || p.highlight, generation: ancestors[id]?.length ?? Infinity });
+    profiles.push({ id, title, role: [role !== title && role, p.caution && tr('Osäker uppgift')].filter(Boolean).join(' · '),
+      rows, note: p.private ? '' : bookText(p.note || p.highlight),
+      order: id === anchor() ? -Infinity : yearOf(p) ?? Number(p.bornDate?.slice(0, 4) || Infinity) });
   }
-  return profiles.sort((a, b) => a.generation - b.generation || a.title.localeCompare(b.title, 'sv'));
+  // Läsaren först, därefter äldst till yngst. Behåll familjeordningen vid lika eller okänt år.
+  return profiles.sort((a, b) => a.order - b.order);
 }
 
 function eventPlaces(p) {
@@ -1754,12 +1775,13 @@ function eventPlaces(p) {
   return window.SLAKT_MAP.ancestorPlaces([p], SRC.mapEvents).map(place => place.name);
 }
 
-function bookPhotos() {
+function bookPhotos(isAncestor, stories) {
   const images = new Map();
-  for (const photo of [...personPhotos, ...SRC.stories.map(s => s.photo).filter(Boolean)]) {
+  const portraits = personPhotos.filter(photo => photo.people.some(isAncestor));
+  for (const photo of [...portraits, ...stories.map(s => s.photo).filter(Boolean)]) {
     const src = photoUrl(photo);
     if (!src || images.has(src)) continue;
-    const caption = [tr(photo.caption || photo.alt || ''), photo.credit, photo.license?.name].filter(Boolean).join(' · ');
+    const caption = [bookText(photo.caption || photo.alt || ''), bookDetail(photo.credit), photo.license?.name].filter(Boolean).join(' · ');
     images.set(src, { src, caption });
   }
   return [...images.values()];
@@ -1775,12 +1797,18 @@ function wireAncestryPdfs(root) {
     try {
       const ancestors = ups(id), confirmed = confirmedAncestors(id);
       const book = kind === 'book';
-      const stories = (book ? SRC.stories : kind === 'summary' ? viewerStories().slice(0, 2) : []).map(story => ({
-        title: story.title, text: story.text, place: story.place, connection: storyConnection(story, ancestors, confirmed)
+      const isAncestor = key => ancestors[key]?.length > 0 && !P[key].unknown;
+      // Första personen är berättelsens huvudperson. En omnämnd ana räcker inte.
+      const selected = book ? SRC.stories.filter(s => isAncestor(s.people[0]))
+        : kind === 'summary' ? viewerStories().slice(0, 2) : [];
+      const stories = selected.map(story => ({
+        title: book ? bookText(story.title) : story.title,
+        text: book ? bookText(story.text) : story.text,
+        place: bookText(story.place), connection: storyConnection(story, ancestors, confirmed)
       }));
       const places = book || kind === 'summary' ? window.SLAKT_MAP.ancestorPlaces(ancestorPeople(id, ancestors), SRC.mapEvents || {}) : [];
       await window.SLAKT_PDF.download(kind, {
-        eventPlaces, profiles: book ? bookProfiles(ancestors) : [], photos: book ? bookPhotos() : [],
+        eventPlaces, bookDetail, profiles: book ? bookProfiles(ancestors) : [], photos: book ? bookPhotos(isAncestor, selected) : [],
         center, person: key => P[key], family: Boolean(PRIV), stories, places, lifeYears,
         relation: path => path.length === 1 ? (path[0] === 'f' ? 'Mamma' : 'Pappa') : cap(upTerm(path))
       });

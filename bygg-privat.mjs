@@ -26,6 +26,8 @@ const pdfFonts = ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf'].map(name =>
 const pdfAssets = [
   read('vendor/pdf/jspdf.umd.min.js'),
   'window.SLAKT_PDF_FONTS = ' + JSON.stringify(pdfFonts) + ';',
+  read('bok-nb.js'),
+  ...(existsSync(new URL('privat/bok-nb.js', import.meta.url)) ? [read('privat/bok-nb.js')] : []),
   read('skriv-ut.js')
 ];
 
@@ -47,7 +49,7 @@ const scripts = [language, data, priv, mapData + map, ...pdfAssets, app]
   .map(source => `<script>\n${inline(source)}\n</script>`).join('\n');
 let html = read('index.html')
   .replace(/<link rel="stylesheet" href="style\.css(\?[^"]*)?">/, () => `<style>\n${css}\n</style>`)
-  .replace(/\s*<script src="(sprak|data|karta-data|karta|skriv-ut|app)\.js(\?[^"]*)?" defer><\/script>/g, '')
+  .replace(/\s*<script src="(sprak|data|karta-data|karta|bok-nb|skriv-ut|app)\.js(\?[^"]*)?" defer><\/script>/g, '')
   .replace(/<title>[^<]*<\/title>/, '<title>Simons släkt – privat familjeutgåva</title>\n<meta name="robots" content="noindex, nofollow">')
   .replace('<body>', '<body>\n<div class="priv-banner"><b data-i18n>Privat familjeutgåva.</b> <span data-i18n>Innehåller namn på levande personer – dela bara inom familjen.</span></div>')
   .replace(/<p id="edition-footer">.*?<\/p>/, '<p id="edition-footer"><b data-i18n>Simons släkt – privat familjeutgåva.</b> <span data-i18n>Innehåller namn och årtal för levande personer. Dela bara inom familjen.</span></p>')
