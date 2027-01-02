@@ -53,9 +53,20 @@ let html = read('index.html')
   .replace(/<p id="edition-footer">.*?<\/p>/, '<p id="edition-footer"><b data-i18n>Simons släkt – privat familjeutgåva.</b> <span data-i18n>Innehåller namn och årtal för levande personer. Dela bara inom familjen.</span></p>')
   .replace('</body>', () => scripts + '\n</body>');
 
-writeFileSync(new URL(OUT, import.meta.url), html);
+// Lokala file:-bilder går inte att läsa från en canvas i alla webbläsare.
+// Bädda in dem bara i den fristående filen. Webbutgåvan hämtar dem från sajten.
+const { photos, stories } = ctx.window.SLAKT;
+const offlineImages = {};
+for (const photo of [...photos, ...stories.map(s => s.photo)]) {
+  const src = photo?.src;
+  if (!/^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(src || '') || offlineImages[src]) continue;
+  const type = src.split('.').pop().toLowerCase().replace(/^jpg$/, 'jpeg');
+  offlineImages[src] = 'data:image/' + type + ';base64,' + readFileSync(new URL(src, import.meta.url)).toString('base64');
+}
+const offline = html.replace('<body>', () => '<body><script>window.SLAKT_IMAGES = ' + JSON.stringify(offlineImages) + ';</script>');
+writeFileSync(new URL(OUT, import.meta.url), offline);
 const named = Object.values(P.update || {}).filter(u => u.name).length + (P.add || []).length;
-console.log(`Klart: ${OUT} (${Math.round(html.length / 1024)} kB, ${named} namngivna nutida personer)`);
+console.log(`Klart: ${OUT} (${Math.round(offline.length / 1024)} kB, ${named} namngivna nutida personer)`);
 
 // ------------------------------------------------------------ krypterad version
 const PW_FILE = 'privat/losenord.txt', SALT_FILE = 'privat/salt.txt';

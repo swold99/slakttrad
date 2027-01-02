@@ -946,6 +946,7 @@ function viewFan() {
     <div class="seg" role="group" aria-label="${tr('Ladda ner PDF')}">
       <button type="button" data-ancestry-pdf="complete">${tr('Fullständig anlista (PDF)')}</button>
       <button type="button" data-ancestry-pdf="summary">${tr('Min släktöversikt (PDF)')}</button>
+      <button type="button" data-ancestry-pdf="book">${tr('Släktbok (PDF)')}</button>
     </div>
     <span class="muted" role="status" data-pdf-status></span>
   </div>
@@ -1429,18 +1430,22 @@ function exportGedcom() {
 /* ---- om källorna */
 
 const PHOTO_ICON = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2"/><circle cx="11.5" cy="13" r="2"/><path d="m5 23 8-7 4 3 4-5 6 6"/></svg>';
+function photoUrl(photo) {
+  if (familyImages.has(photo)) return familyImages.get(photo);
+  if (!/^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(photo.src || '')) return '';
+  return window.SLAKT_IMAGES?.[photo.src] || (PRIV ? `../${photo.src}` : photo.src);
+}
+
 function storyPhoto(photo) {
   if (!photo) return '';
-  const embedded = familyImages.get(photo);
-  const safeLocal = embedded || /^[a-z0-9][a-z0-9.-]*\.(png|jpe?g|webp|avif)$/i.test(photo.src || '');
+  const src = photoUrl(photo);
   const hasSource = /^https:\/\//i.test(photo.href || '');
-  if (!safeLocal && !hasSource) return '';
-  const src = embedded || (PRIV ? `../${photo.src}` : photo.src);
+  if (!src && !hasSource) return '';
   const href = hasSource ? photo.href : src;
   const label = photo.label || (hasSource ? 'Se originalfotot' : 'Visa bilden i full storlek');
   const license = photo.license ? ` · <a href="${esc(photo.license.url)}" target="_blank" rel="noopener noreferrer">${esc(photo.license.name)}</a>` : '';
   const details = `${photo.caption ? `<span>${esc(tr(photo.caption))}</span><br>` : ''}${esc(photo.credit || '')}${license}`;
-  if (!safeLocal) {
+  if (!src) {
     return `<p class="story-photo-source"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(tr(label))}</a>${details ? `<br><small>${details}</small>` : ''}</p>`;
   }
   return `<figure class="story-photo">
@@ -1684,6 +1689,82 @@ function ancestorPeople(id, ancestors = ups(id)) {
   return Object.keys(ancestors).filter(ancestor => ancestor !== id).map(ancestor => P[ancestor]);
 }
 
+// Följ varje anas familj ned till läsaren och vidare till yngre generationer.
+// Ta också med syskon och kusiner vid den fjärde generationens gräns.
+function bookProfiles(ancestors) {
+  const members = new Set();
+  function descend(id) {
+    const p = P[id];
+    if (p.unknown || members.has(id)) return;
+    members.add(id);
+    p.children.forEach(descend);
+    p.fosterChildren.forEach(descend);
+  }
+  for (const [id, path] of Object.entries(ancestors)) {
+    if (path.length > 4 || P[id].unknown) continue;
+    descend(id);
+    siblingsOf(P[id]).forEach(descend);
+    for (const parent of P[id].parents) {
+      if (!P[parent].unknown) siblingsOf(P[parent]).forEach(s => P[s].children.forEach(descend));
+    }
+  }
+  for (const id of [...members]) {
+    const p = P[id];
+    for (const other of [...p.partners, ...p.fosterParents]) if (!P[other].unknown) members.add(other);
+  }
+  const name = p => p.private && p.id !== anchor() && p.id !== ROOT
+    ? overviewRelation(p) || displayName(p) : personName(p);
+  const known = ids => ids.filter(id => !P[id].unknown);
+  const profiles = [];
+  for (const id of members) {
+    const p = P[id];
+    if (ancestors[id]?.length > 4) continue;
+    const rows = [];
+    const fact = (key, value) => { if (value) rows.push(tr(key) + ' · ' + value); };
+    const event = (date, year, place) => [date ? fmtDate(date) : year, place].filter(Boolean).join(' · ');
+    if (p.private) fact('Född', p.born);
+    else {
+      fact(p.stillborn ? 'Dödfödd' : 'Född', event(p.bornDate, p.born, p.bornPlace));
+      if (!p.stillborn) fact('Död', event(p.diedDate, p.died, p.diedPlace));
+      if (p.place !== p.bornPlace && p.place !== p.diedPlace) fact('Orter', p.place);
+      if (!p.place && !p.bornPlace && !p.diedPlace) fact('Orter', eventPlaces(p).join(', '));
+      fact('Yrke', p.occupation);
+      fact('Dödsorsak', p.cause);
+    }
+    const relatives = (key, ids) => fact(key, known(ids).map(other => {
+      const q = P[other];
+      const uncertain = p.tentative?.includes(other) || q.tentative?.includes(id);
+      return name(q) + (q.private && q.born ? ' (' + q.born + ')' : '') + (uncertain ? ' (?)' : '');
+    }).join(', '));
+    relatives('Föräldrar', p.parents);
+    relatives('Fosterföräldrar', p.fosterParents);
+    relatives('Partners', p.partners);
+    relatives('Syskon', siblingsOf(p));
+    relatives('Barn', p.children);
+    relatives('Fosterbarn', p.fosterChildren);
+    const title = name(p), role = overviewRelation(p) || sideRelation(id);
+    profiles.push({ title, role: [role !== title && role, p.caution && tr('Osäker uppgift')].filter(Boolean).join(' · '),
+      rows, note: p.private ? '' : p.note || p.highlight, generation: ancestors[id]?.length ?? Infinity });
+  }
+  return profiles.sort((a, b) => a.generation - b.generation || a.title.localeCompare(b.title, 'sv'));
+}
+
+function eventPlaces(p) {
+  if (p.private || p.living || !SRC.mapEvents?.[p.id]) return [];
+  return window.SLAKT_MAP.ancestorPlaces([p], SRC.mapEvents).map(place => place.name);
+}
+
+function bookPhotos() {
+  const images = new Map();
+  for (const photo of [...personPhotos, ...SRC.stories.map(s => s.photo).filter(Boolean)]) {
+    const src = photoUrl(photo);
+    if (!src || images.has(src)) continue;
+    const caption = [tr(photo.caption || photo.alt || ''), photo.credit, photo.license?.name].filter(Boolean).join(' · ');
+    images.set(src, { src, caption });
+  }
+  return [...images.values()];
+}
+
 function wireAncestryPdfs(root) {
   const buttons = [...root.querySelectorAll('[data-ancestry-pdf]')];
   const status = $('[data-pdf-status]', root);
@@ -1693,11 +1774,13 @@ function wireAncestryPdfs(root) {
     status.textContent = tr('Skapar PDF …');
     try {
       const ancestors = ups(id), confirmed = confirmedAncestors(id);
-      const stories = kind === 'summary' ? viewerStories().slice(0, 2).map(story => ({
-        title: story.title, text: story.text, connection: storyConnection(story, ancestors, confirmed)
-      })) : [];
-      const places = kind === 'summary' ? window.SLAKT_MAP.ancestorPlaces(ancestorPeople(id, ancestors), SRC.mapEvents || {}) : [];
+      const book = kind === 'book';
+      const stories = (book ? SRC.stories : kind === 'summary' ? viewerStories().slice(0, 2) : []).map(story => ({
+        title: story.title, text: story.text, place: story.place, connection: storyConnection(story, ancestors, confirmed)
+      }));
+      const places = book || kind === 'summary' ? window.SLAKT_MAP.ancestorPlaces(ancestorPeople(id, ancestors), SRC.mapEvents || {}) : [];
       await window.SLAKT_PDF.download(kind, {
+        eventPlaces, profiles: book ? bookProfiles(ancestors) : [], photos: book ? bookPhotos() : [],
         center, person: key => P[key], family: Boolean(PRIV), stories, places, lifeYears,
         relation: path => path.length === 1 ? (path[0] === 'f' ? 'Mamma' : 'Pappa') : cap(upTerm(path))
       });

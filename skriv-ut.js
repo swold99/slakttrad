@@ -227,7 +227,8 @@ function heading(draw, title, { p, life }, extra, continuation = false) {
   return noteY + (extra ? 17 : 12);
 }
 
-function fullList(doc, draw, positions) {
+function fullList(doc, draw, positions, eventPlaces) {
+  const withPlaces = Boolean(eventPlaces);
   const [start] = positions;
   let y = heading(draw, tr('Fullständig anlista'), start, tr('Utgångspunkt nr 1  /  Far 2, mor 3'));
   const groups = new Map();
@@ -253,9 +254,14 @@ function fullList(doc, draw, positions) {
     draw.write(tr('Generation ') + generation + (continued ? ' (forts.)' : ''), margin, y, 15, 'bold', teal);
     y += 7;
     draw.write(tr('NR OCH SLÄKTSKAP'), margin, y, 8, 'bold', muted);
-    draw.write(tr('NAMN'), 91, y, 8, 'bold', muted);
-    draw.write(tr('FÖDD'), 154, y, 8, 'bold', muted);
-    draw.write(tr('DÖD'), 174, y, 8, 'bold', muted);
+    if (withPlaces) {
+      draw.write(tr('Namn och år').toUpperCase(), 83, y, 8, 'bold', muted);
+      draw.write(tr('Orter').toUpperCase(), 142, y, 8, 'bold', muted);
+    } else {
+      draw.write(tr('NAMN'), 91, y, 8, 'bold', muted);
+      draw.write(tr('FÖDD'), 154, y, 8, 'bold', muted);
+      draw.write(tr('DÖD'), 174, y, 8, 'bold', muted);
+    }
     draw.rule(margin, y + 2.5, 194, y + 2.5);
     y += 9;
   };
@@ -270,15 +276,22 @@ function fullList(doc, draw, positions) {
       const [first] = entries;
       const role = [...new Set(entries.map(e => e.role))].join(', ');
       const refs = entries.map(e => String(e.number) + (e.certain ? '' : '*')).join(', ');
-      const columns = [
+      const p = first.p;
+      const places = p.private ? [] : [...new Set([p.bornPlace, p.diedPlace, p.place].filter(Boolean))];
+      if (withPlaces && !places.length) places.push(...eventPlaces(p));
+      const columns = withPlaces ? [
+        draw.wrap(refs + '  ' + role, 64, 10),
+        draw.wrap([label(p, first.role), first.life].filter(Boolean).join(' · '), 56, 10, 'bold'),
+        draw.wrap(places.join(' · '), 51, 10)
+      ] : [
         draw.wrap(refs + '  ' + role, 70, 10),
         draw.wrap(label(first.p, first.role), 59, 10, 'bold'),
         ...years(first.p).map(year => draw.wrap(year, 18, 9))
       ];
       const height = Math.max(...columns.map(col => col.length)) * 4.5 + 3;
       if (y + height > bottom) { next(); startGeneration(generation, true); }
-      for (const [i, x] of [margin, 91, 154, 174].entries()) {
-        if (columns[i].length) draw.write(columns[i], x, y, i >= 2 ? 9 : 10, i === 1 ? 'bold' : 'normal');
+      for (const [i, x] of (withPlaces ? [margin, 83, 142] : [margin, 91, 154, 174]).entries()) {
+        if (columns[i].length) draw.write(columns[i], x, y, !withPlaces && i >= 2 ? 9 : 10, i === 1 ? 'bold' : 'normal');
       }
       draw.rule(margin, y + height - 4.5, 194, y + height - 4.5);
       y += height;
@@ -356,8 +369,8 @@ function factCards(draw, items, y) {
   return y + 5;
 }
 
-function placeMap(doc, draw, places, y) {
-  const mapWidth = 121, mapHeight = 59, top = y + 5;
+function placeMap(doc, draw, places, y, large = false) {
+  const mapWidth = 121, mapHeight = large ? 134 : 59, top = y + 5;
   const xs = places.map(p => p.x), ys = places.map(p => p.y);
   const left = Math.min(...xs), right = Math.max(...xs), low = Math.min(...ys), high = Math.max(...ys);
   const scale = Math.min((mapWidth - 14) / Math.max(50, right - left), (mapHeight - 14) / Math.max(50, high - low));
@@ -399,7 +412,7 @@ function placeMap(doc, draw, places, y) {
     draw.write(text, margin + mapWidth + 5, keyY, 9);
     keyY += Math.max(text.length * 3.9 + 2, 8);
   });
-  draw.write(tr('Kartpunkter: GeoNames och Kartverket. Kartunderlag: Natural Earth.'), margin, top + mapHeight + 5, 8, 'normal', muted);
+  if (!large) draw.write(tr('Kartpunkter: GeoNames och Kartverket. Kartunderlag: Natural Earth.'), margin, top + mapHeight + 5, 8, 'normal', muted);
   return top + mapHeight + 15;
 }
 
@@ -454,7 +467,93 @@ function summary(doc, draw, positions, person, places, stories) {
   }
 }
 
-async function download(kind, { center, person, relation, places, stories, family, lifeYears }) {
+async function familyBook(doc, draw, positions, places, profiles, stories, photos, eventPlaces) {
+  const title = tr('Släktbok');
+  heading(draw, title, positions[0]);
+  const contents = [];
+  if (places.length) placeMap(doc, draw, places, 128, true);
+  else draw.write(tr('Inga platser finns registrerade ännu.'), margin, 128, 12, 'normal', muted);
+
+  let section, y;
+  function page() {
+    doc.addPage();
+    draw.write(section, margin, 21, 17, 'bold', teal);
+    draw.rule(margin, 25, 194, 25, teal);
+    y = 35;
+  }
+  function chapter(name) {
+    section = tr(name);
+    contents.push([section, doc.getNumberOfPages() + 1]);
+    page();
+  }
+
+  // Håll korta kort och berättelser samman. Dela långa stycken mellan hela rader.
+  function article(title, subtitle, facts, body) {
+    const blocks = [];
+    function block(text, size, weight, color, gap) {
+      if (!text) return;
+      const lines = draw.wrap(text, width - 2, size, weight);
+      blocks.push({ lines, size, weight, color, gap, step: size * 0.49 });
+    }
+    block(title, 15, 'bold', ink, 1);
+    block(subtitle, 11, 'bold', rust, 2);
+    for (const row of facts) block(row, 11, 'normal', muted, 0.7);
+    for (const paragraph of body?.split(/\n\n+/) || []) block(paragraph, 12, 'normal', ink, 2.5);
+    const height = blocks.reduce((sum, b) => sum + b.lines.length * b.step + b.gap, 0);
+    if (y + Math.min(height, 100) > bottom) page();
+    for (const { lines, size, weight, color, gap, step } of blocks) {
+      for (let i = 0; i < lines.length; i++) {
+        if (y > bottom || (lines.length - i === 2 && y + step > bottom)) page();
+        draw.write(lines[i], margin, y, size, weight, color);
+        y += step;
+      }
+      y += gap;
+    }
+    if (y < bottom) draw.rule(margin, y, 194, y);
+    y += 9;
+  }
+
+  chapter('Personkort');
+  for (const p of profiles) article(p.title, p.role, p.rows, p.note);
+  contents.push([tr('Fullständig anlista'), doc.getNumberOfPages() + 1]);
+  doc.addPage();
+  fullList(doc, draw, positions, eventPlaces);
+  chapter('Berättelser');
+  for (const story of stories) article(story.title, [story.place, story.connection].filter(Boolean).join(' · '), [], story.text);
+
+  if (photos.length) chapter('Bilder');
+  for (const { src, caption } of photos) {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const scale = Math.min(166 / image.naturalWidth, 94 / image.naturalHeight);
+    const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+    const lines = draw.wrap(caption, 166, 10);
+    if (y + h + lines.length * 4.5 + 6 > bottom) page();
+    const canvas = document.createElement('canvas');
+    const ratio = Math.min(1, scale * 10);
+    canvas.width = Math.round(image.naturalWidth * ratio);
+    canvas.height = Math.round(image.naturalHeight * ratio);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, y, w, h);
+    y += h + 6;
+    if (lines.length) draw.write(lines, 22, y, 10, 'normal', muted);
+    y += lines.length * 4.5 + 10;
+  }
+  doc.setPage(1);
+  contents.forEach(([name, number], i) => {
+    const top = 67 + i * 12;
+    draw.write(name, margin, top, 13, 'bold', teal);
+    doc.text(String(number), 194, top, { align: 'right' });
+    draw.rule(margin, top + 4, 194, top + 4);
+    doc.link(margin, top - 7, width, 11, { pageNumber: number });
+  });
+}
+
+async function download(kind, { eventPlaces, profiles, photos, center, person, relation, places, stories, family, lifeYears }) {
   const fonts = await setup();
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true, putOnlyUsedFonts: true });
   for (const [i, name] of fontFiles.entries()) {
@@ -465,13 +564,14 @@ async function download(kind, { center, person, relation, places, stories, famil
   const draw = painter(doc);
   const positions = ancestry(center, person, relation);
   for (const entry of positions) entry.life = lifeYears(entry.p);
-  const full = kind === 'complete';
-  doc.setProperties({ title: full ? tr('Fullständig anlista') : tr('Din släktöversikt'), author: tr('Simons släkt') });
+  const full = kind === 'complete', book = kind === 'book';
+  doc.setProperties({ title: book ? tr('Släktbok') : full ? tr('Fullständig anlista') : tr('Din släktöversikt'), author: tr('Simons släkt') });
   doc.setLanguage(language.lang);
-  if (full) fullList(doc, draw, positions);
+  if (book) await familyBook(doc, draw, positions, places, profiles, stories, photos, eventPlaces);
+  else if (full) fullList(doc, draw, positions);
   else summary(doc, draw, positions, person, places, stories);
   footer(doc, draw, family ? tr('Familjeutgåva') : tr('Publik utgåva'));
-  doc.save(full ? 'anlista.pdf' : 'slaktoversikt.pdf');
+  doc.save(book ? 'slaktbok.pdf' : full ? 'anlista.pdf' : 'slaktoversikt.pdf');
 }
 
 window.SLAKT_PDF = { download };
